@@ -55,4 +55,72 @@ class SourceRegistryPcSeatMatchTest {
         )
         assertEquals("C:", SafPathLabels.windowsDrivePrefix("C:\\MyMedia\\MediaManager"))
     }
+
+    @Test
+    fun lock103_usersProfilePath_isWindowsPcNotNasShare() {
+        assertTrue(
+            SafPathLabels.looksLikeWindowsUserProfilePath(
+                "\\Users\\Dell XPS 15 7590\\Pictures",
+            ),
+        )
+        assertTrue(
+            SafPathLabels.looksLikeWindowsUserProfilePath(
+                "Users/Dell XPS 15 7590/Pictures",
+            ),
+        )
+        assertTrue(
+            !SafPathLabels.looksLikeWindowsUserProfilePath("MediaManager(sda1)"),
+        )
+        assertTrue(
+            !SafPathLabels.looksLikeWindowsUserProfilePath("MyMedia"),
+        )
+    }
+
+    @Test
+    fun lock103_pcDiskBinding_matchesSameCifsRoot() {
+        SafPathLabels.clearPcDiskConnectionsForTests()
+        val seatUri =
+            "content://com.wa2c.android.cifsdocumentsprovider.documents/tree/" +
+                "c8353c54-96f1-4896-a525-296d49ad9b15%3AMyMedia"
+        val picturesUri =
+            "content://com.wa2c.android.cifsdocumentsprovider.documents/tree/" +
+                "c8353c54-96f1-4896-a525-296d49ad9b15%3AUsers%2FDell%20XPS%2015%207590%2FPictures"
+        SafPathLabels.rememberPcDiskConnection(seatUri, "C:\\MyMedia")
+        assertTrue(SafPathLabels.isRememberedPcDiskConnection(picturesUri))
+        assertEquals(
+            "C:\\MyMedia",
+            SafPathLabels.rememberedPcDiskWindowsFolder(picturesUri),
+        )
+        assertEquals(
+            "C:\\Users\\Dell XPS 15 7590\\Pictures",
+            SafPathLabels.windowsPathForPcCifsFolder(
+                "Users\\Dell XPS 15 7590\\Pictures",
+                SafPathLabels.rememberedPcDiskWindowsFolder(picturesUri)!!,
+            ),
+        )
+        SafPathLabels.clearPcDiskConnectionsForTests()
+    }
+
+    @Test
+    fun lock103_displayPath_keepsWindowsDriveLetter() {
+        assertEquals(
+            "C:\\Users\\Dell XPS 15 7590\\Pictures",
+            com.renatizzi.photovideomanager.domain.hub.CatalogSeatRowFormatter.displayPath(
+                "C:\\Users\\Dell XPS 15 7590\\Pictures",
+            ),
+        )
+        assertEquals(
+            "\\MyMedia\\MediaManager",
+            com.renatizzi.photovideomanager.domain.hub.CatalogSeatRowFormatter.displayPath(
+                "MyMedia/MediaManager",
+            ),
+        )
+        val meta = com.renatizzi.photovideomanager.domain.hub.CatalogListRowFormat.metaLine(
+            deviceLabel = "",
+            pathLabel = "C:\\Users\\Dell XPS 15 7590\\Pictures",
+            statusLabel = "🛜 Online",
+        )
+        assertTrue(meta.startsWith("C:\\Users\\"))
+        assertTrue(!meta.startsWith("\\C:"))
+    }
 }

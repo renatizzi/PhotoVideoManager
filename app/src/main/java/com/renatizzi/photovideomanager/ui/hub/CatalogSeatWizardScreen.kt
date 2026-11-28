@@ -261,6 +261,7 @@ fun CatalogSeatWizardScreen(
                 },
                 busy = state.busy,
                 errorMessage = state.errorMessage,
+                needsAllFilesAccess = state.needsAllFilesAccess,
                 onCatalogNameChange = onCatalogNameChange,
                 onActivate = onConfirmLocal,
                 onBack = onBackS0,
@@ -425,8 +426,11 @@ fun CatalogSeatWizardScreen(
                 Text(msg, color = MaterialTheme.colorScheme.primary)
             }
         }
-        state.errorMessage?.let {
-            Text(it, color = MaterialTheme.colorScheme.error)
+        // LOCK 103 #1: su W1 l’errore è già nel passo locale (niente doppio messaggio).
+        if (state.step != WizardStep.W1_CONFIRM) {
+            state.errorMessage?.let {
+                Text(it, color = MaterialTheme.colorScheme.error)
+            }
         }
         if (state.busy) {
             Row(
@@ -897,16 +901,18 @@ private fun AvailabilityChecklistStep(
     }
 }
 
-/** LOCK 102 #1: Questo dispositivo — nome editabile + Attiva senza SAF. */
+/** LOCK 102 #1 / LOCK 103 #1: Questo dispositivo — nome editabile + Attiva senza SAF. */
 @Composable
 private fun LocalActivateStep(
     catalogName: String,
     busy: Boolean,
     errorMessage: String?,
+    needsAllFilesAccess: Boolean,
     onCatalogNameChange: (String) -> Unit,
     onActivate: () -> Unit,
     onBack: () -> Unit,
 ) {
+    val context = LocalContext.current
     Text(
         stringResource(R.string.hub_w1_question),
         fontWeight = FontWeight.SemiBold,
@@ -931,6 +937,27 @@ private fun LocalActivateStep(
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.error,
         )
+    }
+    if (needsAllFilesAccess) {
+        OutlinedButton(
+            onClick = {
+                val intent = if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.R) {
+                    Intent(
+                        android.provider.Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION,
+                        Uri.parse("package:${context.packageName}"),
+                    )
+                } else {
+                    Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
+                        data = Uri.parse("package:${context.packageName}")
+                    }
+                }
+                runCatching { context.startActivity(intent) }
+            },
+            enabled = !busy,
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            Text(stringResource(R.string.hub_w1_allow_all_files))
+        }
     }
     Button(
         onClick = onActivate,

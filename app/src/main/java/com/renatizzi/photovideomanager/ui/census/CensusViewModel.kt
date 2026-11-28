@@ -267,7 +267,12 @@ class CensusViewModel(
         }
     }
 
-    fun addSafSource(uri: Uri, displayName: String) {
+    fun addSafSource(
+        uri: Uri,
+        displayName: String,
+        addKind: com.renatizzi.photovideomanager.domain.model.AcquisisciAddKind =
+            com.renatizzi.photovideomanager.domain.model.AcquisisciAddKind.UNKNOWN,
+    ) {
         viewModelScope.launch {
             _state.update {
                 it.copy(
@@ -275,7 +280,7 @@ class CensusViewModel(
                     message = "Aggiornamento elenco in corso…",
                 )
             }
-            runCatching { catalogFacade.registerSafFolder(uri, displayName) }
+            runCatching { catalogFacade.registerSafFolder(uri, displayName, addKind) }
                 .onSuccess { result ->
                     val addedAll = result.allSources
                     val targetId = result.source.locationId

@@ -33,6 +33,8 @@ object SafPathLabels {
      */
     private val pcCatalogShareNames: MutableSet<String> =
         mutableSetOf("mymedia", "mediamanagercatalog")
+    /** rootKey (`authority|uuid`) → path Windows (`C:\` o `C:\Nome`). */
+    private val pcDiskConnections: MutableMap<String, String> = mutableMapOf()
     private var sharePrefs: android.content.SharedPreferences? = null
 
     /** Collega persistenza + ripristina share noti (chiamare all’avvio app). */
@@ -41,10 +43,23 @@ object SafPathLabels {
             .getSharedPreferences(PC_SHARE_PREFS, Context.MODE_PRIVATE)
         sharePrefs = prefs
         val raw = prefs.getString(KEY_PC_SHARES, null).orEmpty()
-        if (raw.isBlank()) return
-        synchronized(pcCatalogShareNames) {
-            raw.split('\u001f').map { it.trim().lowercase() }.filter { it.isNotEmpty() }
-                .forEach { pcCatalogShareNames.add(it) }
+        if (raw.isNotBlank()) {
+            synchronized(pcCatalogShareNames) {
+                raw.split('\u001f').map { it.trim().lowercase() }.filter { it.isNotEmpty() }
+                    .forEach { pcCatalogShareNames.add(it) }
+            }
+        }
+        val diskRaw = prefs.getString(KEY_PC_DISK_CONNECTIONS, null).orEmpty()
+        if (diskRaw.isBlank()) return
+        synchronized(pcDiskConnections) {
+            pcDiskConnections.clear()
+            diskRaw.split('\u001e').map { it.trim() }.filter { it.isNotEmpty() }.forEach { row ->
+                val key = row.substringBefore('\u001f').trim().lowercase()
+                val win = row.substringAfter('\u001f', missingDelimiterValue = "").trim()
+                if (key.isNotEmpty() && win.isNotEmpty()) {
+                    pcDiskConnections[key] = win
+                }
+            }
         }
     }
 
@@ -63,9 +78,8 @@ object SafPathLabels {
     }
 
     /**
-     * LOCK 102 #3: ricorda tree CIFS + path Windows della sede PC anche dopo
-     * che la sede Catalogo passa a «Questo dispositivo» (altrimenti Acquisisci
-     * perde etichetta PC Windows e lettera disco).
+     * LOCK 102 #3 / LOCK 103 #2: ricorda tree CIFS + path Windows della sede PC
+     * e registra anche la connessione disco (indipendente dalla sede Catalogo).
      */
     fun rememberPcSeatConnection(treeUri: String?, windowsFolderPath: String) {
         val prefs = sharePrefs ?: return
@@ -76,6 +90,9 @@ object SafPathLabels {
             .putString(KEY_PC_SEAT_WINDOWS, win)
             .apply()
         rememberPcCatalogShareFromTreeUri(uri.takeIf { it.isNotEmpty() })
+        if (uri.isNotEmpty()) {
+            rememberPcDiskConnection(uri, win.ifBlank { "C:\\" })
+        }
     }
 
     fun rememberedPcSeatTreeUri(): String? =
@@ -83,6 +100,58 @@ object SafPathLabels {
 
     fun rememberedPcWindowsFolderPath(): String =
         sharePrefs?.getString(KEY_PC_SEAT_WINDOWS, null)?.trim().orEmpty()
+
+    /**
+     * LOCK 103 #2: binding disco PC = root connessione CIFS → lettera/path Windows.
+     * Non dipende dalla sede Catalogo corrente (sede ≠ fonte).
+     */
+    fun rememberPcDiskConnection(treeUri: String?, windowsFolderPath: String) {
+        val root = cifsConnectionRootKey(treeUri) ?: return
+        val win = windowsFolderPath.trim().ifBlank { "C:\\" }
+        val drive = windowsDrivePrefix(win) ?: "C:"
+        val folder = if (windowsDrivePrefix(win) != null) win else "$drive\\"
+        val changed = synchronized(pcDiskConnections) {
+            val prev = pcDiskConnections.put(root, folder)
+            prev != folder
+        }
+        if (changed) persistPcDiskConnections()
+        rememberPcCatalogShareFromTreeUri(treeUri)
+    }
+
+    fun rememberedPcDiskWindowsFolder(treeUri: String?): String? {
+        val root = cifsConnectionRootKey(treeUri) ?: return null
+        return synchronized(pcDiskConnections) { pcDiskConnections[root] }
+    }
+
+    fun isRememberedPcDiskConnection(treeUri: String?): Boolean =
+        rememberedPcDiskWindowsFolder(treeUri) != null
+
+    /** Chiave stabile: authority + UUID root del documentId CIFS (prima di `:`). */
+    fun cifsConnectionRootKey(treeUri: String?): String? {
+        if (treeUri.isNullOrBlank()) return null
+        if (!isCifsDocumentsProviderUri(treeUri)) return null
+        val auth = SafTreeIdentity.authorityOfLocator(treeUri) ?: return null
+        val doc = SafTreeIdentity.documentIdOfLocator(treeUri) ?: return null
+        val root = doc.substringBefore(':').ifBlank { doc }
+        if (root.isBlank()) return null
+        return "$auth|$root".lowercase()
+    }
+
+    /**
+     * Path SAF tipico di profilo Windows (`Users\<nome>\…`) su disco PC.
+     * Non matcha share NAS tipo `MediaManager(sda1)`.
+     */
+    fun looksLikeWindowsUserProfilePath(path: String): Boolean {
+        val n = path.trim().trimStart('\\', '/').replace('/', '\\')
+        if (n.length < 7) return false
+        if (!n.regionMatches(0, "Users\\", 0, 6, ignoreCase = true)) return false
+        return n[6] != '\\'
+    }
+
+    /** Solo test: svuota binding disco PC in memoria. */
+    fun clearPcDiskConnectionsForTests() {
+        synchronized(pcDiskConnections) { pcDiskConnections.clear() }
+    }
 
     /** Lettera disco da path Windows (`C:\MyMedia` → `C:`). */
     fun windowsDrivePrefix(windowsFolderPath: String): String? {
@@ -116,10 +185,19 @@ object SafPathLabels {
         prefs.edit().putString(KEY_PC_SHARES, joined).apply()
     }
 
+    private fun persistPcDiskConnections() {
+        val prefs = sharePrefs ?: return
+        val joined = synchronized(pcDiskConnections) {
+            pcDiskConnections.entries.joinToString("\u001e") { (k, v) -> "$k\u001f$v" }
+        }
+        prefs.edit().putString(KEY_PC_DISK_CONNECTIONS, joined).apply()
+    }
+
     private const val PC_SHARE_PREFS = "pvm_pc_catalog_shares"
     private const val KEY_PC_SHARES = "shares"
     private const val KEY_PC_SEAT_TREE = "pc_seat_tree_uri"
     private const val KEY_PC_SEAT_WINDOWS = "pc_seat_windows_folder"
+    private const val KEY_PC_DISK_CONNECTIONS = "pc_disk_connections"
 
     fun deviceLabel(context: Context): String {
         val fromSettings = runCatching {
@@ -199,10 +277,11 @@ object SafPathLabels {
 
     fun isCifsDocumentsProviderUri(uriString: String?): Boolean {
         if (uriString.isNullOrBlank()) return false
+        if (!uriString.contains(AUTH_CIFS_PROVIDER, ignoreCase = true)) return false
+        // String match basta (test JVM senza Uri.parse); se parse ok, conferma NETWORK_NAS.
         return runCatching {
-            providerOf(Uri.parse(uriString)) == SafProvider.NETWORK_NAS &&
-                uriString.contains(AUTH_CIFS_PROVIDER, ignoreCase = true)
-        }.getOrDefault(false)
+            providerOf(Uri.parse(uriString)) == SafProvider.NETWORK_NAS
+        }.getOrDefault(true)
     }
 
     /** Ultimo segmento path di `smb://host/share` (decodificato). */
