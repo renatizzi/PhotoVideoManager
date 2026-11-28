@@ -231,8 +231,12 @@ class SourceRegistry(
                         )
             }
             ?.let { existing ->
-                val summary = listSources(refreshAvailability = true)
-                    .first { it.locationId == existing.id }
+                // LOCK 102 #3: non rinfrescare disponibilità di tutte le sorgenti
+                // solo perché Drive/SAF risulta già registrato (CIFS andava Offline).
+                val summary = listSources(refreshAvailability = false)
+                    .firstOrNull { it.locationId == existing.id }
+                    ?: listSources(refreshAvailability = true)
+                        .first { it.locationId == existing.id }
                 return summary to false
             }
 
@@ -273,12 +277,25 @@ class SourceRegistry(
         catalogStore.upsertStorageLocation(saved)
 
         val device = deviceLabelFor(saved)
-        val rawPath = if (matchesCatalogSeatTree(uriKey, saved.displayName)) {
-            catalogSeatPathForDisplay().ifBlank { pathLabel ?: saved.displayName }
-        } else {
-            pathLabel ?: saved.displayName
+        val basePath = pathLabel ?: saved.displayName
+        val rawPath = when {
+            matchesCatalogSeatTree(uriKey, saved.displayName) ->
+                effectivePcWindowsFolder().ifBlank { catalogSeatPathForDisplay() }
+                    .ifBlank { basePath }
+            matchesPcDiskCifsConnection(uriKey) -> {
+                val win = effectivePcWindowsFolder()
+                if (win.isNotBlank()) {
+                    SafPathLabels.windowsPathForPcCifsFolder(basePath, win)
+                } else {
+                    basePath
+                }
+            }
+            else -> basePath
         }
-        val shownPath = if (matchesCatalogSeatTree(uriKey, saved.displayName)) {
+        val shownPath = if (
+            matchesCatalogSeatTree(uriKey, saved.displayName) ||
+            matchesPcDiskCifsConnection(uriKey)
+        ) {
             rawPath
         } else {
             SafPathLabels.pathUnderName(rawPath, saved.displayName, device)
@@ -437,18 +454,40 @@ class SourceRegistry(
         }.getOrDefault(emptyList())
     }
 
+    /** Tree URI sede PC attiva, oppure ultima sede PC ricordata (LOCK 102 #3). */
+    private fun effectivePcSeatTreeUri(): String? {
+        if (catalogSeatIsPc()) {
+            catalogSeatTreeUri()?.trim()?.takeIf { it.isNotEmpty() }?.let { return it }
+        }
+        return SafPathLabels.rememberedPcSeatTreeUri()
+    }
+
+    /** Path Windows sede PC attiva o ricordata (`C:\Nome` / hub). */
+    private fun effectivePcWindowsFolder(): String {
+        if (catalogSeatIsPc()) {
+            val live = catalogSeatPathForDisplay().trim()
+            if (live.isNotEmpty()) return live
+        }
+        return SafPathLabels.rememberedPcWindowsFolderPath()
+    }
+
+    private fun hasPcSeatContext(): Boolean =
+        catalogSeatIsPc() ||
+            !SafPathLabels.rememberedPcSeatTreeUri().isNullOrBlank() ||
+            SafPathLabels.rememberedPcWindowsFolderPath().isNotBlank()
+
     /**
      * Stessa sede Catalogo PC: URI uguale/discendente, stesso share SMB, oppure
      * (URI CIFS opaco) displayName = nome Catalogo **o** cartella hub `MediaManager`.
-     * Solo se la sede è PC — non promuovere NAS reali con cartella omonima.
+     * Usa anche l’ultima sede PC ricordata (LOCK 102 #3).
      */
     private fun matchesCatalogSeatTree(
         locator: String?,
         displayName: String? = null,
     ): Boolean {
-        if (!catalogSeatIsPc()) return false
+        if (!hasPcSeatContext()) return false
         if (locator.isNullOrBlank()) return false
-        val seatUri = catalogSeatTreeUri()
+        val seatUri = effectivePcSeatTreeUri()
         if (!seatUri.isNullOrBlank()) {
             if (locator == seatUri || SafTreeIdentity.sameTree(locator, seatUri)) return true
             val seatDoc = SafTreeIdentity.documentIdOfLocator(seatUri)
@@ -471,6 +510,7 @@ class SourceRegistry(
         }
         if (!SafPathLabels.isCifsDocumentsProviderUri(locator)) return false
         val catalog = catalogSeatCatalogName().trim()
+            .ifBlank { SafPathLabels.knownPcCatalogShares().firstOrNull().orEmpty() }
         val name = displayName?.trim().orEmpty()
         if (catalog.isNotEmpty() && name.equals(catalog, ignoreCase = true)) return true
         // Attiva/selettore spesso apre la sottocartella hub, non la radice share.
@@ -486,11 +526,13 @@ class SourceRegistry(
     /**
      * Stesso albero CIFS della sede PC (share = disco): qualsiasi sottocartella
      * scelta in Acquisisci resta etichettata PC Windows, non NAS.
+     * Funziona anche se la sede Catalogo attuale non è più PC (LOCK 102 #3).
      */
     private fun matchesPcDiskCifsConnection(locator: String?): Boolean {
-        if (!catalogSeatIsPc() || locator.isNullOrBlank()) return false
+        if (locator.isNullOrBlank()) return false
+        if (!hasPcSeatContext()) return false
         if (matchesCatalogSeatTree(locator, null)) return true
-        val seatUri = catalogSeatTreeUri() ?: return false
+        val seatUri = effectivePcSeatTreeUri() ?: return false
         if (!SafPathLabels.isCifsDocumentsProviderUri(locator)) return false
         if (!SafPathLabels.isCifsDocumentsProviderUri(seatUri)) return false
         val seatAuth = SafTreeIdentity.authorityOfLocator(seatUri) ?: return false
@@ -547,17 +589,25 @@ class SourceRegistry(
             return personalRoot.absolutePath
         }
         if (matchesCatalogSeatTree(location.opaqueLocator, location.displayName)) {
-            val seatPath = catalogSeatPathForDisplay().trim()
+            val seatPath = effectivePcWindowsFolder().ifBlank { catalogSeatPathForDisplay() }.trim()
             if (seatPath.isNotBlank()) return seatPath
         }
         if (location.opaqueLocator.isBlank()) return location.displayName
-        return runCatching {
+        val safPath = runCatching {
             val uri = Uri.parse(location.opaqueLocator)
             SafPathLabels.storagePathLabel(appContext, uri)
                 .takeUnless { SafPathLabels.looksIllegible(it) }
                 ?: location.displayName.takeUnless { looksIllegible(it) }
                 ?: "Cartella dispositivo"
         }.getOrDefault(location.displayName)
+        // LOCK 102 #3: cartelle del disco PC via CIFS → `C:\Users\…` non `\Users\…`.
+        if (matchesPcDiskCifsConnection(location.opaqueLocator)) {
+            val win = effectivePcWindowsFolder()
+            if (win.isNotBlank()) {
+                return SafPathLabels.windowsPathForPcCifsFolder(safPath, win)
+            }
+        }
+        return safPath
     }
 
     private fun resolveDisplayName(location: StorageLocation, pathLabel: String): String {

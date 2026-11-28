@@ -299,12 +299,15 @@
     <string name="hub_pc5_problems_stub">La procedura che gestisce i problemi di accesso è in sviluppo. Riprova «Attiva collegamento» oppure torna Indietro e verifica CIFS e il PC.</string>
     <string name="hub_pc5_options_hint">Option CIFS: attiva Safe data transfer; lascia Read only disattivato (obbligatorio per scrivere il Catalogo); Add extension e Thumbnail restano disattivati.</string>
 
-    <!-- W1 locale — Scelta della cartella -->
+    <!-- W1 locale — Attivazione -->
     <string name="hub_w1_question">Attivazione Catalogo</string>
-    <string name="hub_w1_body">Il Catalogo «%1$s» verrà creato su questo dispositivo. Non serve scegliere una cartella. Per cambiare il nome usa Setup in Configura.</string>
+    <string name="hub_w1_body">Il Catalogo verrà creato automaticamente su questo dispositivo in una cartella con lo stesso nome: per cambiarlo usa \"Setup Catalogo Personale\" in Configura.</string>
+    <string name="hub_w1_name_label">Nome Catalogo</string>
+    <string name="hub_w1_name_hint">3–20 caratteri, inizia con lettera; solo lettere, numeri, _ e -</string>
     <string name="hub_w1_confirm">Attiva Catalogo</string>
     <string name="hub_w1_folder_created">Cartella creata: %1$s</string>
     <string name="hub_w1_folder_failed">Impossibile creare la cartella del Catalogo. Riprova o controlla lo spazio di archiviazione.</string>
+    <string name="hub_w1_name_invalid">Nome non valido: 3–20 caratteri, inizia con una lettera, solo lettere/numeri/_/- (niente spazi o speciali).</string>
 
     <!-- Path PC (passo 0) -->
     <string name="hub_s2_pc_path_hint">Percorso Windows assoluto (disco interno o esterno collegato al PC). Esempio: C:\\MediaManager\\Catalogo oppure E:\\MediaManager\\Catalogo</string>

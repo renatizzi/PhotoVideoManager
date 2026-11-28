@@ -261,6 +261,7 @@ fun CatalogSeatWizardScreen(
                 },
                 busy = state.busy,
                 errorMessage = state.errorMessage,
+                onCatalogNameChange = onCatalogNameChange,
                 onActivate = onConfirmLocal,
                 onBack = onBackS0,
             )
@@ -896,12 +897,13 @@ private fun AvailabilityChecklistStep(
     }
 }
 
-/** LOCK #1: Questo dispositivo — attiva senza selezione cartella. */
+/** LOCK 102 #1: Questo dispositivo — nome editabile + Attiva senza SAF. */
 @Composable
 private fun LocalActivateStep(
     catalogName: String,
     busy: Boolean,
     errorMessage: String?,
+    onCatalogNameChange: (String) -> Unit,
     onActivate: () -> Unit,
     onBack: () -> Unit,
 ) {
@@ -910,17 +912,18 @@ private fun LocalActivateStep(
         fontWeight = FontWeight.SemiBold,
     )
     Text(
-        stringResource(R.string.hub_w1_body, catalogName),
+        stringResource(R.string.hub_w1_body),
         style = MaterialTheme.typography.bodyMedium,
         color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.85f),
     )
-    Text(
-        text = catalogName,
-        fontFamily = FontFamily.Monospace,
-        modifier = Modifier
-            .fillMaxWidth()
-            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(4.dp))
-            .padding(horizontal = 12.dp, vertical = 10.dp),
+    OutlinedTextField(
+        value = catalogName,
+        onValueChange = onCatalogNameChange,
+        enabled = !busy,
+        singleLine = true,
+        label = { Text(stringResource(R.string.hub_w1_name_label)) },
+        supportingText = { Text(stringResource(R.string.hub_w1_name_hint)) },
+        modifier = Modifier.fillMaxWidth(),
     )
     if (!errorMessage.isNullOrBlank()) {
         Text(

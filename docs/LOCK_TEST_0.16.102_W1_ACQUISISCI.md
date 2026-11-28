@@ -1,9 +1,10 @@
 # LOCK — Test 0.16.102 W1 messaggio/percorso + Acquisisci C:/Cloud
 
-**Stato:** in attesa OK Renato  
+**Stato:** approvato — FIX in corso (`0.16.103-preview`)  
 **Data:** 2026-11-28  
 **Richiesta / test di riferimento:** prova Renato 28/11/2026 ~15:38 Europe/Rome — app `0.16.102-preview`; Catalogo **MyMedia**; **S25 Ultra di RENATO**; test fermato dopo punti 1–3 (non proseguito su Domain/DFS/alias)  
-**Approvazione Renato:** in attesa  
+**Approvazione Renato:** 28/11/2026 — OK, procedi al FIX  
+ 
 **Screenshot:** `/opt/cursor/artifacts/test-102-acquisisci-offline-cloud.png` (Acquisisci: sede `\Documenti\MyMedia`; CIFS Pictures **Offline** senza `C:`; Drive assente dall’elenco)
 
 **Blocco:** niente codice finché Stato = `approvato`. Solo fix `#N`.

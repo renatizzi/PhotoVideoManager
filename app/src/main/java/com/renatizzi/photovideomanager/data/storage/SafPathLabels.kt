@@ -62,6 +62,49 @@ object SafPathLabels {
         extractSmbShareSegment(treeUri)?.let { rememberPcCatalogShare(it) }
     }
 
+    /**
+     * LOCK 102 #3: ricorda tree CIFS + path Windows della sede PC anche dopo
+     * che la sede Catalogo passa a «Questo dispositivo» (altrimenti Acquisisci
+     * perde etichetta PC Windows e lettera disco).
+     */
+    fun rememberPcSeatConnection(treeUri: String?, windowsFolderPath: String) {
+        val prefs = sharePrefs ?: return
+        val uri = treeUri?.trim().orEmpty()
+        val win = windowsFolderPath.trim()
+        prefs.edit()
+            .putString(KEY_PC_SEAT_TREE, uri)
+            .putString(KEY_PC_SEAT_WINDOWS, win)
+            .apply()
+        rememberPcCatalogShareFromTreeUri(uri.takeIf { it.isNotEmpty() })
+    }
+
+    fun rememberedPcSeatTreeUri(): String? =
+        sharePrefs?.getString(KEY_PC_SEAT_TREE, null)?.trim()?.takeIf { it.isNotEmpty() }
+
+    fun rememberedPcWindowsFolderPath(): String =
+        sharePrefs?.getString(KEY_PC_SEAT_WINDOWS, null)?.trim().orEmpty()
+
+    /** Lettera disco da path Windows (`C:\MyMedia` → `C:`). */
+    fun windowsDrivePrefix(windowsFolderPath: String): String? {
+        val m = Regex("""^([A-Za-z]:)""").find(windowsFolderPath.trim()) ?: return null
+        return m.groupValues[1].uppercase()
+    }
+
+    /**
+     * Path Windows per una cartella CIFS del disco PC: `C:` + path SAF relativo.
+     */
+    fun windowsPathForPcCifsFolder(
+        safRelativePath: String,
+        windowsFolderPath: String,
+    ): String {
+        val drive = windowsDrivePrefix(windowsFolderPath) ?: return safRelativePath
+        val rel = safRelativePath.trim().trimStart('\\', '/').replace('/', '\\')
+        if (rel.isEmpty()) return "$drive\\"
+        // Evita doppio prefisso se il path SAF include già la lettera.
+        if (rel.matches(Regex("""^[A-Za-z]:\\.*"""))) return rel
+        return "$drive\\$rel"
+    }
+
     fun knownPcCatalogShares(): Set<String> =
         synchronized(pcCatalogShareNames) { pcCatalogShareNames.toSet() }
 
@@ -75,6 +118,8 @@ object SafPathLabels {
 
     private const val PC_SHARE_PREFS = "pvm_pc_catalog_shares"
     private const val KEY_PC_SHARES = "shares"
+    private const val KEY_PC_SEAT_TREE = "pc_seat_tree_uri"
+    private const val KEY_PC_SEAT_WINDOWS = "pc_seat_windows_folder"
 
     fun deviceLabel(context: Context): String {
         val fromSettings = runCatching {
