@@ -278,12 +278,17 @@ class CensusViewModel(
             runCatching { catalogFacade.registerSafFolder(uri, displayName) }
                 .onSuccess { result ->
                     val addedAll = result.allSources
-                    // Drive/SAF: a volte l’elenco non è pronto al primo colpo — secondo refresh.
-                    var sources = catalogFacade.listSources(refresh = true)
                     val targetId = result.source.locationId
+                    // LOCK 102 #3: niente refresh disponibilità su tutte le sorgenti
+                    // (CIFS andava Offline durante + Drive). Elenco da store; se manca la
+                    // riga, un solo retry; se ancora assente, forza la summary restituita.
+                    var sources = catalogFacade.listSources(refresh = false)
                     if (sources.none { it.locationId == targetId }) {
-                        delay(800)
-                        sources = catalogFacade.listSources(refresh = true)
+                        delay(400)
+                        sources = catalogFacade.listSources(refresh = false)
+                    }
+                    if (sources.none { it.locationId == targetId }) {
+                        sources = listOf(result.source) + sources.filter { it.locationId != targetId }
                     }
                     val snap = runCatching { catalogFacade.dashboardSnapshot() }.getOrNull()
                     _state.update { current ->
@@ -291,6 +296,7 @@ class CensusViewModel(
                         for (s in addedAll) {
                             selection[s.locationId] = SourceCensusSelection.SELECTED
                         }
+                        selection[targetId] = SourceCensusSelection.SELECTED
                         current.copy(
                             sources = sources,
                             selection = selection,
@@ -300,9 +306,8 @@ class CensusViewModel(
                             catalogVideoCount = snap?.catalogVideoCount ?: current.catalogVideoCount,
                             loading = false,
                             message = when {
-                                result.alreadyPresent -> "Sorgente già presente in elenco"
-                                sources.none { it.locationId == targetId } ->
-                                    "Cartella collegata. Se non la vedi ancora, attendi e scorri l’elenco."
+                                result.alreadyPresent ->
+                                    "Sorgente già presente in elenco: ${result.source.displayName}"
                                 addedAll.size > 1 ->
                                     "Aggiunte ${addedAll.size} cartelle con media"
                                 else -> "Sorgente aggiunta: ${result.source.displayName}"

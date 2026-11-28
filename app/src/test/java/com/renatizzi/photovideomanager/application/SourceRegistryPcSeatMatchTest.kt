@@ -43,4 +43,16 @@ class SourceRegistryPcSeatMatchTest {
         )
         assertEquals("C:\\MyC\\MediaManager", seat.seatPathForDisplay)
     }
+
+    @Test
+    fun windowsPathForPcCifsFolder_addsDriveLetter() {
+        assertEquals(
+            "C:\\Users\\Dell XPS 15 7590\\Pictures",
+            SafPathLabels.windowsPathForPcCifsFolder(
+                safRelativePath = "\\Users\\Dell XPS 15 7590\\Pictures",
+                windowsFolderPath = "C:\\MyMedia",
+            ),
+        )
+        assertEquals("C:", SafPathLabels.windowsDrivePrefix("C:\\MyMedia\\MediaManager"))
+    }
 }

@@ -50,6 +50,8 @@ class AppContainer(context: Context) {
                 .rememberPcCatalogShare(seat.effectiveCatalogName)
             com.renatizzi.photovideomanager.data.storage.SafPathLabels
                 .rememberPcCatalogShareFromTreeUri(seat.treeUri)
+            com.renatizzi.photovideomanager.data.storage.SafPathLabels
+                .rememberPcSeatConnection(seat.treeUri, seat.windowsFolderPath)
         }
     }
     val adapterFactory: StorageAdapterFactory = StorageAdapterFactory(

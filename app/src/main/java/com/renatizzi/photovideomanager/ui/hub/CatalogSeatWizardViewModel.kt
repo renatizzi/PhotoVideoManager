@@ -1703,15 +1703,32 @@ class CatalogSeatWizardViewModel(
     }
 
     /**
-     * LOCK #1: Questo dispositivo — crea cartella = nome Catalogo e attiva
-     * senza selettore SAF (allinea Nota W1).
+     * LOCK 102 #1–#2: Questo dispositivo — valida nome (criteri CIFS),
+     * crea `<Nome>/MediaManager` sulla root primaria e attiva senza SAF.
      */
     fun confirmLocalSeat() {
         viewModelScope.launch {
             val name = _state.value.catalogName.trim()
                 .ifBlank { CatalogSeat.DEFAULT_CATALOG_NAME }
+            val nameErr = WindowsCatalogSetupScript.validateCatalogNameForPc(name)
+            if (nameErr != null) {
+                _state.update {
+                    it.copy(
+                        busy = false,
+                        errorMessage =
+                            "Nome non valido: 3–20 caratteri, inizia con una lettera, " +
+                                "solo lettere/numeri/_/- (niente spazi o speciali).",
+                    )
+                }
+                return@launch
+            }
             _state.update {
-                it.copy(busy = true, errorMessage = null, statusMessage = null)
+                it.copy(
+                    catalogName = name,
+                    busy = true,
+                    errorMessage = null,
+                    statusMessage = null,
+                )
             }
             val created = withContext(Dispatchers.IO) {
                 createLocalCatalogFolder(name)
@@ -1736,26 +1753,25 @@ class CatalogSeatWizardViewModel(
     }
 
     /**
-     * Crea `Documenti/<nome>` (o fallback app) e restituisce l’etichetta percorso.
+     * LOCK 102 #2: come PC — `<NomeCatalogo>/MediaManager` sulla root primaria
+     * (non Documenti). Restituisce l’etichetta percorso da mostrare.
      */
     private fun createLocalCatalogFolder(catalogName: String): String? {
         val safe = catalogName.trim().ifBlank { CatalogSeat.DEFAULT_CATALOG_NAME }
+        val hub = com.renatizzi.photovideomanager.domain.hub.HubPackage.RELATIVE_DIR
         @Suppress("DEPRECATION")
-        val publicDocs = android.os.Environment.getExternalStoragePublicDirectory(
-            android.os.Environment.DIRECTORY_DOCUMENTS,
-        )
+        val primaryRoot = android.os.Environment.getExternalStorageDirectory()
         runCatching {
-            if (!publicDocs.exists()) publicDocs.mkdirs()
-            val dir = java.io.File(publicDocs, safe)
-            if (dir.exists() || dir.mkdirs()) {
-                return "Documenti/$safe"
+            val catalogDir = java.io.File(primaryRoot, safe)
+            val hubDir = java.io.File(catalogDir, hub)
+            if (!hubDir.exists() && !hubDir.mkdirs()) {
+                return@runCatching null
+            }
+            if (hubDir.isDirectory) {
+                return "$safe/$hub"
             }
         }
-        val appDocs = appContext.getExternalFilesDir(android.os.Environment.DIRECTORY_DOCUMENTS)
-            ?: appContext.filesDir
-        val dir = java.io.File(appDocs, safe)
-        if (!dir.exists() && !dir.mkdirs()) return null
-        return dir.absolutePath
+        return null
     }
 
     /** TO-BE: Salva — conferma la cartella in pending (cloud / CIFS / NAS). */

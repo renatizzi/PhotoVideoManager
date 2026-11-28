@@ -43,6 +43,16 @@ class CatalogSeatStore(context: Context) {
     }
 
     fun saveSeat(seat: CatalogSeat) {
+        val previous = seat()
+        // LOCK 102 #3: prima di sovrascrivere con sede locale/cloud, ricorda tree/path PC.
+        if (previous.kind == CatalogSeatKind.PC_NOTEBOOK &&
+            seat.kind != CatalogSeatKind.PC_NOTEBOOK
+        ) {
+            com.renatizzi.photovideomanager.data.storage.SafPathLabels
+                .rememberPcSeatConnection(previous.treeUri, previous.windowsFolderPath)
+            com.renatizzi.photovideomanager.data.storage.SafPathLabels
+                .rememberPcCatalogShare(previous.effectiveCatalogName)
+        }
         prefs.edit()
             .putString(KEY_KIND, seat.kind.name)
             .putString(KEY_URI, seat.treeUri)
@@ -53,13 +63,15 @@ class CatalogSeatStore(context: Context) {
             .putString(KEY_WINDOWS_FOLDER, seat.windowsFolderPath)
             .putLong(KEY_CONFIGURED_AT, seat.configuredAtEpochMs)
             .apply()
-        // LOCK #6/#8: subito dopo Attiva, Acquisisci deve etichettare «PC Windows»
-        // anche con nome custom (MyCatalog) e dopo cold-start.
+        // LOCK #6/#8 + LOCK 102 #3: subito dopo Attiva, Acquisisci etichetta «PC Windows»
+        // e memorizza tree/path anche se poi la sede diventa locale.
         if (seat.kind == CatalogSeatKind.PC_NOTEBOOK) {
             com.renatizzi.photovideomanager.data.storage.SafPathLabels
                 .rememberPcCatalogShare(seat.effectiveCatalogName)
             com.renatizzi.photovideomanager.data.storage.SafPathLabels
                 .rememberPcCatalogShareFromTreeUri(seat.treeUri)
+            com.renatizzi.photovideomanager.data.storage.SafPathLabels
+                .rememberPcSeatConnection(seat.treeUri, seat.windowsFolderPath)
         }
     }
 
