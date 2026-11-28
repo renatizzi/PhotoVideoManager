@@ -1,11 +1,12 @@
 # LOCK — Test 0.16.102 W1 messaggio/percorso + Acquisisci C:/Cloud
 
-**Stato:** in prova (`0.16.103-preview`)  
+**Stato:** chiuso con KO residuali → `docs/LOCK_TEST_0.16.103_W1_PC_DISK.md`  
 **Build FIX:** `0.16.103-preview` — guida `docs/GUIDA_TEST_0.16.103_LOCK_102.md`  
  
 **Data:** 2026-11-28  
 **Richiesta / test di riferimento:** prova Renato 28/11/2026 ~15:38 Europe/Rome — app `0.16.102-preview`; Catalogo **MyMedia**; **S25 Ultra di RENATO**; test fermato dopo punti 1–3 (non proseguito su Domain/DFS/alias)  
 **Approvazione Renato:** 28/11/2026 — OK, procedi al FIX  
+**Esito prova 0.16.103:** 28/11/2026 ~16:10–16:17 Europe/Rome — KO #1 (rename) e #3 (NAS/`C:`); #2 path root MyMedia/MediaManager ok in sede
  
 **Screenshot:** `/opt/cursor/artifacts/test-102-acquisisci-offline-cloud.png` (Acquisisci: sede `\Documenti\MyMedia`; CIFS Pictures **Offline** senza `C:`; Drive assente dall’elenco)
 
@@ -34,6 +35,6 @@ LOCK precedente `docs/LOCK_SETUP_TEST_101_SEI_DISPOSITIVI.md` (0.16.102 in prova
 
 | # | OK / KO | Nota breve di Renato |
 |---|---------|----------------------|
-| 1 | | |
-| 2 | | |
-| 3 | | |
+| 1 | KO | Nome editabile ok; Attiva con `MyMedias` → errore crea cartella; ok solo con `MyMedia` |
+| 2 | OK | Sede `S25… \MyMedia\MediaManager` (niente Documenti) |
+| 3 | KO | Pictures ancora «Disco di rete / NAS» `\Users\…\Pictures` senza `C:`; Drive in elenco ok |
