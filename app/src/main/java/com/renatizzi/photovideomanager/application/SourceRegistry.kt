@@ -88,14 +88,6 @@ class SourceRegistry(
     }
 
     suspend fun listSources(refreshAvailability: Boolean = true): List<SourceSummary> {
-        // #region agent log
-        com.renatizzi.photovideomanager.debug.AgentDebugLog.log(
-            hypothesisId = "A",
-            location = "SourceRegistry.kt:listSources:entry",
-            message = "listSources enter",
-            data = mapOf("refreshAvailability" to refreshAvailability),
-        )
-        // #endregion
         bootstrapPersonalArchiveIfNeeded()
         // LOCK #1: se restano figli registrati sotto un genitore, collassa a sole root.
         collapseRegisteredSafDescendants()
@@ -107,14 +99,6 @@ class SourceRegistry(
             val key = SafTreeIdentity.canonicalKeyFromUriString(location.opaqueLocator)
             seenSafKeys.add(key)
         }
-        // #region agent log
-        com.renatizzi.photovideomanager.debug.AgentDebugLog.log(
-            hypothesisId = "A",
-            location = "SourceRegistry.kt:listSources:locations",
-            message = "locations after dedup",
-            data = mapOf("count" to locations.size),
-        )
-        // #endregion
         return locations.mapNotNull { location ->
             // Una sola location malformata non deve far fallire tutto Acquisisci.
             runCatching {
@@ -156,30 +140,7 @@ class SourceRegistry(
                     isSecondaryVolume = location.adapterKind == StorageAdapterKind.SAF_TREE &&
                         SafTreeIdentity.isMobileSecondaryVolume(location.opaqueLocator),
                 )
-            }.onFailure { err ->
-                // #region agent log
-                com.renatizzi.photovideomanager.debug.AgentDebugLog.log(
-                    hypothesisId = "A",
-                    location = "SourceRegistry.kt:listSources:itemFail",
-                    message = "location map failed",
-                    data = mapOf(
-                        "locationId" to location.id,
-                        "adapter" to location.adapterKind.name,
-                        "locatorLen" to location.opaqueLocator.length,
-                        "error" to (err::class.java.simpleName + ": " + err.message),
-                    ),
-                )
-                // #endregion
             }.getOrNull()
-        }.also { result ->
-            // #region agent log
-            com.renatizzi.photovideomanager.debug.AgentDebugLog.log(
-                hypothesisId = "A",
-                location = "SourceRegistry.kt:listSources:exit",
-                message = "listSources exit",
-                data = mapOf("outCount" to result.size, "inCount" to locations.size),
-            )
-            // #endregion
         }
     }
 
@@ -580,15 +541,6 @@ class SourceRegistry(
         SafPathLabels.knownPcCatalogShares().any { share ->
             name.equals(share, ignoreCase = true)
         }
-    }.onFailure { err ->
-        // #region agent log
-        com.renatizzi.photovideomanager.debug.AgentDebugLog.log(
-            hypothesisId = "E",
-            location = "SourceRegistry.kt:matchesCatalogSeatTree",
-            message = "match threw",
-            data = mapOf("error" to (err::class.java.simpleName + ": " + err.message)),
-        )
-        // #endregion
     }.getOrDefault(false)
 
     /**
@@ -613,15 +565,6 @@ class SourceRegistry(
         if (seatRoot.isNotBlank() && seatRoot.equals(locRoot, ignoreCase = true)) return@runCatching true
         SafTreeIdentity.isSameOrDescendantDocId(locTree, seatTree) ||
             SafTreeIdentity.isSameOrDescendantDocId(seatTree, locTree)
-    }.onFailure { err ->
-        // #region agent log
-        com.renatizzi.photovideomanager.debug.AgentDebugLog.log(
-            hypothesisId = "E",
-            location = "SourceRegistry.kt:matchesPcDiskCifsConnection",
-            message = "match threw",
-            data = mapOf("error" to (err::class.java.simpleName + ": " + err.message)),
-        )
-        // #endregion
     }.getOrDefault(false)
 
     /** Path Windows `Users\…` su CIFS → PC + ricorda connessione con `C:`. */
@@ -631,17 +574,6 @@ class SourceRegistry(
         if (!SafPathLabels.looksLikeWindowsUserProfilePath(safPath)) return
         if (SafPathLabels.isRememberedPcDiskConnection(locator)) return
         val win = SafPathLabels.rememberedPcWindowsFolderPath().ifBlank { "C:\\" }
-        // #region agent log
-        com.renatizzi.photovideomanager.debug.AgentDebugLog.log(
-            hypothesisId = "B",
-            location = "SourceRegistry.kt:maybeRememberPcDiskFromWindowsPath",
-            message = "remembering PC disk from Users path",
-            data = mapOf(
-                "safPathPrefix" to safPath.take(48),
-                "win" to win.take(24),
-            ),
-        )
-        // #endregion
         SafPathLabels.rememberPcDiskConnection(locator, win)
     }
 
@@ -659,20 +591,6 @@ class SourceRegistry(
             }.getOrDefault(location.displayName)
             val usersHit = SafPathLabels.isCifsDocumentsProviderUri(locator) &&
                 SafPathLabels.looksLikeWindowsUserProfilePath(safPath)
-            // #region agent log
-            if (usersHit || SafPathLabels.isCifsDocumentsProviderUri(locator)) {
-                com.renatizzi.photovideomanager.debug.AgentDebugLog.log(
-                    hypothesisId = "C",
-                    location = "SourceRegistry.kt:deviceLabelFor:usersCheck",
-                    message = "CIFS deviceLabel Users check",
-                    data = mapOf(
-                        "locationId" to location.id,
-                        "usersHit" to usersHit,
-                        "safPathPrefix" to safPath.take(48),
-                    ),
-                )
-            }
-            // #endregion
             if (usersHit) {
                 maybeRememberPcDiskFromWindowsPath(locator, safPath)
                 return SafPathLabels.DEVICE_PC_NOTEBOOK
@@ -729,19 +647,6 @@ class SourceRegistry(
             SafPathLabels.looksLikeWindowsUserProfilePath(safPath)
         // LOCK 103 #2: disco PC → `C:\Users\…` (binding, sede, o profilo Users\).
         if (pcDisk || usersPath) {
-            // #region agent log
-            com.renatizzi.photovideomanager.debug.AgentDebugLog.log(
-                hypothesisId = "C",
-                location = "SourceRegistry.kt:pathLabelFor:pcBranch",
-                message = "PC path branch",
-                data = mapOf(
-                    "locationId" to location.id,
-                    "pcDisk" to pcDisk,
-                    "usersPath" to usersPath,
-                    "safPathPrefix" to safPath.take(48),
-                ),
-            )
-            // #endregion
             maybeRememberPcDiskFromWindowsPath(location.opaqueLocator, safPath)
             val win = SafPathLabels.rememberedPcDiskWindowsFolder(location.opaqueLocator)
                 ?: effectivePcWindowsFolder().ifBlank { "C:\\" }

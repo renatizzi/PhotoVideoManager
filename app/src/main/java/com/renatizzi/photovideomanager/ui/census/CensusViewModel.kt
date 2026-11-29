@@ -102,13 +102,6 @@ class CensusViewModel(
 
     fun refresh() {
         viewModelScope.launch {
-            // #region agent log
-            com.renatizzi.photovideomanager.debug.AgentDebugLog.log(
-                hypothesisId = "A",
-                location = "CensusViewModel.kt:refresh:entry",
-                message = "refresh start",
-            )
-            // #endregion
             _state.update { it.copy(loading = true, message = null) }
             runCatching {
                 val sources = catalogFacade.listSources(refresh = true)
@@ -122,18 +115,6 @@ class CensusViewModel(
                     seatStatus = seatStatus,
                 )
             }.onSuccess { payload ->
-                // #region agent log
-                com.renatizzi.photovideomanager.debug.AgentDebugLog.log(
-                    hypothesisId = "A",
-                    location = "CensusViewModel.kt:refresh:success",
-                    message = "refresh ok",
-                    data = mapOf(
-                        "sources" to payload.sources.size,
-                        "seatKind" to payload.seatStatus.kind.name,
-                        "seatReach" to payload.seatStatus.reachability.name,
-                    ),
-                )
-                // #endregion
                 _state.update { current ->
                     val censableIds = payload.sources
                         .filterNot { it.isBuiltInPersonal }
@@ -162,16 +143,6 @@ class CensusViewModel(
                     )
                 }
             }.onFailure { error ->
-                // #region agent log
-                com.renatizzi.photovideomanager.debug.AgentDebugLog.log(
-                    hypothesisId = "A",
-                    location = "CensusViewModel.kt:refresh:failure",
-                    message = "refresh failed",
-                    data = mapOf(
-                        "error" to (error::class.java.simpleName + ": " + error.message),
-                    ),
-                )
-                // #endregion
                 _state.update {
                     it.copy(
                         loading = false,
