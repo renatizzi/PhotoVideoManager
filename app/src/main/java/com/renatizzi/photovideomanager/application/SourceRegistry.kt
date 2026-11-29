@@ -88,6 +88,14 @@ class SourceRegistry(
     }
 
     suspend fun listSources(refreshAvailability: Boolean = true): List<SourceSummary> {
+        // #region agent log
+        com.renatizzi.photovideomanager.debug.AgentDebugLog.log(
+            hypothesisId = "A",
+            location = "SourceRegistry.kt:listSources:entry",
+            message = "listSources enter",
+            data = mapOf("refreshAvailability" to refreshAvailability),
+        )
+        // #endregion
         bootstrapPersonalArchiveIfNeeded()
         // LOCK #1: se restano figli registrati sotto un genitore, collassa a sole root.
         collapseRegisteredSafDescendants()
@@ -99,45 +107,79 @@ class SourceRegistry(
             val key = SafTreeIdentity.canonicalKeyFromUriString(location.opaqueLocator)
             seenSafKeys.add(key)
         }
-        return locations.map { location ->
-            val availability = if (refreshAvailability) {
-                runCatching { adapterFactory.create(location).availability() }
-                    .getOrDefault(Availability.UNKNOWN)
-                    .also { fresh ->
-                        if (fresh != location.availability) {
-                            catalogStore.upsertStorageLocation(location.copy(availability = fresh))
+        // #region agent log
+        com.renatizzi.photovideomanager.debug.AgentDebugLog.log(
+            hypothesisId = "A",
+            location = "SourceRegistry.kt:listSources:locations",
+            message = "locations after dedup",
+            data = mapOf("count" to locations.size),
+        )
+        // #endregion
+        return locations.mapNotNull { location ->
+            // Una sola location malformata non deve far fallire tutto Acquisisci.
+            runCatching {
+                val availability = if (refreshAvailability) {
+                    runCatching { adapterFactory.create(location).availability() }
+                        .getOrDefault(Availability.UNKNOWN)
+                        .also { fresh ->
+                            if (fresh != location.availability) {
+                                catalogStore.upsertStorageLocation(location.copy(availability = fresh))
+                            }
                         }
-                    }
-            } else {
-                location.availability
-            }
-            val archive = archives[location.archiveId]
-            val rawPath = pathLabelFor(location)
-            val displayName = resolveDisplayName(location, rawPath)
-            val deviceLabel = deviceLabelFor(location)
-            // Auto-ripara displayName in Catalogo se ancora un token SAF illegibile.
-            if (displayName != location.displayName && looksIllegible(location.displayName)) {
-                catalogStore.upsertStorageLocation(location.copy(displayName = displayName))
-            }
-            // Sede PC: mostra path Windows (`C:\Nome\MediaManager`), non `\MediaManager` SAF.
-            val pathLabel = if (matchesCatalogSeatTree(location.opaqueLocator, location.displayName)) {
-                rawPath
-            } else {
-                SafPathLabels.pathUnderName(rawPath, displayName, deviceLabel)
-            }
-            SourceSummary(
-                locationId = location.id,
-                archiveId = location.archiveId,
-                displayName = displayName,
-                deviceLabel = deviceLabel,
-                pathLabel = pathLabel,
-                adapterKind = location.adapterKind,
-                availability = availability,
-                isSharedArchive = archive?.isSharedArchive == true,
-                isBuiltInPersonal = location.id == PERSONAL_LOCATION_ID,
-                isSecondaryVolume = location.adapterKind == StorageAdapterKind.SAF_TREE &&
-                    SafTreeIdentity.isMobileSecondaryVolume(location.opaqueLocator),
+                } else {
+                    location.availability
+                }
+                val archive = archives[location.archiveId]
+                val rawPath = pathLabelFor(location)
+                val displayName = resolveDisplayName(location, rawPath)
+                val deviceLabel = deviceLabelFor(location)
+                // Auto-ripara displayName in Catalogo se ancora un token SAF illegibile.
+                if (displayName != location.displayName && looksIllegible(location.displayName)) {
+                    catalogStore.upsertStorageLocation(location.copy(displayName = displayName))
+                }
+                // Sede PC: mostra path Windows (`C:\Nome\MediaManager`), non `\MediaManager` SAF.
+                val pathLabel = if (matchesCatalogSeatTree(location.opaqueLocator, location.displayName)) {
+                    rawPath
+                } else {
+                    SafPathLabels.pathUnderName(rawPath, displayName, deviceLabel)
+                }
+                SourceSummary(
+                    locationId = location.id,
+                    archiveId = location.archiveId,
+                    displayName = displayName,
+                    deviceLabel = deviceLabel,
+                    pathLabel = pathLabel,
+                    adapterKind = location.adapterKind,
+                    availability = availability,
+                    isSharedArchive = archive?.isSharedArchive == true,
+                    isBuiltInPersonal = location.id == PERSONAL_LOCATION_ID,
+                    isSecondaryVolume = location.adapterKind == StorageAdapterKind.SAF_TREE &&
+                        SafTreeIdentity.isMobileSecondaryVolume(location.opaqueLocator),
+                )
+            }.onFailure { err ->
+                // #region agent log
+                com.renatizzi.photovideomanager.debug.AgentDebugLog.log(
+                    hypothesisId = "A",
+                    location = "SourceRegistry.kt:listSources:itemFail",
+                    message = "location map failed",
+                    data = mapOf(
+                        "locationId" to location.id,
+                        "adapter" to location.adapterKind.name,
+                        "locatorLen" to location.opaqueLocator.length,
+                        "error" to (err::class.java.simpleName + ": " + err.message),
+                    ),
+                )
+                // #endregion
+            }.getOrNull()
+        }.also { result ->
+            // #region agent log
+            com.renatizzi.photovideomanager.debug.AgentDebugLog.log(
+                hypothesisId = "A",
+                location = "SourceRegistry.kt:listSources:exit",
+                message = "listSources exit",
+                data = mapOf("outCount" to result.size, "inCount" to locations.size),
             )
+            // #endregion
         }
     }
 
@@ -501,12 +543,12 @@ class SourceRegistry(
     private fun matchesCatalogSeatTree(
         locator: String?,
         displayName: String? = null,
-    ): Boolean {
-        if (!hasPcSeatContext()) return false
-        if (locator.isNullOrBlank()) return false
+    ): Boolean = runCatching {
+        if (!hasPcSeatContext()) return@runCatching false
+        if (locator.isNullOrBlank()) return@runCatching false
         val seatUri = effectivePcSeatTreeUri()
         if (!seatUri.isNullOrBlank()) {
-            if (locator == seatUri || SafTreeIdentity.sameTree(locator, seatUri)) return true
+            if (locator == seatUri || SafTreeIdentity.sameTree(locator, seatUri)) return@runCatching true
             val seatDoc = SafTreeIdentity.documentIdOfLocator(seatUri)
             val locDoc = SafTreeIdentity.documentIdOfLocator(locator)
             if (seatDoc != null && locDoc != null &&
@@ -515,7 +557,7 @@ class SourceRegistry(
                         SafTreeIdentity.isSameOrDescendantDocId(seatDoc, locDoc)
                     )
             ) {
-                return true
+                return@runCatching true
             }
         }
         val seatShare = seatUri?.let { SafPathLabels.extractSmbShareSegment(it) }
@@ -523,46 +565,64 @@ class SourceRegistry(
         if (seatShare != null && locShare != null &&
             seatShare.equals(locShare, ignoreCase = true)
         ) {
-            return true
+            return@runCatching true
         }
-        if (!SafPathLabels.isCifsDocumentsProviderUri(locator)) return false
+        if (!SafPathLabels.isCifsDocumentsProviderUri(locator)) return@runCatching false
         val catalog = catalogSeatCatalogName().trim()
             .ifBlank { SafPathLabels.knownPcCatalogShares().firstOrNull().orEmpty() }
         val name = displayName?.trim().orEmpty()
-        if (catalog.isNotEmpty() && name.equals(catalog, ignoreCase = true)) return true
+        if (catalog.isNotEmpty() && name.equals(catalog, ignoreCase = true)) return@runCatching true
         // Attiva/selettore spesso apre la sottocartella hub, non la radice share.
         if (name.equals(com.renatizzi.photovideomanager.domain.hub.HubPackage.RELATIVE_DIR, ignoreCase = true)) {
-            return true
+            return@runCatching true
         }
         // Share noto (MyC / MyMedia / …) anche se displayName ≠ catalogo.
-        return SafPathLabels.knownPcCatalogShares().any { share ->
+        SafPathLabels.knownPcCatalogShares().any { share ->
             name.equals(share, ignoreCase = true)
         }
-    }
+    }.onFailure { err ->
+        // #region agent log
+        com.renatizzi.photovideomanager.debug.AgentDebugLog.log(
+            hypothesisId = "E",
+            location = "SourceRegistry.kt:matchesCatalogSeatTree",
+            message = "match threw",
+            data = mapOf("error" to (err::class.java.simpleName + ": " + err.message)),
+        )
+        // #endregion
+    }.getOrDefault(false)
 
     /**
      * Disco PC via CIFS: binding connessione (LOCK 103), sede/ricordo sede (LOCK 102),
      * oppure path profilo Windows `Users\…` (stesso formato atteso PC).
      */
-    private fun matchesPcDiskCifsConnection(locator: String?): Boolean {
-        if (locator.isNullOrBlank()) return false
-        if (!SafPathLabels.isCifsDocumentsProviderUri(locator)) return false
-        if (SafPathLabels.isRememberedPcDiskConnection(locator)) return true
-        if (matchesCatalogSeatTree(locator, null)) return true
-        if (!hasPcSeatContext()) return false
-        val seatUri = effectivePcSeatTreeUri() ?: return false
-        if (!SafPathLabels.isCifsDocumentsProviderUri(seatUri)) return false
-        val seatAuth = SafTreeIdentity.authorityOfLocator(seatUri) ?: return false
-        val locAuth = SafTreeIdentity.authorityOfLocator(locator) ?: return false
-        if (seatAuth != locAuth) return false
-        val seatTree = SafTreeIdentity.documentIdOfLocator(seatUri) ?: return false
-        val locTree = SafTreeIdentity.documentIdOfLocator(locator) ?: return false
+    private fun matchesPcDiskCifsConnection(locator: String?): Boolean = runCatching {
+        if (locator.isNullOrBlank()) return@runCatching false
+        if (!SafPathLabels.isCifsDocumentsProviderUri(locator)) return@runCatching false
+        if (SafPathLabels.isRememberedPcDiskConnection(locator)) return@runCatching true
+        if (matchesCatalogSeatTree(locator, null)) return@runCatching true
+        if (!hasPcSeatContext()) return@runCatching false
+        val seatUri = effectivePcSeatTreeUri() ?: return@runCatching false
+        if (!SafPathLabels.isCifsDocumentsProviderUri(seatUri)) return@runCatching false
+        val seatAuth = SafTreeIdentity.authorityOfLocator(seatUri) ?: return@runCatching false
+        val locAuth = SafTreeIdentity.authorityOfLocator(locator) ?: return@runCatching false
+        if (seatAuth != locAuth) return@runCatching false
+        val seatTree = SafTreeIdentity.documentIdOfLocator(seatUri) ?: return@runCatching false
+        val locTree = SafTreeIdentity.documentIdOfLocator(locator) ?: return@runCatching false
         val seatRoot = seatTree.substringBefore(':').ifBlank { seatTree }
         val locRoot = locTree.substringBefore(':').ifBlank { locTree }
-        if (seatRoot.isNotBlank() && seatRoot.equals(locRoot, ignoreCase = true)) return true
-        return SafTreeIdentity.isSameOrDescendantDocId(locTree, seatTree) ||
+        if (seatRoot.isNotBlank() && seatRoot.equals(locRoot, ignoreCase = true)) return@runCatching true
+        SafTreeIdentity.isSameOrDescendantDocId(locTree, seatTree) ||
             SafTreeIdentity.isSameOrDescendantDocId(seatTree, locTree)
-    }
+    }.onFailure { err ->
+        // #region agent log
+        com.renatizzi.photovideomanager.debug.AgentDebugLog.log(
+            hypothesisId = "E",
+            location = "SourceRegistry.kt:matchesPcDiskCifsConnection",
+            message = "match threw",
+            data = mapOf("error" to (err::class.java.simpleName + ": " + err.message)),
+        )
+        // #endregion
+    }.getOrDefault(false)
 
     /** Path Windows `Users\…` su CIFS → PC + ricorda connessione con `C:`. */
     private fun maybeRememberPcDiskFromWindowsPath(locator: String?, safPath: String) {
@@ -571,6 +631,17 @@ class SourceRegistry(
         if (!SafPathLabels.looksLikeWindowsUserProfilePath(safPath)) return
         if (SafPathLabels.isRememberedPcDiskConnection(locator)) return
         val win = SafPathLabels.rememberedPcWindowsFolderPath().ifBlank { "C:\\" }
+        // #region agent log
+        com.renatizzi.photovideomanager.debug.AgentDebugLog.log(
+            hypothesisId = "B",
+            location = "SourceRegistry.kt:maybeRememberPcDiskFromWindowsPath",
+            message = "remembering PC disk from Users path",
+            data = mapOf(
+                "safPathPrefix" to safPath.take(48),
+                "win" to win.take(24),
+            ),
+        )
+        // #endregion
         SafPathLabels.rememberPcDiskConnection(locator, win)
     }
 
@@ -586,9 +657,23 @@ class SourceRegistry(
             val safPath = runCatching {
                 SafPathLabels.storagePathLabel(appContext, Uri.parse(locator))
             }.getOrDefault(location.displayName)
-            if (SafPathLabels.isCifsDocumentsProviderUri(locator) &&
+            val usersHit = SafPathLabels.isCifsDocumentsProviderUri(locator) &&
                 SafPathLabels.looksLikeWindowsUserProfilePath(safPath)
-            ) {
+            // #region agent log
+            if (usersHit || SafPathLabels.isCifsDocumentsProviderUri(locator)) {
+                com.renatizzi.photovideomanager.debug.AgentDebugLog.log(
+                    hypothesisId = "C",
+                    location = "SourceRegistry.kt:deviceLabelFor:usersCheck",
+                    message = "CIFS deviceLabel Users check",
+                    data = mapOf(
+                        "locationId" to location.id,
+                        "usersHit" to usersHit,
+                        "safPathPrefix" to safPath.take(48),
+                    ),
+                )
+            }
+            // #endregion
+            if (usersHit) {
                 maybeRememberPcDiskFromWindowsPath(locator, safPath)
                 return SafPathLabels.DEVICE_PC_NOTEBOOK
             }
@@ -639,13 +724,24 @@ class SourceRegistry(
                 ?: location.displayName.takeUnless { looksIllegible(it) }
                 ?: "Cartella dispositivo"
         }.getOrDefault(location.displayName)
+        val pcDisk = matchesPcDiskCifsConnection(location.opaqueLocator)
+        val usersPath = SafPathLabels.isCifsDocumentsProviderUri(location.opaqueLocator) &&
+            SafPathLabels.looksLikeWindowsUserProfilePath(safPath)
         // LOCK 103 #2: disco PC → `C:\Users\…` (binding, sede, o profilo Users\).
-        if (matchesPcDiskCifsConnection(location.opaqueLocator) ||
-            (
-                SafPathLabels.isCifsDocumentsProviderUri(location.opaqueLocator) &&
-                    SafPathLabels.looksLikeWindowsUserProfilePath(safPath)
-                )
-        ) {
+        if (pcDisk || usersPath) {
+            // #region agent log
+            com.renatizzi.photovideomanager.debug.AgentDebugLog.log(
+                hypothesisId = "C",
+                location = "SourceRegistry.kt:pathLabelFor:pcBranch",
+                message = "PC path branch",
+                data = mapOf(
+                    "locationId" to location.id,
+                    "pcDisk" to pcDisk,
+                    "usersPath" to usersPath,
+                    "safPathPrefix" to safPath.take(48),
+                ),
+            )
+            // #endregion
             maybeRememberPcDiskFromWindowsPath(location.opaqueLocator, safPath)
             val win = SafPathLabels.rememberedPcDiskWindowsFolder(location.opaqueLocator)
                 ?: effectivePcWindowsFolder().ifBlank { "C:\\" }

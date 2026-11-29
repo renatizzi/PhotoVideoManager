@@ -105,6 +105,36 @@ fun AcquisisciStaticScreen(
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
+    // #region agent log
+    androidx.compose.runtime.SideEffect {
+        runCatching {
+            val paths = state.visibleSources.take(8).map { s ->
+                val shown = com.renatizzi.photovideomanager.domain.hub.CatalogSeatRowFormatter
+                    .displayPath(s.pathLabel.ifBlank { s.displayName })
+                "${s.deviceLabel}|$shown"
+            }
+            com.renatizzi.photovideomanager.debug.AgentDebugLog.log(
+                hypothesisId = "D",
+                location = "StaticPageMocks.kt:AcquisisciStaticScreen",
+                message = "composition",
+                data = mapOf(
+                    "loading" to state.loading,
+                    "visible" to state.visibleSources.size,
+                    "seatConfigured" to (state.catalogSeatConfigured || seatConfigured),
+                    "seatKind" to (state.catalogSeatStatus?.kind?.name ?: "null"),
+                    "pathSamples" to paths.joinToString(";").take(200),
+                ),
+            )
+        }.onFailure { err ->
+            com.renatizzi.photovideomanager.debug.AgentDebugLog.log(
+                hypothesisId = "D",
+                location = "StaticPageMocks.kt:AcquisisciStaticScreen:logFail",
+                message = "composition log failed",
+                data = mapOf("error" to (err::class.java.simpleName + ": " + err.message)),
+            )
+        }
+    }
+    // #endregion
     var renameTarget by remember { mutableStateOf<SourceSummary?>(null) }
     var removeTarget by remember { mutableStateOf<SourceSummary?>(null) }
     var pcGuideOpen by remember { mutableStateOf(false) }

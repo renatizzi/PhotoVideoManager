@@ -114,7 +114,32 @@ object SafPathLabels {
             val prev = pcDiskConnections.put(root, folder)
             prev != folder
         }
-        if (changed) persistPcDiskConnections()
+        // #region agent log
+        com.renatizzi.photovideomanager.debug.AgentDebugLog.log(
+            hypothesisId = "B",
+            location = "SafPathLabels.kt:rememberPcDiskConnection",
+            message = "PC disk binding",
+            data = mapOf(
+                "root" to root.take(64),
+                "folder" to folder.take(48),
+                "changed" to changed,
+                "prefsBound" to (sharePrefs != null),
+            ),
+        )
+        // #endregion
+        if (changed) {
+            runCatching { persistPcDiskConnections() }
+                .onFailure { err ->
+                    // #region agent log
+                    com.renatizzi.photovideomanager.debug.AgentDebugLog.log(
+                        hypothesisId = "B",
+                        location = "SafPathLabels.kt:rememberPcDiskConnection:persistFail",
+                        message = "persist PC disk failed",
+                        data = mapOf("error" to (err::class.java.simpleName + ": " + err.message)),
+                    )
+                    // #endregion
+                }
+        }
         rememberPcCatalogShareFromTreeUri(treeUri)
     }
 
