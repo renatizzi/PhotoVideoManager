@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8"/>
+<title>MediaManager — Piano di migrazione al censimento dispositivi v1</title>
+<style>
+  :root{--ink:#1a1a1a;--muted:#555;--line:#d0cbc0;--bg:#f7f5f0;--ok:#1b5e20;--warn:#8a5a00;--bad:#8b1a1a;--accent:#0d47a1}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Segoe UI",Calibri,system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.42}
+  header,section,footer,.banner{max-width:980px;margin:0 auto;padding:0 22px}
+  header{padding-top:24px}
+  h1{font-size:1.25rem;margin:0 0 6px}
+  h2{font-size:1.02rem;border-bottom:2px solid var(--ink);padding-bottom:5px;margin-top:22px}
+  h3{font-size:.92rem;margin:12px 0 6px}
+  p,li{font-size:.88rem}
+  .muted{color:var(--muted);font-size:.84rem}
+  .banner{background:#fff8e1;border:1px solid #f0c36d;padding:10px 12px;margin:10px auto;max-width:980px}
+  .banner.ok{background:#e8f5e9;border-color:#81c784}
+  .banner.bad{background:#ffebee;border-color:#ef9a9a}
+  .card{background:#fff;border-left:4px solid var(--accent);padding:10px 12px;margin:8px 0;font-size:.84rem}
+  .card.ok{border-left-color:var(--ok)}
+  .card.warn{border-left-color:var(--warn)}
+  .card.bad{border-left-color:var(--bad)}
+  table{width:100%;border-collapse:collapse;background:#fff;font-size:.8rem;margin:8px 0}
+  th,td{border:1px solid var(--line);padding:6px 8px;vertical-align:top;text-align:left}
+  th{background:#eee}
+  code{font-size:.85em}
+  .flow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:.76rem;margin:10px 0}
+  .flow span{background:#fff;border:1px solid var(--line);padding:5px 8px;border-radius:4px}
+  .flow .arrow{border:none;background:transparent;padding:0;color:var(--muted)}
+  .phase{background:#fff;border:1px solid var(--line);padding:10px 12px;margin:10px 0}
+  .phase h3{margin-top:0}
+  footer{padding:20px;color:var(--muted);font-size:.8rem}
+  section{page-break-inside:avoid}
+  @media print{section{page-break-after:always} section:last-of-type{page-break-after:auto}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Piano di migrazione — da wizard ripetuti a censimento dispositivi</h1>
+  <p class="muted">29/11/2026 (Europe/Rome) · piano architetturale graduale · nessuna modifica codice in questo documento</p>
+  <p class="muted">Contesto: MediaManager oggi distingue sede Catalogo e fonti Acquisisci, ma riconosce PC/NAS soprattutto tramite share/path CIFS e flussi guidati ripetuti.</p>
+</header>
+
+<div class="banner">
+  <strong>Obiettivo:</strong> usare CIFS una sola volta per dispositivo, poi riutilizzare un <strong>registro dispositivi censiti</strong> sia per la sede Catalogo sia per le fonti di acquisizione.
+</div>
+
+<section>
+  <h2>1. Decisione architetturale proposta</h2>
+  <div class="card ok">
+    Adottare un modello <strong>ibrido e progressivo</strong>: il censimento dispositivi diventa la fonte primaria di verità; l’attuale flusso SAF/CIFS resta compatibile come fallback e come ponte di migrazione.
+  </div>
+  <table>
+    <tr><th>Scelta</th><th>Esito</th><th>Motivo</th></tr>
+    <tr><td>Tenere il modello attuale “wizard ogni volta”</td><td>No</td><td>Costa troppo in UX, moltiplica ambiguità PC/NAS e rende fragile il ramo “nuovo PC”.</td></tr>
+    <tr><td>Sostituire tutto subito con nuovo registro</td><td>No</td><td>Rischio alto: tocca Setup, Acquisisci, labeling, dedup, persistenza, compatibilità dati.</td></tr>
+    <tr><td>Migrazione graduale a registro dispositivi</td><td><strong>Sì</strong></td><td>Consente passi piccoli, rollback locale e prova sul campo senza fermare l’app.</td></tr>
+  </table>
+</section>
+
+<section>
+  <h2>2. Modello target (TO-BE)</h2>
+  <div class="flow">
+    <span>Dispositivo censito</span><span class="arrow">→</span>
+    <span>0..N connessioni note</span><span class="arrow">→</span>
+    <span>0..N cartelle selezionate</span><span class="arrow">→</span>
+    <span>Sede Catalogo o Fonte Acquisisci</span>
+  </div>
+  <table>
+    <tr><th>Oggetto</th><th>Ruolo</th><th>Campi minimi</th></tr>
+    <tr>
+      <td><strong>DeviceProfile</strong></td>
+      <td>Identità stabile del dispositivo dell’utente</td>
+      <td>id, tipo (PC/NAS/cloud/mobile), nome utente, alias UI, host/IP opzionale, note di riconoscimento</td>
+    </tr>
+    <tr>
+      <td><strong>DeviceConnection</strong></td>
+      <td>Connessione concreta verso quel dispositivo</td>
+      <td>protocollo (CIFS), share, utente, rootKey CIFS, ultimo esito, ultimo uso</td>
+    </tr>
+    <tr>
+      <td><strong>DeviceFolderBinding</strong></td>
+      <td>Cartella usata dall’app</td>
+      <td>treeUri / locator, tipo uso (catalogo / sorgente), path leggibile, etichetta prevista</td>
+    </tr>
+  </table>
+  <div class="card warn">
+    Nota importante: non serve introdurre subito un adapter SMB interno. Nel breve termine il registro <strong>riusa</strong> CIFS Documents Provider come ponte tecnico, ma smette di usarlo come unica fonte di identità.
+  </div>
+</section>
+
+<section>
+  <h2>3. Principi di migrazione</h2>
+  <ol>
+    <li><strong>Sede Catalogo</strong> e <strong>Fonte Acquisisci</strong> restano distinte.</li>
+    <li>Il riconoscimento PC/NAS parte prima dal <strong>profilo censito</strong>, solo dopo da euristiche su path/share.</li>
+    <li>Ogni fase deve essere <strong>reversibile</strong> senza migrare subito tutti i dati storici.</li>
+    <li>Il flusso utente deve migliorare già dalla fase 1, non solo alla fine.</li>
+    <li>La compatibilità con sorgenti già registrate (`StorageLocation`) resta obbligatoria.</li>
+  </ol>
+</section>
+
+<section>
+  <h2>4. Piano fasi — panoramica</h2>
+  <table>
+    <tr><th>Fase</th><th>Nome</th><th>Scopo</th><th>Impatto utente</th></tr>
+    <tr><td>F0</td><td>Stabilizzazione e osservabilità</td><td>Separare riconoscimento, etichettatura e dati legacy</td><td>Nessuno o minimo</td></tr>
+    <tr><td>F1</td><td>Registro dispositivi passivo</td><td>Introdurre il censimento senza cambiare ancora i flussi</td><td>Quasi nullo</td></tr>
+    <tr><td>F2</td><td>Acquisisci guidato da dispositivo</td><td>Il menu + parte da dispositivo censito, non da wizard CIFS</td><td>Migliora molto</td></tr>
+    <tr><td>F3</td><td>Setup Catalogo riusa il registro</td><td>Setup e Acquisisci convergono sullo stesso modello</td><td>Migliora molto</td></tr>
+    <tr><td>F4</td><td>Bonifica legacy e semplificazione</td><td>Ridurre euristiche e rami duplicati</td><td>Trasparente</td></tr>
+  </table>
+</section>
+
+<section>
+  <h2>5. Template standard di fase</h2>
+  <div class="card">
+    Ogni fase deve essere descritta e approvata con lo stesso schema, così possiamo emettere LOCK/FIX senza ambiguità.
+  </div>
+  <table>
+    <tr><th>Blocco</th><th>Contenuto richiesto</th></tr>
+    <tr><td>Obiettivo</td><td>Cosa deve diventare possibile a fine fase.</td></tr>
+    <tr><td>Fuori scope</td><td>Cosa non si tocca in quella fase.</td></tr>
+    <tr><td>Dati</td><td>Nuovi campi / store / mapping / compatibilità.</td></tr>
+    <tr><td>UI</td><td>Schermate toccate e comportamento utente.</td></tr>
+    <tr><td>Rischi</td><td>Regressioni possibili e contromisure.</td></tr>
+    <tr><td>Criterio di uscita</td><td>Check oggettivi per dire “fase chiusa”.</td></tr>
+    <tr><td>Rollback</td><td>Come spegnere la fase senza perdere l’uso corrente.</td></tr>
+  </table>
+</section>
+
+<section>
+  <h2>6. F0 — Stabilizzazione e osservabilità</h2>
+  <div class="phase">
+    <h3>Obiettivo</h3>
+    <p>Preparare il terreno: mappare dove il codice decide “PC Windows” vs “Disco di rete / NAS” e isolare le euristiche attuali dietro una policy più leggibile.</p>
+    <h3>Cosa entra</h3>
+    <ul>
+      <li>Inventario dei punti decisionali: labeling, binding CIFS, share note, sede PC ricordata.</li>
+      <li>Centralizzazione delle regole di classificazione in un livello unico.</li>
+      <li>Telemetria locale/logica di debug per capire perché una sorgente è stata vista come PC o NAS.</li>
+    </ul>
+    <h3>Fuori scope</h3>
+    <ul>
+      <li>Nessun nuovo flusso utente.</li>
+      <li>Nessuna migrazione dei dati storici.</li>
+    </ul>
+    <h3>Criterio di uscita</h3>
+    <p>Ogni sorgente CIFS può mostrare “perché” è stata classificata come PC o NAS.</p>
+  </div>
+</section>
+
+<section>
+  <h2>7. F1 — Registro dispositivi passivo</h2>
+  <div class="phase">
+    <h3>Obiettivo</h3>
+    <p>Introdurre il nuovo <strong>Device Registry</strong> senza cambiare ancora l’esperienza principale.</p>
+    <h3>Cosa entra</h3>
+    <ul>
+      <li>Nuovo store persistente per profili dispositivo.</li>
+      <li>Creazione automatica di profili quando l’utente completa Setup PC/NAS o collega una nuova sorgente stabile.</li>
+      <li>Associazione tra `rootKey` CIFS e profilo censito.</li>
+    </ul>
+    <h3>Fuori scope</h3>
+    <ul>
+      <li>Nessun menu nuovo visibile se non strettamente necessario.</li>
+      <li>Acquisisci continua a funzionare anche senza profilo censito.</li>
+    </ul>
+    <h3>Rischio principale</h3>
+    <p>Creare profili duplicati per lo stesso device. Per questo la fase deve partire come <strong>passiva</strong>, non prescrittiva.</p>
+    <h3>Criterio di uscita</h3>
+    <p>Almeno PC Catalogo, NAS noto e MyMedia esistente risultano censiti e riapribili senza reinserire a mano i dati logici.</p>
+  </div>
+</section>
+
+<section>
+  <h2>8. F2 — Acquisisci guidato da dispositivo</h2>
+  <div class="phase">
+    <h3>Obiettivo</h3>
+    <p>Spostare Acquisisci da “apri CIFS / scegli cartella” a “scegli un dispositivo già conosciuto o censiscine uno nuovo”.</p>
+    <h3>Cosa entra</h3>
+    <ul>
+      <li>Menu + con due rami: <strong>Dispositivo già censito</strong> / <strong>Nuovo dispositivo</strong>.</li>
+      <li>Per dispositivo censito: una sola azione primaria, <strong>Scegli cartella</strong>.</li>
+      <li>Per nuovo PC Windows: mini-censimento con host/IP, share, utente, password, poi passaggio CIFS una sola volta.</li>
+    </ul>
+    <h3>Fuori scope</h3>
+    <ul>
+      <li>Nessuna riscrittura completa del wizard Catalogo.</li>
+      <li>Nessun SMB interno.</li>
+    </ul>
+    <h3>Criterio di uscita</h3>
+    <p>Renato può aggiungere un nuovo PC e riusarlo la volta dopo senza tornare a una pagina CIFS bianca.</p>
+  </div>
+</section>
+
+<section>
+  <h2>9. F3 — Setup Catalogo riusa il registro</h2>
+  <div class="phase">
+    <h3>Obiettivo</h3>
+    <p>Far convergere Setup Catalogo e Acquisisci sullo stesso backend identitario: i dispositivi sono censiti una volta, poi si decide l’uso.</p>
+    <h3>Cosa entra</h3>
+    <ul>
+      <li>Setup Catalogo può partire da un device censito.</li>
+      <li>Un PC già noto non richiede più reimmissione dei dati logici principali.</li>
+      <li>La sede Catalogo salva un riferimento al profilo censito, non solo tree/path.</li>
+    </ul>
+    <h3>Fuori scope</h3>
+    <ul>
+      <li>Eliminazione totale del wizard: alcuni casi continueranno ad avere guide.</li>
+    </ul>
+    <h3>Criterio di uscita</h3>
+    <p>Stesso PC riconoscibile sia come sede Catalogo sia come fonte Acquisisci senza raddoppiare la configurazione.</p>
+  </div>
+</section>
+
+<section>
+  <h2>10. F4 — Bonifica legacy e semplificazione</h2>
+  <div class="phase">
+    <h3>Obiettivo</h3>
+    <p>Ridurre i rami storici e lasciare le euristiche solo come fallback.</p>
+    <h3>Cosa entra</h3>
+    <ul>
+      <li>Deprecazione progressiva di share-name come unica identità.</li>
+      <li>Riclassifica delle sorgenti legacy errate (es. `C:\MediaManager(sda1)` → NAS).</li>
+      <li>Test regressivi specifici su PC/NAS/Drive/sede locale.</li>
+    </ul>
+    <h3>Criterio di uscita</h3>
+    <p>Le decisioni “questo è PC / questo è NAS” derivano quasi sempre dal registro; le euristiche restano solo per compatibilità.</p>
+  </div>
+</section>
+
+<section>
+  <h2>11. Raccomandazione pratica: da dove partire</h2>
+  <table>
+    <tr><th>Ordine consigliato</th><th>Motivo</th></tr>
+    <tr><td>F0 → F1 subito</td><td>Abbassi il rischio e dai basi stabili alla migrazione.</td></tr>
+    <tr><td>F2 come primo beneficio utente</td><td>Risolve il dolore vero: nuovo PC / nuova share senza pagina CIFS vuota.</td></tr>
+    <tr><td>F3 solo dopo prova sul campo</td><td>Evita di toccare troppo presto il wizard sede Catalogo.</td></tr>
+    <tr><td>F4 alla fine</td><td>La pulizia è utile solo quando il nuovo modello è già affidabile.</td></tr>
+  </table>
+  <div class="banner ok">
+    <strong>Raccomandazione netta:</strong> adottare il censimento dispositivi <strong>in sostituzione progressiva</strong> dell’attuale approccio, non come riscrittura immediata.
+  </div>
+</section>
+
+<section>
+  <h2>12. Template operativo per LOCK di fase</h2>
+  <table>
+    <tr><th>Campo</th><th>Template da compilare</th></tr>
+    <tr><td>Titolo</td><td><code>LOCK — Migrazione Device Registry F[n] — [nome fase]</code></td></tr>
+    <tr><td>Problema</td><td>Descrivere il punto debole UX/architetturale che la fase risolve.</td></tr>
+    <tr><td>In scope</td><td>Elenco puntuale dei componenti toccati.</td></tr>
+    <tr><td>Out of scope</td><td>Elenco puntuale di ciò che resta invariato.</td></tr>
+    <tr><td>Successo</td><td>3–6 criteri osservabili, senza formule vaghe.</td></tr>
+    <tr><td>Test</td><td>Guida prova Renato + test automatici mirati.</td></tr>
+    <tr><td>Rollback</td><td>Come spegnere solo quella fase lasciando vive le precedenti.</td></tr>
+  </table>
+</section>
+
+<footer>
+  Documento: <code>docs/reference/PVM_Piano_Migrazione_Censimento_Dispositivi_v1.html</code> · PDF gemello in artifacts · MediaManager · 29/11/2026
+</footer>
+</body>
+</html>
