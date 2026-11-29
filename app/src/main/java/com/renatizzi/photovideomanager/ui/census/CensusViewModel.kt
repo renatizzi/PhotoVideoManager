@@ -5,6 +5,9 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.renatizzi.photovideomanager.application.CatalogFacade
+import com.renatizzi.photovideomanager.domain.device.AcquisisciKnownDevices
+import com.renatizzi.photovideomanager.domain.device.DeviceKind
+import com.renatizzi.photovideomanager.domain.device.DeviceProfile
 import com.renatizzi.photovideomanager.domain.hub.CatalogSeatKindLabels
 import com.renatizzi.photovideomanager.domain.hub.CatalogSeatReachability
 import com.renatizzi.photovideomanager.domain.hub.CatalogSeatStatus
@@ -41,8 +44,14 @@ data class CensusUiState(
     val deviceAlias: String = "",
     /** Posizione del Catalogo (distinct dalle fonti Acquisisci). */
     val catalogSeatStatus: CatalogSeatStatus? = null,
+    /** LOCK F2: dispositivi censiti (Device Registry). */
+    val deviceProfiles: List<DeviceProfile> = emptyList(),
     val message: String? = null,
 ) {
+    val knownPcDevice: DeviceProfile?
+        get() = AcquisisciKnownDevices.primary(deviceProfiles, DeviceKind.PC_WINDOWS)
+    val knownNasDevice: DeviceProfile?
+        get() = AcquisisciKnownDevices.primary(deviceProfiles, DeviceKind.NAS)
     /** N. Cartelle collegate (escluso archivio personale built-in). */
     val linkedFolderCount: Int
         get() = visibleSources.size
@@ -112,11 +121,13 @@ class CensusViewModel(
                     val snap = catalogFacade.dashboardSnapshot()
                     val deviceAlias = catalogFacade.deviceAliasOrDefault()
                     val seatStatus = catalogFacade.catalogSeatStatus()
+                    val deviceProfiles = catalogFacade.listDeviceProfiles()
                     CensusRefreshPayload(
                         sources = sources,
                         snap = snap,
                         deviceAlias = deviceAlias,
                         seatStatus = seatStatus,
+                        deviceProfiles = deviceProfiles,
                     )
                 }
             }.onSuccess { payload ->
@@ -144,6 +155,7 @@ class CensusViewModel(
                         acquiredUsedBytes = payload.snap.acquiredPhotoBytes + payload.snap.acquiredVideoBytes,
                         deviceAlias = payload.deviceAlias,
                         catalogSeatStatus = payload.seatStatus,
+                        deviceProfiles = payload.deviceProfiles,
                         loading = false,
                         message = null,
                     )
@@ -164,6 +176,7 @@ class CensusViewModel(
         val snap: DashboardSnapshot,
         val deviceAlias: String,
         val seatStatus: CatalogSeatStatus,
+        val deviceProfiles: List<DeviceProfile>,
     )
 
     fun renameSource(locationId: String, newName: String) {
@@ -302,6 +315,8 @@ class CensusViewModel(
                         sources = listOf(result.source) + sources.filter { it.locationId != targetId }
                     }
                     val snap = runCatching { catalogFacade.dashboardSnapshot() }.getOrNull()
+                    val profiles = runCatching { catalogFacade.listDeviceProfiles() }
+                        .getOrDefault(emptyList())
                     _state.update { current ->
                         val selection = current.selection.toMutableMap()
                         for (s in addedAll) {
@@ -315,6 +330,7 @@ class CensusViewModel(
                                 ?: current.catalogCount,
                             catalogPhotoCount = snap?.catalogPhotoCount ?: current.catalogPhotoCount,
                             catalogVideoCount = snap?.catalogVideoCount ?: current.catalogVideoCount,
+                            deviceProfiles = profiles,
                             loading = false,
                             message = when {
                                 result.alreadyPresent ->

@@ -198,6 +198,7 @@ class SourceRegistry(
                     cifsRootKey = rootKey,
                     treeIdOrPath = doc,
                     authority = auth,
+                    treeUriString = uriStr,
                     isLegacyPcDisk = isPcDiskIntent || SafPathLabels.isRememberedPcDiskConnection(uriStr),
                 )
             }

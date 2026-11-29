@@ -119,8 +119,9 @@ fun AcquisisciStaticScreen(
         com.renatizzi.photovideomanager.data.storage.NetworkDriveAssistant
             .openHelperOrStore(context)
     }
+    var pendingInitialTreeUri by remember { mutableStateOf<Uri?>(null) }
     val openTree = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.OpenDocumentTree(),
+        contract = com.renatizzi.photovideomanager.data.storage.OpenDocumentTreeAdvanced(),
     ) { uri ->
         if (uri != null) {
             val name = com.renatizzi.photovideomanager.data.storage.SafPathLabels.folderTitle(
@@ -131,12 +132,19 @@ fun AcquisisciStaticScreen(
             onAddSource(uri, name, pendingAddKind)
             pendingAddKind =
                 com.renatizzi.photovideomanager.domain.model.AcquisisciAddKind.UNKNOWN
+            pendingInitialTreeUri = null
             addDeviceOpen = false
             addTip = null
             pcGuideOpen = false
             pcHelpOpen = false
         }
     }
+    fun launchPickFolder(initialUri: Uri? = null) {
+        pendingInitialTreeUri = initialUri
+        openTree.launch(initialUri)
+    }
+    fun parseProfileTreeUri(raw: String?): Uri? =
+        raw?.takeIf { it.isNotBlank() }?.let { runCatching { Uri.parse(it) }.getOrNull() }
     // Fonti con X (escluse in attesa di conferma) restano visibili con la X nel riquadro.
     val sources = state.visibleSources
     val selectedCount = sources.count {
@@ -342,17 +350,17 @@ fun AcquisisciStaticScreen(
                             addDeviceOpen = false
                             pendingAddKind = com.renatizzi.photovideomanager.domain.model
                                 .AcquisisciAddKind.THIS_DEVICE
-                            openTree.launch(null)
+                            launchPickFolder()
                         },
                         modifier = Modifier.fillMaxWidth(),
                     ) { Text(stringResource(R.string.acquisisci_add_this_device)) }
                     TextButton(
                         onClick = {
                             addDeviceOpen = false
-                            // LOCK 103 #2: fonte PC ≠ sede Catalogo — sempre flusso PC diretto.
+                            // LOCK F2 #1: se PC già censito → riuso; altrimenti nuovo CIFS.
                             pendingAddKind = com.renatizzi.photovideomanager.domain.model
                                 .AcquisisciAddKind.PC_WINDOWS
-                            addTip = "pc_direct"
+                            addTip = if (state.knownPcDevice != null) "pc_known" else "pc_new"
                         },
                         modifier = Modifier.fillMaxWidth(),
                     ) { Text(stringResource(R.string.acquisisci_add_pc)) }
@@ -361,7 +369,7 @@ fun AcquisisciStaticScreen(
                             addDeviceOpen = false
                             pendingAddKind = com.renatizzi.photovideomanager.domain.model
                                 .AcquisisciAddKind.NETWORK_NAS
-                            addTip = "nas"
+                            addTip = if (state.knownNasDevice != null) "nas_known" else "nas"
                         },
                         modifier = Modifier.fillMaxWidth(),
                     ) { Text(stringResource(R.string.acquisisci_add_nas)) }
@@ -389,37 +397,56 @@ fun AcquisisciStaticScreen(
         val tipKind = addTip
         val catalogHint = state.catalogSeatStatus?.catalogName?.ifBlank { null }
             ?: stringResource(R.string.hub_avvio_name_default)
+        val knownPc = state.knownPcDevice
+        val knownNas = state.knownNasDevice
+        val knownLabel = when (tipKind) {
+            "pc_known" -> knownPc?.displayName?.ifBlank { null } ?: catalogHint
+            "nas_known" -> knownNas?.displayName?.ifBlank { null } ?: "NAS"
+            else -> catalogHint
+        }
         val tipText = when (tipKind) {
             "drive" -> stringResource(R.string.acquisisci_add_drive_tip)
-            "pc_ready" -> stringResource(R.string.acquisisci_add_pc_ready_tip)
-            "pc_direct" -> stringResource(R.string.acquisisci_add_pc_direct_body, catalogHint)
+            "pc_known" -> stringResource(R.string.acquisisci_add_pc_known_body, knownLabel)
+            "pc_new", "pc_direct", "pc_ready" ->
+                stringResource(R.string.acquisisci_add_pc_new_body, catalogHint)
             "pc_need_setup" -> stringResource(
                 R.string.acquisisci_add_pc_need_setup_tip,
                 catalogHint,
             )
+            "nas_known" -> stringResource(R.string.acquisisci_add_nas_known_body, knownLabel)
             else -> stringResource(R.string.acquisisci_add_nas_tip)
         }
         val tipTitle = when (tipKind) {
             "drive" -> stringResource(R.string.acquisisci_add_drive)
-            "pc_ready", "pc_need_setup", "pc_direct" ->
+            "pc_known", "pc_new", "pc_ready", "pc_need_setup", "pc_direct" ->
                 stringResource(R.string.acquisisci_add_pc_direct_title)
             else -> stringResource(R.string.acquisisci_add_nas)
         }
-        // Apri CIFS ha senso solo se la connessione esiste già (PC sede / NAS).
-        // Per pc_need_setup (Setup non fatto) non mandare in CIFS a vuoto.
-        val needsCifs = tipKind == "nas" || tipKind == "pc_ready" || tipKind == "pc_direct"
+        // LOCK F2: device noto → CIFS non obbligatorio; nuovo → Apri CIFS disponibile.
+        val showOpenCifs = tipKind == "nas" || tipKind == "pc_new" || tipKind == "pc_direct" ||
+            tipKind == "pc_ready" || tipKind == "pc_known" || tipKind == "nas_known"
+        val openCifsLabel = when (tipKind) {
+            "pc_known" -> stringResource(R.string.acquisisci_add_pc_new_cifs)
+            "nas_known" -> stringResource(R.string.acquisisci_add_nas_new_cifs)
+            else -> stringResource(R.string.acquisisci_add_open_cifs)
+        }
+        val initialUri = when (tipKind) {
+            "pc_known" -> parseProfileTreeUri(knownPc?.lastTreeUri)
+            "nas_known" -> parseProfileTreeUri(knownNas?.lastTreeUri)
+            else -> null
+        }
         AlertDialog(
             onDismissRequest = { addTip = null },
             title = { Text(tipTitle) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(tipText)
-                    if (needsCifs) {
+                    if (showOpenCifs) {
                         OutlinedButton(
                             onClick = { openCifsHelper() },
                             modifier = Modifier.fillMaxWidth(),
                         ) {
-                            Text(stringResource(R.string.acquisisci_add_open_cifs))
+                            Text(openCifsLabel)
                         }
                     }
                 }
@@ -428,10 +455,16 @@ fun AcquisisciStaticScreen(
                 Button(
                     onClick = {
                         addTip = null
-                        openTree.launch(null)
+                        launchPickFolder(initialUri)
                     },
                 ) {
-                    Text(stringResource(R.string.acquisisci_da_pc_choose))
+                    Text(
+                        if (tipKind == "pc_known" || tipKind == "nas_known") {
+                            stringResource(R.string.acquisisci_add_choose_known_folder)
+                        } else {
+                            stringResource(R.string.acquisisci_da_pc_choose)
+                        },
+                    )
                 }
             },
             dismissButton = {
@@ -479,7 +512,7 @@ fun AcquisisciStaticScreen(
                 Button(
                     onClick = {
                         pcGuideOpen = false
-                        openTree.launch(null)
+                        launchPickFolder()
                     },
                 ) {
                     Text(stringResource(R.string.acquisisci_da_pc_choose))
@@ -506,7 +539,7 @@ fun AcquisisciStaticScreen(
                 Button(
                     onClick = {
                         pcHelpOpen = false
-                        openTree.launch(null)
+                        launchPickFolder()
                     },
                 ) {
                     Text(stringResource(R.string.acquisisci_da_pc_choose))

@@ -1,9 +1,8 @@
 package com.renatizzi.photovideomanager.domain.device
 
 /**
- * Profilo dispositivo nel registry passivo (F1).
- * [rootKey] per CIFS è tipicamente lo stesso di [com.renatizzi.photovideomanager.data.source.SourceRegistry]
- * (authority + volumeId), così due cartelle sulla stessa connessione condividono un profilo.
+ * Profilo dispositivo nel Device Registry.
+ * [rootKey] deduplica la connessione CIFS; [lastTreeUri] serve a F2 (EXTRA_INITIAL_URI SAF).
  */
 data class DeviceProfile(
     val id: String,
@@ -11,6 +10,7 @@ data class DeviceProfile(
     val kind: DeviceKind,
     val classificationReason: DeviceClassificationReason,
     val rootKey: String?,
+    val lastTreeUri: String? = null,
     val createdAtEpochMs: Long,
     val updatedAtEpochMs: Long,
 )
