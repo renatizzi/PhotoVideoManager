@@ -85,6 +85,8 @@ data class CatalogSeatWizardUiState(
     val pendingLabel: String = "",
     val busy: Boolean = false,
     val errorMessage: String? = null,
+    /** LOCK 103 #1: serve All-files per creare `<Nome>/MediaManager` su root. */
+    val needsAllFilesAccess: Boolean = false,
     val completedSeat: CatalogSeat? = null,
     val folderPath: String = WindowsCatalogSetupScript.DEFAULT_FOLDER,
     val shareName: String = WindowsCatalogSetupScript.DEFAULT_SHARE,
@@ -1703,8 +1705,9 @@ class CatalogSeatWizardViewModel(
     }
 
     /**
-     * LOCK 102 #1–#2: Questo dispositivo — valida nome (criteri CIFS),
+     * LOCK 102 #1–#2 / LOCK 103 #1: Questo dispositivo — valida nome (criteri CIFS),
      * crea `<Nome>/MediaManager` sulla root primaria e attiva senza SAF.
+     * Su Android 11+ la create su root richiede All-files (come diritti pieni sul PC).
      */
     fun confirmLocalSeat() {
         viewModelScope.launch {
@@ -1715,6 +1718,7 @@ class CatalogSeatWizardViewModel(
                 _state.update {
                     it.copy(
                         busy = false,
+                        needsAllFilesAccess = false,
                         errorMessage =
                             "Nome non valido: 3–20 caratteri, inizia con una lettera, " +
                                 "solo lettere/numeri/_/- (niente spazi o speciali).",
@@ -1728,18 +1732,26 @@ class CatalogSeatWizardViewModel(
                     busy = true,
                     errorMessage = null,
                     statusMessage = null,
+                    needsAllFilesAccess = false,
                 )
             }
             val created = withContext(Dispatchers.IO) {
                 createLocalCatalogFolder(name)
             }
             if (created == null) {
+                val needsAccess = !hasAllFilesAccess()
                 _state.update {
                     it.copy(
                         busy = false,
-                        errorMessage =
+                        needsAllFilesAccess = needsAccess,
+                        errorMessage = if (needsAccess) {
+                            "Per creare $name/MediaManager sulla memoria del telefono " +
+                                "serve l'accesso a tutti i file (come sul PC). " +
+                                "Tocca Consenti, attiva l'opzione, poi riprova Attiva Catalogo."
+                        } else {
                             "Impossibile creare la cartella del Catalogo. " +
-                                "Riprova o controlla lo spazio di archiviazione.",
+                                "Riprova o controlla lo spazio di archiviazione."
+                        },
                     )
                 }
                 return@launch
@@ -1752,9 +1764,13 @@ class CatalogSeatWizardViewModel(
         }
     }
 
+    fun clearNeedsAllFilesAccess() {
+        _state.update { it.copy(needsAllFilesAccess = false) }
+    }
+
     /**
-     * LOCK 102 #2: come PC — `<NomeCatalogo>/MediaManager` sulla root primaria
-     * (non Documenti). Restituisce l’etichetta percorso da mostrare.
+     * LOCK 102 #2 / LOCK 103 #1: come PC — `<NomeCatalogo>/MediaManager` sulla root
+     * primaria (non Documenti). Restituisce l’etichetta percorso da mostrare.
      */
     private fun createLocalCatalogFolder(catalogName: String): String? {
         val safe = catalogName.trim().ifBlank { CatalogSeat.DEFAULT_CATALOG_NAME }
@@ -1772,6 +1788,14 @@ class CatalogSeatWizardViewModel(
             }
         }
         return null
+    }
+
+    private fun hasAllFilesAccess(): Boolean {
+        return if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.R) {
+            android.os.Environment.isExternalStorageManager()
+        } else {
+            true
+        }
     }
 
     /** TO-BE: Salva — conferma la cartella in pending (cloud / CIFS / NAS). */

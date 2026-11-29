@@ -7,6 +7,7 @@ import com.renatizzi.photovideomanager.data.SourceLabelStore
 import com.renatizzi.photovideomanager.data.storage.SafPathLabels
 import com.renatizzi.photovideomanager.data.storage.SafTreeIdentity
 import com.renatizzi.photovideomanager.data.storage.StorageAdapterFactory
+import com.renatizzi.photovideomanager.domain.model.AcquisisciAddKind
 import com.renatizzi.photovideomanager.domain.model.ArchiveKind
 import com.renatizzi.photovideomanager.domain.model.ArchiveRef
 import com.renatizzi.photovideomanager.domain.model.Availability
@@ -140,7 +141,11 @@ class SourceRegistry(
         }
     }
 
-    suspend fun registerSafFolder(treeUri: Uri, displayName: String): RegisterSourceResult {
+    suspend fun registerSafFolder(
+        treeUri: Uri,
+        displayName: String,
+        addKind: AcquisisciAddKind = AcquisisciAddKind.UNKNOWN,
+    ): RegisterSourceResult {
         require(permissionGate.canMutateCatalog(DomainScope.PERSONAL))
 
         // Se il permesso persistente c’è già (stesso albero), non richiederlo di nuovo.
@@ -156,6 +161,16 @@ class SourceRegistry(
             }.getOrThrow()
         }
 
+        // LOCK 103 #2: intento + → PC = binding disco (sede Catalogo può restare locale).
+        val uriStr = treeUri.toString()
+        if (addKind == AcquisisciAddKind.PC_WINDOWS &&
+            SafPathLabels.isCifsDocumentsProviderUri(uriStr)
+        ) {
+            val win = SafPathLabels.rememberedPcDiskWindowsFolder(uriStr)
+                ?: SafPathLabels.rememberedPcWindowsFolderPath().ifBlank { "C:\\" }
+            SafPathLabels.rememberPcDiskConnection(uriStr, win)
+        }
+
         // LOCK Tab S9 #1: una scelta SAF = una sola riga (la cartella selezionata).
         // I media nelle sottocartelle restano nel census ricorsivo — non come fonti extra.
         val rootName = displayName.ifBlank {
@@ -167,6 +182,8 @@ class SourceRegistry(
         }
         removeRegisteredDescendantSources(treeUri)
         val (summary, created) = registerOneSafTarget(treeUri, rootName)
+        // Path Windows `Users\…` già in elenco / appena aggiunto → stesso binding PC.
+        maybeRememberPcDiskFromWindowsPath(uriStr, summary.pathLabel)
         return RegisterSourceResult(
             source = summary,
             alreadyPresent = !created,
@@ -524,16 +541,16 @@ class SourceRegistry(
     }
 
     /**
-     * Stesso albero CIFS della sede PC (share = disco): qualsiasi sottocartella
-     * scelta in Acquisisci resta etichettata PC Windows, non NAS.
-     * Funziona anche se la sede Catalogo attuale non è più PC (LOCK 102 #3).
+     * Disco PC via CIFS: binding connessione (LOCK 103), sede/ricordo sede (LOCK 102),
+     * oppure path profilo Windows `Users\…` (stesso formato atteso PC).
      */
     private fun matchesPcDiskCifsConnection(locator: String?): Boolean {
         if (locator.isNullOrBlank()) return false
-        if (!hasPcSeatContext()) return false
-        if (matchesCatalogSeatTree(locator, null)) return true
-        val seatUri = effectivePcSeatTreeUri() ?: return false
         if (!SafPathLabels.isCifsDocumentsProviderUri(locator)) return false
+        if (SafPathLabels.isRememberedPcDiskConnection(locator)) return true
+        if (matchesCatalogSeatTree(locator, null)) return true
+        if (!hasPcSeatContext()) return false
+        val seatUri = effectivePcSeatTreeUri() ?: return false
         if (!SafPathLabels.isCifsDocumentsProviderUri(seatUri)) return false
         val seatAuth = SafTreeIdentity.authorityOfLocator(seatUri) ?: return false
         val locAuth = SafTreeIdentity.authorityOfLocator(locator) ?: return false
@@ -547,12 +564,34 @@ class SourceRegistry(
             SafTreeIdentity.isSameOrDescendantDocId(seatTree, locTree)
     }
 
+    /** Path Windows `Users\…` su CIFS → PC + ricorda connessione con `C:`. */
+    private fun maybeRememberPcDiskFromWindowsPath(locator: String?, safPath: String) {
+        if (locator.isNullOrBlank()) return
+        if (!SafPathLabels.isCifsDocumentsProviderUri(locator)) return
+        if (!SafPathLabels.looksLikeWindowsUserProfilePath(safPath)) return
+        if (SafPathLabels.isRememberedPcDiskConnection(locator)) return
+        val win = SafPathLabels.rememberedPcWindowsFolderPath().ifBlank { "C:\\" }
+        SafPathLabels.rememberPcDiskConnection(locator, win)
+    }
+
     private fun deviceLabelFor(location: StorageLocation): String {
         val locator = location.opaqueLocator
         if (matchesCatalogSeatTree(locator, location.displayName) ||
             matchesPcDiskCifsConnection(locator)
         ) {
             return SafPathLabels.DEVICE_PC_NOTEBOOK
+        }
+        // LOCK 103 #2: profilo Users\… già presente in elenco senza binding precedente.
+        if (location.adapterKind == StorageAdapterKind.SAF_TREE && locator.isNotBlank()) {
+            val safPath = runCatching {
+                SafPathLabels.storagePathLabel(appContext, Uri.parse(locator))
+            }.getOrDefault(location.displayName)
+            if (SafPathLabels.isCifsDocumentsProviderUri(locator) &&
+                SafPathLabels.looksLikeWindowsUserProfilePath(safPath)
+            ) {
+                maybeRememberPcDiskFromWindowsPath(locator, safPath)
+                return SafPathLabels.DEVICE_PC_NOTEBOOK
+            }
         }
         return when (location.adapterKind) {
             StorageAdapterKind.LOCAL_FS -> "Catalogo"
@@ -600,9 +639,16 @@ class SourceRegistry(
                 ?: location.displayName.takeUnless { looksIllegible(it) }
                 ?: "Cartella dispositivo"
         }.getOrDefault(location.displayName)
-        // LOCK 102 #3: cartelle del disco PC via CIFS → `C:\Users\…` non `\Users\…`.
-        if (matchesPcDiskCifsConnection(location.opaqueLocator)) {
-            val win = effectivePcWindowsFolder()
+        // LOCK 103 #2: disco PC → `C:\Users\…` (binding, sede, o profilo Users\).
+        if (matchesPcDiskCifsConnection(location.opaqueLocator) ||
+            (
+                SafPathLabels.isCifsDocumentsProviderUri(location.opaqueLocator) &&
+                    SafPathLabels.looksLikeWindowsUserProfilePath(safPath)
+                )
+        ) {
+            maybeRememberPcDiskFromWindowsPath(location.opaqueLocator, safPath)
+            val win = SafPathLabels.rememberedPcDiskWindowsFolder(location.opaqueLocator)
+                ?: effectivePcWindowsFolder().ifBlank { "C:\\" }
             if (win.isNotBlank()) {
                 return SafPathLabels.windowsPathForPcCifsFolder(safPath, win)
             }

@@ -158,8 +158,13 @@ class CatalogFacade(
     suspend fun listSources(refresh: Boolean = true): List<SourceSummary> =
         sourceRegistry.listSources(refreshAvailability = refresh)
 
-    suspend fun registerSafFolder(treeUri: android.net.Uri, displayName: String): RegisterSourceResult =
-        sourceRegistry.registerSafFolder(treeUri, displayName)
+    suspend fun registerSafFolder(
+        treeUri: android.net.Uri,
+        displayName: String,
+        addKind: com.renatizzi.photovideomanager.domain.model.AcquisisciAddKind =
+            com.renatizzi.photovideomanager.domain.model.AcquisisciAddKind.UNKNOWN,
+    ): RegisterSourceResult =
+        sourceRegistry.registerSafFolder(treeUri, displayName, addKind)
 
     suspend fun removeSource(locationId: String) = sourceRegistry.removeSource(locationId)
 

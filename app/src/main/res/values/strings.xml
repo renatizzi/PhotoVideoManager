@@ -307,6 +307,7 @@
     <string name="hub_w1_confirm">Attiva Catalogo</string>
     <string name="hub_w1_folder_created">Cartella creata: %1$s</string>
     <string name="hub_w1_folder_failed">Impossibile creare la cartella del Catalogo. Riprova o controlla lo spazio di archiviazione.</string>
+    <string name="hub_w1_allow_all_files">Consenti accesso a tutti i file</string>
     <string name="hub_w1_name_invalid">Nome non valido: 3–20 caratteri, inizia con una lettera, solo lettere/numeri/_/- (niente spazi o speciali).</string>
 
     <!-- Path PC (passo 0) -->

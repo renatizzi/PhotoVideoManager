@@ -57,12 +57,18 @@ object CatalogSeatRowFormatter {
     /**
      * Convenzione display percorso (D4): sempre con `\` iniziale,
      * `/` → `\`. UNC Windows (`\\host\share`) lasciato invariato.
+     * LOCK 103 #2: path Windows con lettera disco (`C:\…`) senza `\` davanti.
      */
     fun displayPath(raw: String): String {
         val trimmed = raw.trim()
         if (trimmed.isEmpty() || trimmed == "—") return "—"
         if (trimmed.startsWith("\\\\")) return trimmed
-        val withBackslash = trimmed.replace('/', '\\').trimStart('\\')
+        val normalized = trimmed.replace('/', '\\')
+        // `C:\Users\…` o `C:` — non trasformare in `\C:\…`.
+        if (Regex("""^[A-Za-z]:(\\.*)?$""").matches(normalized)) {
+            return normalized
+        }
+        val withBackslash = normalized.trimStart('\\')
         if (withBackslash.isEmpty()) return "—"
         return "\\$withBackslash"
     }

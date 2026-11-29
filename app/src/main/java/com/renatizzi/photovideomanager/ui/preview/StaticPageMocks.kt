@@ -85,7 +85,11 @@ import com.renatizzi.photovideomanager.ui.search.SearchUiState
 @Composable
 fun AcquisisciStaticScreen(
     state: CensusUiState,
-    onAddSource: (Uri, String) -> Unit,
+    onAddSource: (
+        Uri,
+        String,
+        com.renatizzi.photovideomanager.domain.model.AcquisisciAddKind,
+    ) -> Unit,
     onToggleSelection: (String) -> Unit,
     onSetSelection: (String, SourceCensusSelection) -> Unit = { _, _ -> },
     onSetAllSelected: (Boolean) -> Unit,
@@ -107,6 +111,9 @@ fun AcquisisciStaticScreen(
     var pcHelpOpen by remember { mutableStateOf(false) }
     var addDeviceOpen by remember { mutableStateOf(false) }
     var addTip by remember { mutableStateOf<String?>(null) }
+    var pendingAddKind by remember {
+        mutableStateOf(com.renatizzi.photovideomanager.domain.model.AcquisisciAddKind.UNKNOWN)
+    }
     var renameText by remember { mutableStateOf("") }
     fun openCifsHelper() {
         com.renatizzi.photovideomanager.data.storage.NetworkDriveAssistant
@@ -121,7 +128,9 @@ fun AcquisisciStaticScreen(
                 uri,
                 context.getString(R.string.external_source_default_name),
             )
-            onAddSource(uri, name)
+            onAddSource(uri, name, pendingAddKind)
+            pendingAddKind =
+                com.renatizzi.photovideomanager.domain.model.AcquisisciAddKind.UNKNOWN
             addDeviceOpen = false
             addTip = null
             pcGuideOpen = false
@@ -331,6 +340,8 @@ fun AcquisisciStaticScreen(
                     TextButton(
                         onClick = {
                             addDeviceOpen = false
+                            pendingAddKind = com.renatizzi.photovideomanager.domain.model
+                                .AcquisisciAddKind.THIS_DEVICE
                             openTree.launch(null)
                         },
                         modifier = Modifier.fillMaxWidth(),
@@ -338,17 +349,18 @@ fun AcquisisciStaticScreen(
                     TextButton(
                         onClick = {
                             addDeviceOpen = false
-                            // Opzioni valide: sede PC → apri CIFS e scegli cartella.
-                            // Niente «Sì già pronta / No va creata» (setup condivide già il disco).
-                            val seatIsPc = state.catalogSeatStatus?.kind ==
-                                com.renatizzi.photovideomanager.domain.hub.CatalogSeatKind.PC_NOTEBOOK
-                            addTip = if (seatIsPc) "pc_direct" else "pc_need_setup"
+                            // LOCK 103 #2: fonte PC ≠ sede Catalogo — sempre flusso PC diretto.
+                            pendingAddKind = com.renatizzi.photovideomanager.domain.model
+                                .AcquisisciAddKind.PC_WINDOWS
+                            addTip = "pc_direct"
                         },
                         modifier = Modifier.fillMaxWidth(),
                     ) { Text(stringResource(R.string.acquisisci_add_pc)) }
                     TextButton(
                         onClick = {
                             addDeviceOpen = false
+                            pendingAddKind = com.renatizzi.photovideomanager.domain.model
+                                .AcquisisciAddKind.NETWORK_NAS
                             addTip = "nas"
                         },
                         modifier = Modifier.fillMaxWidth(),
@@ -356,6 +368,8 @@ fun AcquisisciStaticScreen(
                     TextButton(
                         onClick = {
                             addDeviceOpen = false
+                            pendingAddKind = com.renatizzi.photovideomanager.domain.model
+                                .AcquisisciAddKind.CLOUD_DRIVE
                             addTip = "drive"
                         },
                         modifier = Modifier.fillMaxWidth(),
