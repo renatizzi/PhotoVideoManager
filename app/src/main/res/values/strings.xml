@@ -121,6 +121,12 @@
     <string name="acquisisci_add_pc_ready_body">La cartella condivisa sul PC è già pronta e la vedi da questo telefono?</string>
     <string name="acquisisci_add_pc_ready_yes">Sì, è già pronta</string>
     <string name="acquisisci_add_pc_ready_no">No, va creata</string>
+    <string name="acquisisci_add_pc_known_body">PC già censito: «%1$s». Tocca «Scegli cartella» per aprire la connessione esistente e scegliere la cartella foto. Usa «Nuovo PC / Apri CIFS» solo se è un altro computer.</string>
+    <string name="acquisisci_add_pc_new_body">Prima volta su questo PC (o connessione non ancora censita): apri CIFS, crea/apri la connessione (es. «%1$s»), poi «Scegli cartella» sulla cartella foto. La volta dopo MediaManager riusa questo PC senza ripartire da una pagina CIFS vuota.</string>
+    <string name="acquisisci_add_pc_new_cifs">Nuovo PC / Apri CIFS</string>
+    <string name="acquisisci_add_nas_known_body">NAS già censito: «%1$s». Tocca «Scegli cartella» sulla connessione esistente. «Nuovo NAS / Apri CIFS» solo per un altro dispositivo di rete.</string>
+    <string name="acquisisci_add_nas_new_cifs">Nuovo NAS / Apri CIFS</string>
+    <string name="acquisisci_add_choose_known_folder">Scegli cartella</string>
     <string name="acquisisci_add_pc_ready_tip">Apri CIFS, entra nella connessione del Catalogo (nome = condivisione del disco) e tocca «Scegli cartella» sulla cartella foto. Non serve una nuova procedura CIFS per ogni cartella.</string>
     <string name="acquisisci_add_pc_need_setup_tip">Per le foto sul PC serve Setup Catalogo con sede PC (condivide il disco). Se l’hai già fatto: in CIFS apri «%1$s» e scegli la cartella foto — senza ripetere Host/User/Password.</string>
     <string name="acquisisci_add_open_cifs">Apri CIFS / Disco di rete</string>
