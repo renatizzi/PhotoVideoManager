@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8"/>
+<title>MediaManager — Proposta Acquisisci «Aggiungi» PC/CIFS v1</title>
+<style>
+  :root{--ink:#1a1a1a;--muted:#555;--line:#d0cbc0;--bg:#f7f5f0;--ok:#1b5e20;--warn:#8a5a00;--bad:#8b1a1a;--accent:#0d47a1}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Segoe UI",Calibri,system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.4}
+  header,section,footer,.banner{max-width:980px;margin:0 auto;padding:0 22px}
+  header{padding-top:24px}
+  h1{font-size:1.25rem;margin:0 0 6px}
+  h2{font-size:1.02rem;border-bottom:2px solid var(--ink);padding-bottom:5px;margin-top:22px}
+  h3{font-size:.92rem;margin:12px 0 6px}
+  p,li{font-size:.88rem}
+  .muted{color:var(--muted);font-size:.84rem}
+  .banner{background:#ffebee;border:1px solid #ef9a9a;padding:10px 12px;margin:10px auto;max-width:980px}
+  .banner.ok{background:#e8f5e9;border-color:#81c784}
+  .banner.warn{background:#fff8e1;border-color:#f0c36d}
+  .card{background:#fff;border-left:4px solid var(--accent);padding:10px 12px;margin:8px 0;font-size:.84rem}
+  .card.ok{border-left-color:var(--ok)}
+  .card.warn{border-left-color:var(--warn)}
+  .card.bad{border-left-color:var(--bad)}
+  table{width:100%;border-collapse:collapse;background:#fff;font-size:.8rem;margin:8px 0}
+  th,td{border:1px solid var(--line);padding:6px 8px;vertical-align:top;text-align:left}
+  th{background:#eee}
+  code{font-size:.85em}
+  .phone{background:#fff;border:1px solid var(--line);border-radius:16px;max-width:300px;overflow:hidden;margin:8px 0;box-shadow:0 1px 4px rgba(0,0,0,.06)}
+  .bar{background:#1565c0;color:#fff;padding:8px 10px;font-size:.72rem;font-weight:700}
+  .body{padding:12px;min-height:340px}
+  .title{font-weight:700;margin:0 0 4px;font-size:.9rem}
+  .sub{font-size:.78rem;color:var(--muted);margin:0 0 10px;font-style:italic}
+  .btn{display:block;width:100%;text-align:center;border:1px solid #90caf9;background:#e3f2fd;color:#0d47a1;padding:9px 10px;border-radius:6px;font-size:.78rem;margin:6px 0;font-weight:600}
+  .btn.primary{background:#1565c0;border-color:#1565c0;color:#fff}
+  .btn.outline{background:#fff;border-color:#bbb;color:#333}
+  .chip{display:inline-block;background:#eee;border-radius:4px;padding:2px 6px;font-size:.7rem;margin-right:4px}
+  .row{font-size:.74rem;padding:6px 0;border-bottom:1px solid #eee}
+  .row strong{color:#1565c0;font-style:italic}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .flow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:.76rem;margin:10px 0}
+  .flow span{background:#fff;border:1px solid var(--line);padding:5px 8px;border-radius:4px}
+  .flow .arrow{border:none;background:transparent;padding:0;color:var(--muted)}
+  footer{padding:20px;color:var(--muted);font-size:.8rem}
+  section{page-break-inside:avoid}
+  @media print{.grid{grid-template-columns:1fr} section{page-break-after:always} section:last-of-type{page-break-after:auto}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Proposta — Acquisisci «Aggiungi dispositivo»: PC / CIFS chiaro</h1>
+  <p class="muted">29/11/2026 (Europe/Rome) · app in prova <strong>0.16.105-preview</strong> · <strong>nessun codice finché non autorizzi</strong></p>
+  <p class="muted">Fonti: screenshot Renato Acquisisci 13:24–13:26 · <code>docs/TABELLA_5_DISPOSITIVI_SETUP_VS_ACQUISISCI.md</code> · LOCK S25 #1 (PC ≠ NAS) · stringhe già presenti <code>acquisisci_add_pc_ready_*</code></p>
+</header>
+
+<div class="banner">
+  <strong>Stato:</strong> bozza per convalida. Solo proposta + template schermate. <em>Niente sviluppo, niente nuova APK</em> finché non dai OK sulla tabella decisioni (§6).
+</div>
+
+<section>
+  <h2>0. Cosa hai osservato (105)</h2>
+  <table>
+    <tr><th>#</th><th>Osservazione (Renato)</th><th>Evidenza</th></tr>
+    <tr>
+      <td>1</td>
+      <td>Non riesco ad aprire / usare il <strong>PC Windows</strong> con la vecchia cartella CIFS <strong>MyMedia</strong>. Quello che vedi in elenco sono tentativi di aggiungere cartelle di C:.</td>
+      <td>Elenco: due righe «PC Windows» con path <code>C:\MediaManager(sda1)\…</code> — che per regola S25 devono essere <strong>NAS</strong>, non PC.</td>
+    </tr>
+    <tr>
+      <td>2</td>
+      <td>Se volessi aggiungere un <strong>nuovo disco</strong> tramite CIFS, non saprei come fare.</td>
+      <td>Il flusso + → PC oggi spinge subito al selettore / tip «diretto», senza scegliere chiaramente «già in CIFS» vs «apri CIFS / crea connessione».</td>
+    </tr>
+    <tr>
+      <td>—</td>
+      <td>(Collegato) durante «Aggiornamento elenco…» compare ANR.</td>
+      <td>Screenshot 13:26 — da trattare come <strong>bug di stabilità</strong> separato, non come redesign UI (vedi §5).</td>
+    </tr>
+  </table>
+  <div class="card bad">
+    Diagnosi di prodotto (non patch a tentativi): l’etichetta «PC Windows» + prefisso <code>C:\</code> è stata applicata anche a share NAS (<code>MediaManager(sda1)</code>) perché il percorso «+ → PC» marca la connessione CIFS come disco PC senza verificare che sia davvero il disco Windows (Users / share Catalogo). Così MyMedia «vera» non si riconosce e il NAS sembra PC.
+  </div>
+</section>
+
+<section>
+  <h2>1. Principi già approvati (da rispettare)</h2>
+  <table>
+    <tr><th>Fonte</th><th>Regola</th></tr>
+    <tr><td>Tabella 5 dispositivi</td><td><strong>Sede Catalogo</strong> ≠ <strong>fonte foto</strong>. Acquisisci → + aggiunge fonti; non rifà Setup per ogni cartella.</td></tr>
+    <tr><td>Tabella #3 PC</td><td>+ → PC · <strong>2a</strong> share già pronta → Apri CIFS → Scegli cartella · <strong>2b</strong> no → guida breve → CIFS → Scegli cartella.</td></tr>
+    <tr><td>Tabella #4 NAS</td><td>+ → NAS · Apri CIFS se serve → Scegli cartella · <strong>PC ≠ NAS</strong> (niente crea-share Windows).</td></tr>
+    <tr><td>LOCK S25 #1</td><td><code>MediaManager(sda1)</code> / share NAS = <strong>Disco di rete / NAS</strong>, mai «PC Windows».</td></tr>
+    <tr><td>Nota</td><td>Layout Acquisisci congelato (azioni in alto, elenco, CONFERMA). Si ridisegna solo il dialogo <strong>Aggiungi</strong>, non tutta la pagina.</td></tr>
+  </table>
+</section>
+
+<section>
+  <h2>2. Flusso proposto (unico, chiaro)</h2>
+  <div class="flow">
+    <span>[+] Aggiungi</span><span class="arrow">→</span>
+    <span>Tipo dispositivo</span><span class="arrow">→</span>
+    <span>PC o NAS: già in CIFS?</span><span class="arrow">→</span>
+    <span>Sì: Scegli cartella</span><span class="arrow">/</span>
+    <span>No: Apri CIFS / Disco di rete → poi Scegli cartella</span>
+  </div>
+
+  <h3>2.1 Menu iniziale [+] — invariato nei tipi</h3>
+  <ol>
+    <li>Su questo telefono o tablet</li>
+    <li>Su un PC o notebook</li>
+    <li>Su un disco di rete o NAS</li>
+    <li>Su Google Drive (o cloud)</li>
+  </ol>
+
+  <h3>2.2 Dopo «Su un PC o notebook» (ridisegno richiesto)</h3>
+  <p>Dialogo dedicato (riprende le stringhe già in app <code>acquisisci_add_pc_ready_*</code>, oggi bypassate):</p>
+  <table>
+    <tr><th>Elemento</th><th>Testo proposto</th></tr>
+    <tr><td>Titolo</td><td>Foto dal PC</td></tr>
+    <tr><td>Domanda</td><td>La cartella condivisa sul PC è già pronta e la vedi in CIFS / Disco di rete su questo telefono?</td></tr>
+    <tr><td>Bottone A</td><td><strong>Scegli cartella</strong> — la connessione CIFS c’è già (es. MyMedia): apri il selettore e seleziona Users\…\Immagini (o la cartella foto).</td></tr>
+    <tr><td>Bottone B</td><td><strong>Apri CIFS / Disco di rete</strong> — la connessione non c’è o vuoi un <em>nuovo</em> disco: apri l’app CIFS, crea/seleziona la connessione, poi torna e usa «Scegli cartella».</td></tr>
+    <tr><td>Aiuto breve</td><td>Una riga: «Connessione tipica = nome share del disco (es. MyMedia). Non serve rifare Setup Catalogo per ogni cartella foto.»</td></tr>
+  </table>
+
+  <h3>2.3 Dopo «Su un disco di rete o NAS»</h3>
+  <p>Stessa struttura a due azioni (senza «crea share Windows»):</p>
+  <ul>
+    <li><strong>Scegli cartella</strong> se il NAS è già in CIFS</li>
+    <li><strong>Apri CIFS / Disco di rete</strong> se va collegato prima</li>
+  </ul>
+
+  <h3>2.4 Etichette dopo la scelta (criterio misurabile)</h3>
+  <table>
+    <tr><th>Cosa scegli in +</th><th>Cartella tipica</th><th>Etichetta in elenco</th><th>Path</th></tr>
+    <tr>
+      <td>PC → Scegli cartella</td>
+      <td><code>Users\…\Pictures</code> / Immagini sulla share disco PC (es. MyMedia)</td>
+      <td><strong>PC Windows</strong></td>
+      <td><code>C:\Users\…\Pictures</code> (lettera dal Setup PC se nota, altrimenti C:)</td>
+    </tr>
+    <tr>
+      <td>NAS → Scegli cartella</td>
+      <td><code>MediaManager(sda1)</code>, test3_SDA1, Synology, …</td>
+      <td><strong>Disco di rete / NAS</strong></td>
+      <td><code>\MediaManager(sda1)\…</code> — <em>mai</em> «PC Windows» né <code>C:\MediaManager(sda1)</code></td>
+    </tr>
+  </table>
+  <div class="card warn">
+    Regola anti-riciclo: l’intento «+ → PC» <strong>non</strong> deve etichettare come PC qualsiasi albero CIFS. Solo cartelle coerenti col disco Windows (profilo Users\… / share Catalogo PC noto). Share NAS restano NAS anche se aperte per sbaglio dal ramo PC — con messaggio chiaro «Questa cartella sembra un disco di rete: etichettata come NAS».
+  </div>
+</section>
+
+<section>
+  <h2>3. Template schermate (mock)</h2>
+  <div class="grid">
+    <div class="phone">
+      <div class="bar">MediaManager · Acquisisci · [+]</div>
+      <div class="body">
+        <p class="title">Da dove vuoi prendere le foto?</p>
+        <p class="sub">Scegli il tipo di dispositivo. Per PC e NAS userai CIFS / Disco di rete, poi la cartella.</p>
+        <div class="btn outline">Su questo telefono o tablet</div>
+        <div class="btn primary">Su un PC o notebook</div>
+        <div class="btn outline">Su un disco di rete o NAS</div>
+        <div class="btn outline">Su Google Drive (o cloud)</div>
+        <div class="btn outline">Annulla</div>
+      </div>
+    </div>
+    <div class="phone">
+      <div class="bar">MediaManager · Foto dal PC</div>
+      <div class="body">
+        <p class="title">Foto dal PC</p>
+        <p class="sub">La cartella condivisa sul PC è già pronta e la vedi in CIFS / Disco di rete su questo telefono?</p>
+        <div class="btn primary">Scegli cartella</div>
+        <p class="muted" style="font-size:.72rem;margin:4px 0 10px">Usa la connessione già presente (es. MyMedia) e seleziona Users\…\Immagini.</p>
+        <div class="btn outline">Apri CIFS / Disco di rete</div>
+        <p class="muted" style="font-size:.72rem;margin:4px 0 10px">Se non vedi ancora il PC, o vuoi aggiungere un nuovo disco: apri CIFS, collega, poi torna e scegli la cartella.</p>
+        <div class="btn outline">Annulla</div>
+      </div>
+    </div>
+  </div>
+  <div class="grid">
+    <div class="phone">
+      <div class="bar">MediaManager · Disco di rete</div>
+      <div class="body">
+        <p class="title">Foto da disco di rete / NAS</p>
+        <p class="sub">Il NAS (o disco di rete) è già visibile in CIFS su questo telefono?</p>
+        <div class="btn primary">Scegli cartella</div>
+        <div class="btn outline">Apri CIFS / Disco di rete</div>
+        <div class="btn outline">Annulla</div>
+      </div>
+    </div>
+    <div class="phone">
+      <div class="bar">MediaManager · Elenco corretto</div>
+      <div class="body">
+        <p class="title">Elenco cartelle collegate</p>
+        <div class="row"><strong>PC Windows</strong><br/>C:\Users\Dell XPS 15 7590\Pictures · Online</div>
+        <div class="row"><strong>Disco di rete / NAS</strong><br/>\MediaManager(sda1)\MediaManager · Online</div>
+        <div class="row"><strong>Disco di rete / NAS</strong><br/>\MediaManager(sda1)\test3_SDA1 · Online</div>
+        <div class="row"><strong>Google Drive</strong><br/>\test2_drive · Online</div>
+        <p class="muted" style="font-size:.7rem;margin-top:10px">MyMedia = connessione CIFS del disco PC; le cartelle NAS non prendono «PC Windows».</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>4. Come ritrovare MyMedia (dopo OK, in implementazione)</h2>
+  <ol>
+    <li>In Acquisisci → + → <strong>Su un PC o notebook</strong>.</li>
+    <li><strong>Apri CIFS / Disco di rete</strong> se non vedi MyMedia; oppure direttamente <strong>Scegli cartella</strong>.</li>
+    <li>Nella connessione <strong>MyMedia</strong> scegli la cartella foto (es. Users\…\Pictures / Immagini), non le share NAS.</li>
+    <li>In elenco: <strong>PC Windows</strong> + <code>C:\Users\…</code>.</li>
+    <li>Le righe già etichettate male come «PC Windows» + <code>C:\MediaManager(sda1)</code> vanno <strong>riclassificate a NAS</strong> (migrazione una tantum o al prossimo refresh) — criterio LOCK S25.</li>
+  </ol>
+</section>
+
+<section>
+  <h2>5. Fuori da questa proposta (ma notato)</h2>
+  <div class="card bad">
+    <strong>ANR</strong> «L'app MediaManager non risponde» durante «Aggiornamento elenco in corso…»: bug di stabilità sul thread/elenco dopo +. Va in un LOCK dedicato <em>dopo</em> (o in parallelo con) OK a questa UX — non si «risolve» ridisegnando i bottoni.
+  </div>
+  <ul>
+    <li>Niente Fase B / redesign wizard sede Catalogo.</li>
+    <li>Niente discovery peer / altro telefono.</li>
+    <li>Niente cambio modello CONFERMA vs Importa.</li>
+  </ul>
+</section>
+
+<section>
+  <h2>6. Decisioni per Renato (OK / modifica)</h2>
+  <table>
+    <tr><th>#</th><th>Decisione</th><th>Proposta</th><th>Tua scelta</th></tr>
+    <tr><td>D1</td><td>Dopo + → PC: due azioni esplicite</td><td><strong>Scegli cartella</strong> | <strong>Apri CIFS / Disco di rete</strong></td><td>☐ OK ☐ modifica:</td></tr>
+    <tr><td>D2</td><td>Stessa coppia di azioni anche per NAS</td><td>Sì (senza «crea share Windows»)</td><td>☐ OK ☐ modifica:</td></tr>
+    <tr><td>D3</td><td>Etichetta PC solo se cartella coerente con disco Windows</td><td>Users\… / share Catalogo PC; NAS resta NAS</td><td>☐ OK ☐ modifica:</td></tr>
+    <tr><td>D4</td><td>Correggere etichette già sbagliate <code>C:\MediaManager(sda1)</code></td><td>Riclassifica a NAS al refresh / migrazione</td><td>☐ OK ☐ no</td></tr>
+    <tr><td>D5</td><td>ANR aggiornamento elenco</td><td>LOCK stabilità separato (stesso giro o subito dopo)</td><td>☐ insieme ☐ dopo</td></tr>
+  </table>
+  <div class="banner ok">
+    <strong>Dopo il tuo OK:</strong> creo LOCK con sole righe D1–D5 approvate → FIX mirato → una APK → guida checkbox 1:1. Nessun codice prima.
+  </div>
+</section>
+
+<footer>
+  Documento: <code>docs/reference/PVM_Proposta_Acquisisci_Aggiungi_PC_CIFS_v1.html</code> · PDF gemello in artifacts · MediaManager · 29/11/2026
+</footer>
+</body>
+</html>
