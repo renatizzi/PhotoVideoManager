@@ -114,7 +114,9 @@ object SafPathLabels {
             val prev = pcDiskConnections.put(root, folder)
             prev != folder
         }
-        if (changed) persistPcDiskConnections()
+        if (changed) {
+            runCatching { persistPcDiskConnections() }
+        }
         rememberPcCatalogShareFromTreeUri(treeUri)
     }
 
@@ -139,10 +141,16 @@ object SafPathLabels {
 
     /**
      * Path SAF tipico di profilo Windows (`Users\<nome>\…`) su disco PC.
-     * Non matcha share NAS tipo `MediaManager(sda1)`.
+     * Accetta anche `C:\Users\…`. Non matcha share NAS tipo `MediaManager(sda1)`.
      */
     fun looksLikeWindowsUserProfilePath(path: String): Boolean {
-        val n = path.trim().trimStart('\\', '/').replace('/', '\\')
+        var n = path.trim().replace('/', '\\')
+        // Tolgie eventuale lettera disco `C:\`.
+        if (n.length >= 2 && n[1] == ':' && n[0].isLetter()) {
+            n = n.substring(2).trimStart('\\')
+        } else {
+            n = n.trimStart('\\')
+        }
         if (n.length < 7) return false
         if (!n.regionMatches(0, "Users\\", 0, 6, ignoreCase = true)) return false
         return n[6] != '\\'
@@ -475,6 +483,12 @@ object SafPathLabels {
      * path `Memoria principale/Pictures/MediaManager_test` → `Memoria principale/Pictures`.
      */
     fun pathUnderName(path: String, displayName: String, deviceLabel: String = ""): String {
+        val original = path.trim()
+        // Path Windows con lettera disco: non reinterpretare (usa `/` come separatore).
+        val asWin = original.replace('/', '\\')
+        if (windowsDrivePrefix(asWin) != null) {
+            return asWin
+        }
         var p = stripVolumeWords(stripDevicePrefix(path))
         if (looksIllegible(p)) return ""
         if (deviceLabel.isNotBlank() && p.equals(deviceLabel, ignoreCase = true)) return ""

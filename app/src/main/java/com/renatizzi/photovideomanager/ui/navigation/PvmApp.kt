@@ -258,7 +258,9 @@ fun PvmApp(
                     when (acquireStep) {
                         AcquireFlowStep.CENSUS -> AcquisisciStaticScreen(
                             state = censusState,
-                            onAddSource = censusVm::addSafSource,
+                            onAddSource = { uri, name, kind ->
+                                censusVm.addSafSource(uri, name, kind)
+                            },
                             onToggleSelection = censusVm::toggleSelection,
                             onSetSelection = censusVm::setSelection,
                             onSetAllSelected = censusVm::setAllSelected,
@@ -283,7 +285,9 @@ fun PvmApp(
                             onOpenCatalogUpdate = {
                                 navController.navigate(PvmDestination.CatalogUpdate.route)
                             },
-                            seatConfigured = catalogFacade.catalogSeat().isConfigured,
+                            seatConfigured = runCatching {
+                                catalogFacade.catalogSeat().isConfigured
+                            }.getOrDefault(false),
                         )
                         AcquireFlowStep.COPY -> ImportaStaticScreen(
                             state = acquireState,
