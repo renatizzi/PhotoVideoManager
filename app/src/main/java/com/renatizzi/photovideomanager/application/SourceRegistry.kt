@@ -47,6 +47,8 @@ class SourceRegistry(
     private val catalogSeatCatalogName: () -> String = { "" },
     /** Path Windows sede PC (es. `C:\MyC\MediaManager`) per etichetta Acquisisci. */
     private val catalogSeatPathForDisplay: () -> String = { "" },
+    /** LOCK F1: Device Registry passivo (dual-write su registerSafFolder CIFS). */
+    private val deviceRegistryStore: com.renatizzi.photovideomanager.data.device.DeviceRegistryStore? = null,
 ) {
     suspend fun bootstrapPersonalArchiveIfNeeded() {
         require(permissionGate.canMutateCatalog(DomainScope.PERSONAL))
@@ -177,12 +179,28 @@ class SourceRegistry(
 
         // LOCK 103 #2: intento + → PC = binding disco (sede Catalogo può restare locale).
         val uriStr = treeUri.toString()
-        if (addKind == AcquisisciAddKind.PC_WINDOWS &&
+        val isPcDiskIntent = addKind == AcquisisciAddKind.PC_WINDOWS &&
             SafPathLabels.isCifsDocumentsProviderUri(uriStr)
-        ) {
+        if (isPcDiskIntent) {
             val win = SafPathLabels.rememberedPcDiskWindowsFolder(uriStr)
                 ?: SafPathLabels.rememberedPcWindowsFolderPath().ifBlank { "C:\\" }
             SafPathLabels.rememberPcDiskConnection(uriStr, win)
+        }
+
+        // LOCK F1 #2c/#2d: dual-write Device Registry su CIFS (stesso rootKey → un profilo).
+        if (SafPathLabels.isCifsDocumentsProviderUri(uriStr)) {
+            val rootKey = SafPathLabels.cifsConnectionRootKey(uriStr)
+            val auth = SafTreeIdentity.authorityOfLocator(uriStr)
+            val doc = SafTreeIdentity.documentIdOfLocator(uriStr)
+            runCatching {
+                deviceRegistryStore?.registerFromSafFolder(
+                    displayName = displayName.ifBlank { "CIFS" },
+                    cifsRootKey = rootKey,
+                    treeIdOrPath = doc,
+                    authority = auth,
+                    isLegacyPcDisk = isPcDiskIntent || SafPathLabels.isRememberedPcDiskConnection(uriStr),
+                )
+            }
         }
 
         // LOCK Tab S9 #1: una scelta SAF = una sola riga (la cartella selezionata).
