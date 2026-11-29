@@ -15,6 +15,7 @@ import com.renatizzi.photovideomanager.data.SourceLabelStore
 import com.renatizzi.photovideomanager.data.catalog.CatalogDatabase
 import com.renatizzi.photovideomanager.data.catalog.RoomCatalogStore
 import com.renatizzi.photovideomanager.data.hub.CatalogSeatStore
+import com.renatizzi.photovideomanager.data.device.DeviceRegistryStore
 import com.renatizzi.photovideomanager.data.hub.HubPackageIo
 import com.renatizzi.photovideomanager.data.storage.LocalFilesystemStorageAdapter
 import com.renatizzi.photovideomanager.data.storage.StorageAdapterFactory
@@ -37,7 +38,11 @@ class AppContainer(context: Context) {
 
     val database: CatalogDatabase = CatalogDatabase.create(appContext)
     val catalogStore: CatalogStore = RoomCatalogStore(database)
-    val catalogSeatStore: CatalogSeatStore = CatalogSeatStore(appContext)
+    val deviceRegistryStore: DeviceRegistryStore = DeviceRegistryStore(appContext)
+    val catalogSeatStore: CatalogSeatStore = CatalogSeatStore(
+        appContext,
+        deviceRegistryStore = deviceRegistryStore,
+    )
     val hubPackageIo: HubPackageIo = HubPackageIo(appContext, catalogHubRoot)
 
     init {
@@ -52,6 +57,24 @@ class AppContainer(context: Context) {
                 .rememberPcCatalogShareFromTreeUri(seat.treeUri)
             com.renatizzi.photovideomanager.data.storage.SafPathLabels
                 .rememberPcSeatConnection(seat.treeUri, seat.windowsFolderPath)
+        }
+        // LOCK F1: seed passivo da sede già configurata (cold start).
+        if (seat.kind == com.renatizzi.photovideomanager.domain.hub.CatalogSeatKind.PC_NOTEBOOK ||
+            seat.kind == com.renatizzi.photovideomanager.domain.hub.CatalogSeatKind.NETWORK_NAS
+        ) {
+            val rootHint = com.renatizzi.photovideomanager.data.storage.SafPathLabels
+                .cifsConnectionRootKey(seat.treeUri)
+                ?: seat.treeUri?.takeIf { it.isNotBlank() }?.let { "catalogSeatUri:${it.hashCode()}" }
+            runCatching {
+                deviceRegistryStore.registerFromCatalogSeat(
+                    seatId = catalogSeatStore.deviceId(),
+                    label = seat.displayLabel.ifBlank { seat.effectiveCatalogName },
+                    isPcSeat = seat.kind ==
+                        com.renatizzi.photovideomanager.domain.hub.CatalogSeatKind.PC_NOTEBOOK,
+                    treeUriString = seat.treeUri,
+                    rootKeyHint = rootHint,
+                )
+            }
         }
     }
     val adapterFactory: StorageAdapterFactory = StorageAdapterFactory(
@@ -86,6 +109,7 @@ class AppContainer(context: Context) {
         },
         catalogSeatCatalogName = { catalogSeatStore.seat().effectiveCatalogName },
         catalogSeatPathForDisplay = { catalogSeatStore.seat().seatPathForDisplay },
+        deviceRegistryStore = deviceRegistryStore,
     )
 
     val censusService: CensusService = CensusService(

@@ -1,13 +1,18 @@
 package com.renatizzi.photovideomanager.data.hub
 
 import android.content.Context
+import com.renatizzi.photovideomanager.data.device.DeviceRegistryStore
+import com.renatizzi.photovideomanager.data.storage.SafPathLabels
 import com.renatizzi.photovideomanager.domain.hub.CatalogSeat
 import com.renatizzi.photovideomanager.domain.hub.CatalogSeatKind
 import com.renatizzi.photovideomanager.domain.hub.HubDiffEngine
 import org.json.JSONObject
 import java.util.UUID
 
-class CatalogSeatStore(context: Context) {
+class CatalogSeatStore(
+    context: Context,
+    private val deviceRegistryStore: DeviceRegistryStore? = null,
+) {
     private val prefs = context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
 
     fun deviceId(): String {
@@ -72,6 +77,20 @@ class CatalogSeatStore(context: Context) {
                 .rememberPcCatalogShareFromTreeUri(seat.treeUri)
             com.renatizzi.photovideomanager.data.storage.SafPathLabels
                 .rememberPcSeatConnection(seat.treeUri, seat.windowsFolderPath)
+        }
+        // LOCK F1 #2b: dual-write Device Registry (passivo; legacy binding resta sopra).
+        if (seat.kind == CatalogSeatKind.PC_NOTEBOOK || seat.kind == CatalogSeatKind.NETWORK_NAS) {
+            val rootHint = SafPathLabels.cifsConnectionRootKey(seat.treeUri)
+                ?: seat.treeUri?.takeIf { it.isNotBlank() }?.let { "catalogSeatUri:${it.hashCode()}" }
+            runCatching {
+                deviceRegistryStore?.registerFromCatalogSeat(
+                    seatId = deviceId(),
+                    label = seat.displayLabel.ifBlank { seat.effectiveCatalogName },
+                    isPcSeat = seat.kind == CatalogSeatKind.PC_NOTEBOOK,
+                    treeUriString = seat.treeUri,
+                    rootKeyHint = rootHint,
+                )
+            }
         }
     }
 
