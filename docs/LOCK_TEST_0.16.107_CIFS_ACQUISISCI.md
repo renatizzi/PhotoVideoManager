@@ -1,9 +1,11 @@
 # LOCK — Test 0.16.107 CIFS Acquisisci (etichetta / refresh / messaggio)
 
-**Stato:** in attesa OK Renato  
+**Stato:** approvato  
 **Data:** 2026-11-29  
 **Richiesta / test di riferimento:** prova Renato 29/11/2026 ~20:14 Europe/Rome — app `0.16.107-preview` vc148; Catalogo **Test** sede `PC Windows C:\Test\MediaManager`; dopo disinstallazione + rimozione cartella CIFS + nuova creazione Catalogo con CIFS (TEST su PC). Screenshot Acquisisci: 4 cartelle collegate (Drive, Pictures PC, `MediaManager(sda1)`, S25).  
-**Approvazione Renato:** in attesa  
+**Approvazione Renato:** 29/11/2026 — OK (chat)  
+**Build FIX:** `0.16.108-preview` — guida `docs/GUIDA_TEST_0.16.108_CIFS_ACQUISISCI.md`  
+
 
 **Screenshot:** allegato chat (Acquisisci — riga 3 «PC Windows `\MediaManager(sda1)`»).
 

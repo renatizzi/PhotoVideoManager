@@ -58,4 +58,26 @@ class AcquisisciKnownDevicesTest {
             ),
         )
     }
+
+    @Test
+    fun lock107_hasReusableCifs_fromSeatOrProfile() {
+        assertFalse(
+            AcquisisciKnownDevices.hasReusableCifsConnection(
+                profiles = emptyList(),
+                seatTreeUri = null,
+            ),
+        )
+        assertTrue(
+            AcquisisciKnownDevices.hasReusableCifsConnection(
+                profiles = emptyList(),
+                seatTreeUri = "content://com.wa2c.android.cifsdocumentsprovider.documents/tree/x",
+            ),
+        )
+        assertTrue(
+            AcquisisciKnownDevices.hasReusableCifsConnection(
+                profiles = listOf(profile("pc", DeviceKind.PC_WINDOWS, "r", 1L)),
+                seatTreeUri = null,
+            ),
+        )
+    }
 }

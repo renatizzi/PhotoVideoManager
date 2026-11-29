@@ -369,7 +369,12 @@ fun AcquisisciStaticScreen(
                             addDeviceOpen = false
                             pendingAddKind = com.renatizzi.photovideomanager.domain.model
                                 .AcquisisciAddKind.NETWORK_NAS
-                            addTip = if (state.knownNasDevice != null) "nas_known" else "nas"
+                            // LOCK 107 CIFS #3: CIFS già usata (sede/profilo) → messaggio riuso.
+                            addTip = when {
+                                state.knownNasDevice != null -> "nas_known"
+                                state.hasReusableCifsConnection -> "nas_cifs_ready"
+                                else -> "nas"
+                            }
                         },
                         modifier = Modifier.fillMaxWidth(),
                     ) { Text(stringResource(R.string.acquisisci_add_nas)) }
@@ -414,6 +419,7 @@ fun AcquisisciStaticScreen(
                 catalogHint,
             )
             "nas_known" -> stringResource(R.string.acquisisci_add_nas_known_body, knownLabel)
+            "nas_cifs_ready" -> stringResource(R.string.acquisisci_add_nas_cifs_ready_body)
             else -> stringResource(R.string.acquisisci_add_nas_tip)
         }
         val tipTitle = when (tipKind) {
@@ -424,10 +430,11 @@ fun AcquisisciStaticScreen(
         }
         // LOCK F2: device noto → CIFS non obbligatorio; nuovo → Apri CIFS disponibile.
         val showOpenCifs = tipKind == "nas" || tipKind == "pc_new" || tipKind == "pc_direct" ||
-            tipKind == "pc_ready" || tipKind == "pc_known" || tipKind == "nas_known"
+            tipKind == "pc_ready" || tipKind == "pc_known" || tipKind == "nas_known" ||
+            tipKind == "nas_cifs_ready"
         val openCifsLabel = when (tipKind) {
             "pc_known" -> stringResource(R.string.acquisisci_add_pc_new_cifs)
-            "nas_known" -> stringResource(R.string.acquisisci_add_nas_new_cifs)
+            "nas_known", "nas_cifs_ready" -> stringResource(R.string.acquisisci_add_nas_new_cifs)
             else -> stringResource(R.string.acquisisci_add_open_cifs)
         }
         val initialUri = when (tipKind) {
@@ -459,7 +466,9 @@ fun AcquisisciStaticScreen(
                     },
                 ) {
                     Text(
-                        if (tipKind == "pc_known" || tipKind == "nas_known") {
+                        if (tipKind == "pc_known" || tipKind == "nas_known" ||
+                            tipKind == "nas_cifs_ready"
+                        ) {
                             stringResource(R.string.acquisisci_add_choose_known_folder)
                         } else {
                             stringResource(R.string.acquisisci_da_pc_choose)

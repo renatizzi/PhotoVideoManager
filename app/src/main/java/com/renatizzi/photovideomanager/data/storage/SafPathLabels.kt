@@ -25,6 +25,9 @@ object SafPathLabels {
     private const val AUTH_DOWNLOADS = "com.android.providers.downloads.documents"
     private const val AUTH_DRIVE_PREFIX = "com.google.android.apps.docs"
     private const val AUTH_CIFS_PROVIDER = "com.wa2c.android.cifsdocumentsprovider"
+    /** Allineato a DeviceKindClassifier: MediaManager(sda1), MediaManager(sdb2), … */
+    private val NAS_VOLUME_REGEX =
+        Regex("""MediaManager\s*\(\s*sd[a-z]\d+\s*\)""", RegexOption.IGNORE_CASE)
 
     /**
      * Share Catalogo su PC (nome digitato in Avvio + legacy MyMedia/MediaManagerCatalog).
@@ -127,6 +130,27 @@ object SafPathLabels {
 
     fun isRememberedPcDiskConnection(treeUri: String?): Boolean =
         rememberedPcDiskWindowsFolder(treeUri) != null
+
+    /**
+     * LOCK 0.16.107 CIFS #1: toglie binding PC su connessione che è volume NAS
+     * (`MediaManager(sda1)`), così non resta «PC Windows» dopo un `+` sbagliato.
+     */
+    fun forgetPcDiskConnection(treeUri: String?): Boolean {
+        val root = cifsConnectionRootKey(treeUri) ?: return false
+        val removed = synchronized(pcDiskConnections) {
+            pcDiskConnections.remove(root) != null
+        }
+        if (removed) {
+            runCatching { persistPcDiskConnections() }
+        }
+        return removed
+    }
+
+    /** Volume/share NAS tipico `MediaManager(sda1)` / `MediaManager(sdb2)`. */
+    fun looksLikeNasVolumeName(raw: String?): Boolean {
+        if (raw.isNullOrBlank()) return false
+        return NAS_VOLUME_REGEX.containsMatchIn(raw)
+    }
 
     /** Chiave stabile: authority + UUID root del documentId CIFS (prima di `:`). */
     fun cifsConnectionRootKey(treeUri: String?): String? {
@@ -256,6 +280,15 @@ object SafPathLabels {
         val blob = listOfNotNull(displayHint, path, uriString)
             .joinToString(" ")
             .lowercase()
+        // LOCK 107 CIFS #1 / S25 #1: volume NAS prima di qualsiasi share Catalogo
+        // (`\bMediaManager\b` matcherebbe dentro `MediaManager(sda1)`).
+        if (looksLikeNasVolumeName(hint) ||
+            looksLikeNasVolumeName(pathTrim) ||
+            looksLikeNasVolumeName(blob) ||
+            looksLikeNasVolumeName(extractSmbShareSegment(uriString))
+        ) {
+            return DEVICE_NETWORK_NAS
+        }
         val shares = knownPcCatalogShares()
         val smbShare = extractSmbShareSegment(uriString)?.lowercase()
         // CIFS Documents Provider espone spesso tree UUID opachi (niente smb:// nello Shared URI):
@@ -272,7 +305,7 @@ object SafPathLabels {
         return when {
             // Share Catalogo Windows (nome Avvio o legacy) → PC Windows.
             isPcCatalogShare -> DEVICE_PC_NOTEBOOK
-            // LOCK S25 #1: disco/share di rete (anche cartella «MediaManager(sda1)») = NAS, non PC.
+            // LOCK S25 #1: disco/share di rete = NAS, non PC.
             blob.contains("synology") ||
                 blob.contains("qnap") ||
                 blob.contains("truenas") ||

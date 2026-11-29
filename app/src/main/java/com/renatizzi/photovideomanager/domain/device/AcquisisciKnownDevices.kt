@@ -17,4 +17,16 @@ object AcquisisciKnownDevices {
 
     fun hasKnown(profiles: List<DeviceProfile>, kind: DeviceKind): Boolean =
         primary(profiles, kind) != null
+
+    /**
+     * LOCK 107 CIFS #3: esiste già una tree URI (profilo o sede Catalogo) →
+     * si può riusare CIFS con «Scegli cartella» senza pagina vuota.
+     */
+    fun hasReusableCifsConnection(
+        profiles: List<DeviceProfile>,
+        seatTreeUri: String?,
+    ): Boolean {
+        if (profiles.any { !it.lastTreeUri.isNullOrBlank() }) return true
+        return !seatTreeUri.isNullOrBlank()
+    }
 }

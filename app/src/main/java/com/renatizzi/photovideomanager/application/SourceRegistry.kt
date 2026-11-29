@@ -7,6 +7,8 @@ import com.renatizzi.photovideomanager.data.SourceLabelStore
 import com.renatizzi.photovideomanager.data.storage.SafPathLabels
 import com.renatizzi.photovideomanager.data.storage.SafTreeIdentity
 import com.renatizzi.photovideomanager.data.storage.StorageAdapterFactory
+import com.renatizzi.photovideomanager.domain.device.DeviceKind
+import com.renatizzi.photovideomanager.domain.device.DeviceKindClassifier
 import com.renatizzi.photovideomanager.domain.model.AcquisisciAddKind
 import com.renatizzi.photovideomanager.domain.model.ArchiveKind
 import com.renatizzi.photovideomanager.domain.model.ArchiveRef
@@ -178,9 +180,18 @@ class SourceRegistry(
         }
 
         // LOCK 103 #2: intento + → PC = binding disco (sede Catalogo può restare locale).
+        // LOCK 107 CIFS #1: non bindare come PC i volume NAS (MediaManager(sda1)).
         val uriStr = treeUri.toString()
+        val nasVolume = isCifsNasVolume(
+            uriStr = uriStr,
+            displayName = displayName,
+        )
+        if (nasVolume) {
+            SafPathLabels.forgetPcDiskConnection(uriStr)
+        }
         val isPcDiskIntent = addKind == AcquisisciAddKind.PC_WINDOWS &&
-            SafPathLabels.isCifsDocumentsProviderUri(uriStr)
+            SafPathLabels.isCifsDocumentsProviderUri(uriStr) &&
+            !nasVolume
         if (isPcDiskIntent) {
             val win = SafPathLabels.rememberedPcDiskWindowsFolder(uriStr)
                 ?: SafPathLabels.rememberedPcWindowsFolderPath().ifBlank { "C:\\" }
@@ -192,6 +203,8 @@ class SourceRegistry(
             val rootKey = SafPathLabels.cifsConnectionRootKey(uriStr)
             val auth = SafTreeIdentity.authorityOfLocator(uriStr)
             val doc = SafTreeIdentity.documentIdOfLocator(uriStr)
+            val legacyPc = !nasVolume &&
+                (isPcDiskIntent || SafPathLabels.isRememberedPcDiskConnection(uriStr))
             runCatching {
                 deviceRegistryStore?.registerFromSafFolder(
                     displayName = displayName.ifBlank { "CIFS" },
@@ -199,7 +212,7 @@ class SourceRegistry(
                     treeIdOrPath = doc,
                     authority = auth,
                     treeUriString = uriStr,
-                    isLegacyPcDisk = isPcDiskIntent || SafPathLabels.isRememberedPcDiskConnection(uriStr),
+                    isLegacyPcDisk = legacyPc,
                 )
             }
         }
@@ -580,6 +593,8 @@ class SourceRegistry(
     private fun matchesPcDiskCifsConnection(locator: String?): Boolean = runCatching {
         if (locator.isNullOrBlank()) return@runCatching false
         if (!SafPathLabels.isCifsDocumentsProviderUri(locator)) return@runCatching false
+        // LOCK 107 CIFS #1: volume NAS non è mai «disco PC», anche se binding legacy presente.
+        if (isCifsNasVolume(locator, displayName = null)) return@runCatching false
         if (SafPathLabels.isRememberedPcDiskConnection(locator)) return@runCatching true
         if (matchesCatalogSeatTree(locator, null)) return@runCatching true
         if (!hasPcSeatContext()) return@runCatching false
@@ -598,6 +613,30 @@ class SourceRegistry(
     }.getOrDefault(false)
 
     /**
+     * LOCK 107 CIFS #1: `MediaManager(sda1)` / host NAS → non PC Windows.
+     * Usa DeviceKindClassifier (F0) + pattern share SMB.
+     */
+    private fun isCifsNasVolume(uriStr: String?, displayName: String?): Boolean {
+        if (uriStr.isNullOrBlank()) return false
+        if (!SafPathLabels.isCifsDocumentsProviderUri(uriStr)) return false
+        if (SafPathLabels.looksLikeNasVolumeName(displayName)) return true
+        val doc = SafTreeIdentity.documentIdOfLocator(uriStr).orEmpty()
+        val share = SafPathLabels.extractSmbShareSegment(uriStr)
+        if (SafPathLabels.looksLikeNasVolumeName(doc) ||
+            SafPathLabels.looksLikeNasVolumeName(share)
+        ) {
+            return true
+        }
+        val classified = DeviceKindClassifier.classify(
+            displayName = displayName,
+            treeIdOrPath = doc.ifBlank { share },
+            authority = SafTreeIdentity.authorityOfLocator(uriStr),
+            volumeLabel = share ?: displayName,
+        )
+        return classified.kind == DeviceKind.NAS
+    }
+
+    /**
      * Solo in scrittura (register/Attiva): non chiamare da listSources.
      * Path Windows `Users\…` su CIFS → ricorda connessione con `C:`.
      */
@@ -612,6 +651,12 @@ class SourceRegistry(
 
     private fun deviceLabelFor(location: StorageLocation): String {
         val locator = location.opaqueLocator
+        // LOCK 107 CIFS #1: NAS volume prima del binding PC / sede (F0 classifier).
+        if (location.adapterKind == StorageAdapterKind.SAF_TREE &&
+            isCifsNasVolume(locator, location.displayName)
+        ) {
+            return SafPathLabels.DEVICE_NETWORK_NAS
+        }
         if (matchesCatalogSeatTree(locator, location.displayName) ||
             matchesPcDiskCifsConnection(locator)
         ) {
@@ -674,6 +719,20 @@ class SourceRegistry(
                 ?: location.displayName.takeUnless { looksIllegible(it) }
                 ?: "Cartella dispositivo"
         }.getOrDefault(location.displayName)
+        // LOCK 107 CIFS #1: NAS → path = nome connessione/host (es. test3_SDA1), non solo share.
+        if (isCifsNasVolume(location.opaqueLocator, location.displayName)) {
+            val host = SafPathLabels.extractNetworkHostHint(
+                uriString = location.opaqueLocator,
+                displayHint = location.displayName,
+                path = safPath,
+            )
+            if (!host.isNullOrBlank() &&
+                !SafPathLabels.looksLikeNasVolumeName(host) &&
+                !SafPathLabels.looksIllegible(host)
+            ) {
+                return host
+            }
+        }
         val pcDisk = matchesPcDiskCifsConnection(location.opaqueLocator)
         val usersPath = SafPathLabels.isCifsDocumentsProviderUri(location.opaqueLocator) &&
             SafPathLabels.looksLikeWindowsUserProfilePath(safPath)

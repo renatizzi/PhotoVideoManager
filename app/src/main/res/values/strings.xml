@@ -117,6 +117,7 @@
     <string name="acquisisci_add_drive_tip">Nel selettore cartelle apri Google Drive e scegli la cartella delle foto. Dopo la conferma può servire qualche secondo: resta in Acquisisci finché compare in elenco.</string>
     <string name="acquisisci_add_source_wait">Aggiornamento elenco in corso…</string>
     <string name="acquisisci_add_nas_tip">Sul NAS la cartella in rete c’è già. Se non la vedi ancora su questo telefono, apri prima CIFS / Disco di rete e collegalo. Poi tocca «Scegli cartella» e seleziona la cartella delle foto.</string>
+    <string name="acquisisci_add_nas_cifs_ready_body">Sul telefono c’è già una connessione CIFS / Disco di rete. Tocca «Scegli cartella» e apri quella connessione esistente (senza creare una pagina CIFS vuota). «Apri CIFS» solo se serve un altro dispositivo di rete.</string>
     <string name="acquisisci_add_pc_ready_title">PC o notebook</string>
     <string name="acquisisci_add_pc_ready_body">La cartella condivisa sul PC è già pronta e la vedi da questo telefono?</string>
     <string name="acquisisci_add_pc_ready_yes">Sì, è già pronta</string>
