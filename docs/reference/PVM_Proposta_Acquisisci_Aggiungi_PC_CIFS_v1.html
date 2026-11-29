@@ -2,7 +2,7 @@
 <html lang="it">
 <head>
 <meta charset="utf-8"/>
-<title>MediaManager — Proposta Acquisisci «Aggiungi» PC/CIFS v1</title>
+<title>MediaManager — Proposta Acquisisci «Aggiungi» PC/CIFS v2</title>
 <style>
   :root{--ink:#1a1a1a;--muted:#555;--line:#d0cbc0;--bg:#f7f5f0;--ok:#1b5e20;--warn:#8a5a00;--bad:#8b1a1a;--accent:#0d47a1}
   *{box-sizing:border-box}
@@ -47,13 +47,13 @@
 </head>
 <body>
 <header>
-  <h1>Proposta — Acquisisci «Aggiungi dispositivo»: PC / CIFS chiaro</h1>
+  <h1>Proposta — Acquisisci «Aggiungi dispositivo»: PC / CIFS guidato</h1>
   <p class="muted">29/11/2026 (Europe/Rome) · app in prova <strong>0.16.105-preview</strong> · <strong>nessun codice finché non autorizzi</strong></p>
-  <p class="muted">Fonti: screenshot Renato Acquisisci 13:24–13:26 · <code>docs/TABELLA_5_DISPOSITIVI_SETUP_VS_ACQUISISCI.md</code> · LOCK S25 #1 (PC ≠ NAS) · stringhe già presenti <code>acquisisci_add_pc_ready_*</code></p>
+  <p class="muted">Fonti: screenshot Renato Acquisisci 13:24–13:26 · feedback Renato su CIFS «pagina bianca» · <code>docs/TABELLA_5_DISPOSITIVI_SETUP_VS_ACQUISISCI.md</code> · LOCK S25 #1 (PC ≠ NAS) · stringhe già presenti <code>acquisisci_add_pc_ready_*</code></p>
 </header>
 
 <div class="banner">
-  <strong>Stato:</strong> bozza per convalida. Solo proposta + template schermate. <em>Niente sviluppo, niente nuova APK</em> finché non dai OK sulla tabella decisioni (§6).
+  <strong>Stato:</strong> bozza per convalida. Solo proposta + template schermate. <em>Niente sviluppo, niente nuova APK</em> finché non dai OK sulla tabella decisioni (§7).
 </div>
 
 <section>
@@ -69,6 +69,11 @@
       <td>2</td>
       <td>Se volessi aggiungere un <strong>nuovo disco</strong> tramite CIFS, non saprei come fare.</td>
       <td>Il flusso + → PC oggi spinge subito al selettore / tip «diretto», senza scegliere chiaramente «già in CIFS» vs «apri CIFS / crea connessione».</td>
+    </tr>
+    <tr>
+      <td>3</td>
+      <td>Per un <strong>nuovo PC Windows</strong> manca la compilazione guidata dei dati CIFS: oggi si apre una pagina CIFS bianca che l’utente non sa completare.</td>
+      <td>Problema principale residuo: «Apri CIFS» da solo non basta; serve una micro-procedura guidata con campi, esempi e verifica finale.</td>
     </tr>
     <tr>
       <td>—</td>
@@ -100,7 +105,7 @@
     <span>Tipo dispositivo</span><span class="arrow">→</span>
     <span>PC o NAS: già in CIFS?</span><span class="arrow">→</span>
     <span>Sì: Scegli cartella</span><span class="arrow">/</span>
-    <span>No: Apri CIFS / Disco di rete → poi Scegli cartella</span>
+    <span>No: Assistente CIFS guidato → Apri CIFS già precompilato → poi Scegli cartella</span>
   </div>
 
   <h3>2.1 Menu iniziale [+] — invariato nei tipi</h3>
@@ -118,8 +123,8 @@
     <tr><td>Titolo</td><td>Foto dal PC</td></tr>
     <tr><td>Domanda</td><td>La cartella condivisa sul PC è già pronta e la vedi in CIFS / Disco di rete su questo telefono?</td></tr>
     <tr><td>Bottone A</td><td><strong>Scegli cartella</strong> — la connessione CIFS c’è già (es. MyMedia): apri il selettore e seleziona Users\…\Immagini (o la cartella foto).</td></tr>
-    <tr><td>Bottone B</td><td><strong>Apri CIFS / Disco di rete</strong> — la connessione non c’è o vuoi un <em>nuovo</em> disco: apri l’app CIFS, crea/seleziona la connessione, poi torna e usa «Scegli cartella».</td></tr>
-    <tr><td>Aiuto breve</td><td>Una riga: «Connessione tipica = nome share del disco (es. MyMedia). Non serve rifare Setup Catalogo per ogni cartella foto.»</td></tr>
+    <tr><td>Bottone B</td><td><strong>Nuovo PC Windows / Apri CIFS guidato</strong> — la connessione non c’è o vuoi un <em>nuovo</em> disco: prima una mini-guida MediaManager raccoglie i dati minimi, poi apre CIFS con istruzioni 1:1.</td></tr>
+    <tr><td>Aiuto breve</td><td>Una riga: «Connessione tipica = nome del PC o IP + nome share (es. MyMedia). Non serve rifare Setup Catalogo per ogni cartella foto.»</td></tr>
   </table>
 
   <h3>2.3 Dopo «Su un disco di rete o NAS»</h3>
@@ -129,7 +134,27 @@
     <li><strong>Apri CIFS / Disco di rete</strong> se va collegato prima</li>
   </ul>
 
-  <h3>2.4 Etichette dopo la scelta (criterio misurabile)</h3>
+  <h3>2.4 Nuovo PC Windows: assistente CIFS minimo obbligatorio</h3>
+  <div class="card bad">
+    Punto corretto rispetto alla v1: per <strong>nuovo PC Windows</strong> non si può mandare l’utente su una schermata CIFS vuota. MediaManager deve prima mostrare un <strong>assistente breve</strong> con i dati da compilare, esempi concreti e check finale «ho capito cosa scrivere».
+  </div>
+  <table>
+    <tr><th>Passo</th><th>Cosa chiede MediaManager</th><th>Esempio / aiuto visibile</th></tr>
+    <tr><td>1</td><td><strong>Nome PC oppure IP</strong></td><td>Esempio: <code>DESKTOP-RENATO</code> oppure <code>192.168.1.25</code></td></tr>
+    <tr><td>2</td><td><strong>Nome cartella condivisa (share)</strong></td><td>Esempio: <code>MyMedia</code>. Testo aiuto: «È il nome della cartella condivisa, non il percorso completo C:\…»</td></tr>
+    <tr><td>3</td><td><strong>Utente Windows</strong></td><td>Esempio: <code>renato</code> oppure <code>RENATO-PC\renato</code></td></tr>
+    <tr><td>4</td><td><strong>Password</strong></td><td>Campo nascosto; testo aiuto «usa la password dell’utente Windows che accede alla share»</td></tr>
+    <tr><td>5</td><td><strong>Test finale</strong></td><td>Pulsante: «Apri CIFS con questi dati» + riepilogo: <code>\\DESKTOP-RENATO\MyMedia</code></td></tr>
+  </table>
+
+  <h3>2.5 Due esiti distinti dopo l’assistente</h3>
+  <table>
+    <tr><th>Esito</th><th>Comportamento atteso</th></tr>
+    <tr><td>Dati già presenti / connessione esistente</td><td>Vai direttamente a <strong>Scegli cartella</strong> dentro la connessione CIFS esistente.</td></tr>
+    <tr><td>Nuova connessione</td><td>Apri CIFS con checklist 1:1 e riepilogo dei valori appena inseriti, così l’utente non compila una pagina bianca “a memoria”.</td></tr>
+  </table>
+
+  <h3>2.6 Etichette dopo la scelta (criterio misurabile)</h3>
   <table>
     <tr><th>Cosa scegli in +</th><th>Cartella tipica</th><th>Etichetta in elenco</th><th>Path</th></tr>
     <tr>
@@ -172,21 +197,23 @@
         <p class="sub">La cartella condivisa sul PC è già pronta e la vedi in CIFS / Disco di rete su questo telefono?</p>
         <div class="btn primary">Scegli cartella</div>
         <p class="muted" style="font-size:.72rem;margin:4px 0 10px">Usa la connessione già presente (es. MyMedia) e seleziona Users\…\Immagini.</p>
-        <div class="btn outline">Apri CIFS / Disco di rete</div>
-        <p class="muted" style="font-size:.72rem;margin:4px 0 10px">Se non vedi ancora il PC, o vuoi aggiungere un nuovo disco: apri CIFS, collega, poi torna e scegli la cartella.</p>
+        <div class="btn outline">Nuovo PC Windows / Apri CIFS guidato</div>
+        <p class="muted" style="font-size:.72rem;margin:4px 0 10px">Se non vedi ancora il PC, MediaManager ti mostra prima i dati da compilare: nome PC/IP, share, utente, password.</p>
         <div class="btn outline">Annulla</div>
       </div>
     </div>
   </div>
   <div class="grid">
     <div class="phone">
-      <div class="bar">MediaManager · Disco di rete</div>
+      <div class="bar">MediaManager · Nuovo PC Windows</div>
       <div class="body">
-        <p class="title">Foto da disco di rete / NAS</p>
-        <p class="sub">Il NAS (o disco di rete) è già visibile in CIFS su questo telefono?</p>
-        <div class="btn primary">Scegli cartella</div>
-        <div class="btn outline">Apri CIFS / Disco di rete</div>
-        <div class="btn outline">Annulla</div>
+        <p class="title">Dati per collegare il PC</p>
+        <div class="row"><strong>Nome PC o IP</strong><br/>DESKTOP-RENATO</div>
+        <div class="row"><strong>Cartella condivisa</strong><br/>MyMedia</div>
+        <div class="row"><strong>Utente Windows</strong><br/>renato</div>
+        <div class="row"><strong>Password</strong><br/>••••••••</div>
+        <div class="btn primary">Apri CIFS con questi dati</div>
+        <div class="btn outline">Indietro</div>
       </div>
     </div>
     <div class="phone">
@@ -204,11 +231,13 @@
 </section>
 
 <section>
-  <h2>4. Come ritrovare MyMedia (dopo OK, in implementazione)</h2>
+  <h2>4. Come aggiungere MyMedia o un nuovo PC Windows (dopo OK, in implementazione)</h2>
   <ol>
     <li>In Acquisisci → + → <strong>Su un PC o notebook</strong>.</li>
-    <li><strong>Apri CIFS / Disco di rete</strong> se non vedi MyMedia; oppure direttamente <strong>Scegli cartella</strong>.</li>
-    <li>Nella connessione <strong>MyMedia</strong> scegli la cartella foto (es. Users\…\Pictures / Immagini), non le share NAS.</li>
+    <li>Se <strong>MyMedia</strong> esiste già: <strong>Scegli cartella</strong>.</li>
+    <li>Se è un <strong>nuovo PC</strong>: <strong>Nuovo PC Windows / Apri CIFS guidato</strong>.</li>
+    <li>Compila quattro dati minimi: nome PC/IP, share, utente, password.</li>
+    <li>Apri CIFS con il riepilogo <code>\\host\share</code>; poi scegli la cartella foto (es. Users\…\Pictures / Immagini), non le share NAS.</li>
     <li>In elenco: <strong>PC Windows</strong> + <code>C:\Users\…</code>.</li>
     <li>Le righe già etichettate male come «PC Windows» + <code>C:\MediaManager(sda1)</code> vanno <strong>riclassificate a NAS</strong> (migrazione una tantum o al prossimo refresh) — criterio LOCK S25.</li>
   </ol>
@@ -227,17 +256,25 @@
 </section>
 
 <section>
-  <h2>6. Decisioni per Renato (OK / modifica)</h2>
+  <h2>6. Nota di scope corretta</h2>
+  <div class="card warn">
+    La proposta non richiede di incorporare tutto il wizard iniziale. Richiede però un <strong>micro-wizard locale ad Acquisisci</strong> solo per il caso «nuovo PC Windows», perché la pagina CIFS esterna è altrimenti troppo tecnica e vuota.
+  </div>
+</section>
+
+<section>
+  <h2>7. Decisioni per Renato (OK / modifica)</h2>
   <table>
     <tr><th>#</th><th>Decisione</th><th>Proposta</th><th>Tua scelta</th></tr>
     <tr><td>D1</td><td>Dopo + → PC: due azioni esplicite</td><td><strong>Scegli cartella</strong> | <strong>Apri CIFS / Disco di rete</strong></td><td>☐ OK ☐ modifica:</td></tr>
-    <tr><td>D2</td><td>Stessa coppia di azioni anche per NAS</td><td>Sì (senza «crea share Windows»)</td><td>☐ OK ☐ modifica:</td></tr>
-    <tr><td>D3</td><td>Etichetta PC solo se cartella coerente con disco Windows</td><td>Users\… / share Catalogo PC; NAS resta NAS</td><td>☐ OK ☐ modifica:</td></tr>
-    <tr><td>D4</td><td>Correggere etichette già sbagliate <code>C:\MediaManager(sda1)</code></td><td>Riclassifica a NAS al refresh / migrazione</td><td>☐ OK ☐ no</td></tr>
-    <tr><td>D5</td><td>ANR aggiornamento elenco</td><td>LOCK stabilità separato (stesso giro o subito dopo)</td><td>☐ insieme ☐ dopo</td></tr>
+    <tr><td>D2</td><td>Nel ramo «nuovo PC Windows» serve mini-wizard CIFS</td><td>Campi guidati: host/IP, share, utente, password, riepilogo <code>\\host\share</code></td><td>☐ OK ☐ modifica:</td></tr>
+    <tr><td>D3</td><td>Stessa coppia di azioni anche per NAS</td><td>Sì (senza «crea share Windows»)</td><td>☐ OK ☐ modifica:</td></tr>
+    <tr><td>D4</td><td>Etichetta PC solo se cartella coerente con disco Windows</td><td>Users\… / share Catalogo PC; NAS resta NAS</td><td>☐ OK ☐ modifica:</td></tr>
+    <tr><td>D5</td><td>Correggere etichette già sbagliate <code>C:\MediaManager(sda1)</code></td><td>Riclassifica a NAS al refresh / migrazione</td><td>☐ OK ☐ no</td></tr>
+    <tr><td>D6</td><td>ANR aggiornamento elenco</td><td>LOCK stabilità separato (stesso giro o subito dopo)</td><td>☐ insieme ☐ dopo</td></tr>
   </table>
   <div class="banner ok">
-    <strong>Dopo il tuo OK:</strong> creo LOCK con sole righe D1–D5 approvate → FIX mirato → una APK → guida checkbox 1:1. Nessun codice prima.
+    <strong>Dopo il tuo OK:</strong> creo LOCK con sole righe D1–D6 approvate → FIX mirato → una APK → guida checkbox 1:1. Nessun codice prima.
   </div>
 </section>
 
