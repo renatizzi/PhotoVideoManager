@@ -6,9 +6,8 @@ import com.renatizzi.photovideomanager.domain.device.DeviceKindClassifier
 import com.renatizzi.photovideomanager.domain.device.DeviceProfile
 
 /**
- * Device Registry passivo (LOCK F1 #2).
- * Persiste profili con [DeviceProfile.rootKey] per deduplicare connessioni CIFS.
- * Non espone ancora UI in Acquisisci (F2) né Setup Catalogo (F3).
+ * Device Registry (F1 passivo + F2 lettura UI).
+ * Persistenza profili con [DeviceProfile.rootKey] / [DeviceProfile.lastTreeUri].
  */
 class DeviceRegistryStore(
     context: Context,
@@ -26,6 +25,7 @@ class DeviceRegistryStore(
         rootKey: String?,
         displayName: String,
         classification: DeviceClassification,
+        lastTreeUri: String? = null,
         nowEpochMs: Long = System.currentTimeMillis(),
     ): DeviceProfile {
         val registry = load()
@@ -33,13 +33,13 @@ class DeviceRegistryStore(
             rootKey = rootKey,
             displayName = displayName,
             classification = classification,
+            lastTreeUri = lastTreeUri,
             nowEpochMs = nowEpochMs,
         )
         persist(registry)
         return profile
     }
 
-    /** Hook sede Catalogo PC/NAS: classificazione da sede utente. */
     fun registerFromCatalogSeat(
         seatId: String,
         label: String,
@@ -55,15 +55,16 @@ class DeviceRegistryStore(
             rootKey = rootKey,
             displayName = label.ifBlank { if (isPcSeat) "PC" else "NAS" },
             classification = seatClass,
+            lastTreeUri = treeUriString,
         )
     }
 
-    /** Hook registerSafFolder CIFS: usa [cifsRootKey] come chiave di dedup. */
     fun registerFromSafFolder(
         displayName: String,
         cifsRootKey: String?,
         treeIdOrPath: String?,
         authority: String?,
+        treeUriString: String? = null,
         isLegacyPcDisk: Boolean = false,
     ): DeviceProfile {
         val classification = when {
@@ -81,6 +82,7 @@ class DeviceRegistryStore(
             rootKey = cifsRootKey,
             displayName = displayName,
             classification = classification,
+            lastTreeUri = treeUriString,
         )
     }
 

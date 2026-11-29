@@ -1,5 +1,8 @@
 package com.renatizzi.photovideomanager.application
 
+import com.renatizzi.photovideomanager.data.device.DeviceRegistryStore
+import com.renatizzi.photovideomanager.domain.device.DeviceKind
+import com.renatizzi.photovideomanager.domain.device.DeviceProfile
 import com.renatizzi.photovideomanager.domain.model.AcquireCandidate
 import com.renatizzi.photovideomanager.domain.model.AcquireResult
 import com.renatizzi.photovideomanager.domain.model.ArchiveEntry
@@ -30,8 +33,16 @@ class CatalogFacade(
     private val searchService: SearchService,
     private val exportService: ExportService,
     private val catalogHubService: CatalogHubService,
+    private val deviceRegistryStore: DeviceRegistryStore? = null,
 ) {
     fun catalogSeat() = catalogHubService.currentSeat()
+
+    /** LOCK F2: profili censiti per Acquisisci +. */
+    fun listDeviceProfiles(): List<DeviceProfile> =
+        deviceRegistryStore?.listProfiles().orEmpty()
+
+    fun knownDeviceProfiles(kind: DeviceKind): List<DeviceProfile> =
+        listDeviceProfiles().filter { it.kind == kind && !it.rootKey.isNullOrBlank() }
 
     suspend fun configureCatalogSeat(seat: com.renatizzi.photovideomanager.domain.hub.CatalogSeat) =
         catalogHubService.configureSeat(seat).also { result ->

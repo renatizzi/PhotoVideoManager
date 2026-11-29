@@ -7,8 +7,7 @@ import com.renatizzi.photovideomanager.domain.device.DeviceProfile
 import java.util.UUID
 
 /**
- * Nucleo in-memory del Device Registry (LOCK F1).
- * Persistenza Android in [DeviceRegistryStore].
+ * Nucleo in-memory del Device Registry (F1/F2).
  * JSON senza `org.json` (unit test JVM).
  */
 class DeviceRegistry(
@@ -26,14 +25,11 @@ class DeviceRegistry(
     fun findById(id: String): DeviceProfile? =
         profiles.firstOrNull { it.id == id }
 
-    /**
-     * Crea o aggiorna un profilo legato a [rootKey].
-     * Stesso [rootKey] → un solo profilo (LOCK F1 #2d).
-     */
     fun upsertByRootKey(
         rootKey: String?,
         displayName: String,
         classification: DeviceClassification,
+        lastTreeUri: String? = null,
         nowEpochMs: Long = System.currentTimeMillis(),
         idGenerator: () -> String = { UUID.randomUUID().toString() },
     ): DeviceProfile {
@@ -48,6 +44,7 @@ class DeviceRegistry(
                 displayName = displayName.ifBlank { old.displayName },
                 kind = classification.kind,
                 classificationReason = classification.reason,
+                lastTreeUri = lastTreeUri?.takeIf { it.isNotBlank() } ?: old.lastTreeUri,
                 updatedAtEpochMs = nowEpochMs,
             ).also { profiles[existingIdx] = it }
         } else {
@@ -57,6 +54,7 @@ class DeviceRegistry(
                 kind = classification.kind,
                 classificationReason = classification.reason,
                 rootKey = rootKey?.takeIf { it.isNotBlank() },
+                lastTreeUri = lastTreeUri?.takeIf { it.isNotBlank() },
                 createdAtEpochMs = nowEpochMs,
                 updatedAtEpochMs = nowEpochMs,
             ).also { profiles.add(it) }
@@ -77,6 +75,11 @@ class DeviceRegistry(
                     append("\"rootKey\":\"").append(escape(p.rootKey)).append("\",")
                 } else {
                     append("\"rootKey\":null,")
+                }
+                if (p.lastTreeUri != null) {
+                    append("\"lastTreeUri\":\"").append(escape(p.lastTreeUri)).append("\",")
+                } else {
+                    append("\"lastTreeUri\":null,")
                 }
                 append("\"createdAtEpochMs\":").append(p.createdAtEpochMs).append(',')
                 append("\"updatedAtEpochMs\":").append(p.updatedAtEpochMs)
@@ -108,6 +111,7 @@ class DeviceRegistry(
                         )
                     }.getOrDefault(DeviceClassificationReason.UNKNOWN)
                     val rootKey = stringField(obj, "rootKey")?.takeIf { it.isNotBlank() }
+                    val lastTreeUri = stringField(obj, "lastTreeUri")?.takeIf { it.isNotBlank() }
                     val created = longField(obj, "createdAtEpochMs") ?: 0L
                     val updated = longField(obj, "updatedAtEpochMs") ?: 0L
                     out.add(
@@ -117,6 +121,7 @@ class DeviceRegistry(
                             kind = kind,
                             classificationReason = reason,
                             rootKey = rootKey,
+                            lastTreeUri = lastTreeUri,
                             createdAtEpochMs = created,
                             updatedAtEpochMs = updated,
                         ),

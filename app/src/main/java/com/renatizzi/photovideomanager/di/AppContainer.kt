@@ -179,5 +179,6 @@ class AppContainer(context: Context) {
         searchService = searchService,
         exportService = exportService,
         catalogHubService = catalogHubService,
+        deviceRegistryStore = deviceRegistryStore,
     )
 }

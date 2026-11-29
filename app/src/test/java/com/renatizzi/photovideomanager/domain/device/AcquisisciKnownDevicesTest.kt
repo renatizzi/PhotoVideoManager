@@ -1,0 +1,61 @@
+package com.renatizzi.photovideomanager.domain.device
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+/** LOCK F2: selezione profilo censito per Acquisisci +. */
+class AcquisisciKnownDevicesTest {
+
+    private fun profile(
+        id: String,
+        kind: DeviceKind,
+        rootKey: String?,
+        updated: Long,
+        name: String = id,
+    ) = DeviceProfile(
+        id = id,
+        displayName = name,
+        kind = kind,
+        classificationReason = DeviceClassificationReason.UNKNOWN,
+        rootKey = rootKey,
+        lastTreeUri = "content://t/$id",
+        createdAtEpochMs = updated,
+        updatedAtEpochMs = updated,
+    )
+
+    @Test
+    fun primary_prefersMostRecentlyUpdatedPc() {
+        val profiles = listOf(
+            profile("old", DeviceKind.PC_WINDOWS, "r1", 10L, "PC-old"),
+            profile("new", DeviceKind.PC_WINDOWS, "r2", 99L, "PC-new"),
+            profile("nas", DeviceKind.NAS, "n1", 200L, "NAS"),
+        )
+        val primary = AcquisisciKnownDevices.primary(profiles, DeviceKind.PC_WINDOWS)!!
+        assertEquals("new", primary.id)
+        assertEquals("PC-new", primary.displayName)
+    }
+
+    @Test
+    fun primary_ignoresBlankRootKey() {
+        val profiles = listOf(
+            profile("bad", DeviceKind.PC_WINDOWS, null, 50L),
+            profile("ok", DeviceKind.PC_WINDOWS, "root", 40L),
+        )
+        assertEquals("ok", AcquisisciKnownDevices.primary(profiles, DeviceKind.PC_WINDOWS)!!.id)
+    }
+
+    @Test
+    fun hasKnown_falseWhenEmpty() {
+        assertFalse(AcquisisciKnownDevices.hasKnown(emptyList(), DeviceKind.NAS))
+        assertNull(AcquisisciKnownDevices.primary(emptyList(), DeviceKind.NAS))
+        assertTrue(
+            AcquisisciKnownDevices.hasKnown(
+                listOf(profile("n", DeviceKind.NAS, "k", 1L)),
+                DeviceKind.NAS,
+            ),
+        )
+    }
+}
