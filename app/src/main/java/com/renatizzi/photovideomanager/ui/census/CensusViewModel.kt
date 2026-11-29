@@ -14,12 +14,14 @@ import com.renatizzi.photovideomanager.domain.model.SourceCensusSelection
 import com.renatizzi.photovideomanager.domain.model.SourceSortMode
 import com.renatizzi.photovideomanager.domain.model.SourceSummary
 import com.renatizzi.photovideomanager.domain.model.cycleNext
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 data class CensusUiState(
     val sources: List<SourceSummary> = emptyList(),
@@ -103,17 +105,20 @@ class CensusViewModel(
     fun refresh() {
         viewModelScope.launch {
             _state.update { it.copy(loading = true, message = null) }
+            // SAF/ContentResolver fuori dal main: evita ANR/crash all’apertura Acquisisci.
             runCatching {
-                val sources = catalogFacade.listSources(refresh = true)
-                val snap = catalogFacade.dashboardSnapshot()
-                val deviceAlias = catalogFacade.deviceAliasOrDefault()
-                val seatStatus = catalogFacade.catalogSeatStatus()
-                CensusRefreshPayload(
-                    sources = sources,
-                    snap = snap,
-                    deviceAlias = deviceAlias,
-                    seatStatus = seatStatus,
-                )
+                withContext(Dispatchers.IO) {
+                    val sources = catalogFacade.listSources(refresh = true)
+                    val snap = catalogFacade.dashboardSnapshot()
+                    val deviceAlias = catalogFacade.deviceAliasOrDefault()
+                    val seatStatus = catalogFacade.catalogSeatStatus()
+                    CensusRefreshPayload(
+                        sources = sources,
+                        snap = snap,
+                        deviceAlias = deviceAlias,
+                        seatStatus = seatStatus,
+                    )
+                }
             }.onSuccess { payload ->
                 _state.update { current ->
                     val censableIds = payload.sources
@@ -140,6 +145,7 @@ class CensusViewModel(
                         deviceAlias = payload.deviceAlias,
                         catalogSeatStatus = payload.seatStatus,
                         loading = false,
+                        message = null,
                     )
                 }
             }.onFailure { error ->
