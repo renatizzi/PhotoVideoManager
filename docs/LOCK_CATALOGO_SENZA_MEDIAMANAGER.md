@@ -1,6 +1,6 @@
 # LOCK — Catalogo senza sottocartella MediaManager
 
-**Stato:** approvato  
+**Stato:** in prova (`0.16.109-preview`)  
 **Data:** 2026-11-30  
 **Richiesta / test di riferimento:** chat Renato 30/11/2026 — eliminare `/MediaManager` dal formato Catalogo (confusione con gestione sede); motivo storico da verificare  
 **Approvazione Renato:** 30/11/2026 — «Prima dell’analisi modifica il codice per eliminare MediaManager»  
