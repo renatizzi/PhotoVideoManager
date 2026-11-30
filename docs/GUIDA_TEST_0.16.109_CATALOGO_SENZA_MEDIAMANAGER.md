@@ -6,6 +6,7 @@ LOCK: `docs/LOCK_CATALOGO_SENZA_MEDIAMANAGER.md`.
 | # | Passi | Atteso |
 |---|-------|--------|
 | 1 | Setup Catalogo PC (o locale) con nome es. `TEST2` → Attiva; apri Acquisisci | Sede mostra `PC Windows C:\TEST2` (o path locale `TEST2`) **senza** `\MediaManager` / `/MediaManager`. |
+| — | (Promemoria Renato) All’apertura Setup / W1, nome default editabile | Valore iniziale **`MyMedia`** (editabile). |
 
 ## APK
 
