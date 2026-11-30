@@ -1,12 +1,14 @@
 package com.renatizzi.photovideomanager.domain.device
 
+import com.renatizzi.photovideomanager.domain.hub.CatalogSeat
+import com.renatizzi.photovideomanager.domain.hub.CatalogSeatKind
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** LOCK F2: selezione profilo censito per Acquisisci +. */
+/** LOCK F2/F3: selezione profilo censito per Acquisisci + / Setup. */
 class AcquisisciKnownDevicesTest {
 
     private fun profile(
@@ -79,5 +81,42 @@ class AcquisisciKnownDevicesTest {
                 seatTreeUri = null,
             ),
         )
+    }
+
+    @Test
+    fun lockF3_knownForSetup_fallsBackToConfiguredPcSeat() {
+        val seat = CatalogSeat(
+            kind = CatalogSeatKind.PC_NOTEBOOK,
+            treeUri = "content://cifs/tree/TEST",
+            catalogName = "TEST",
+            windowsFolderPath = "C:\\TEST",
+            deviceProfileId = "",
+        )
+        val known = AcquisisciKnownDevices.knownForSetup(
+            profiles = emptyList(),
+            kind = DeviceKind.PC_WINDOWS,
+            seat = seat,
+        )!!
+        assertEquals(DeviceKind.PC_WINDOWS, known.kind)
+        assertEquals("content://cifs/tree/TEST", known.lastTreeUri)
+        assertEquals("C:\\TEST", known.displayName)
+        assertTrue(known.rootKey!!.isNotBlank())
+    }
+
+    @Test
+    fun lockF3_knownForSetup_prefersRegistryOverSeat() {
+        val seat = CatalogSeat(
+            kind = CatalogSeatKind.PC_NOTEBOOK,
+            treeUri = "content://cifs/tree/seat",
+            catalogName = "TEST",
+            windowsFolderPath = "C:\\TEST",
+        )
+        val known = AcquisisciKnownDevices.knownForSetup(
+            profiles = listOf(profile("reg", DeviceKind.PC_WINDOWS, "root", 9L, "PC-reg")),
+            kind = DeviceKind.PC_WINDOWS,
+            seat = seat,
+        )!!
+        assertEquals("reg", known.id)
+        assertEquals("PC-reg", known.displayName)
     }
 }

@@ -92,6 +92,35 @@ class DeviceRegistryTest {
     }
 
     @Test
+    fun upsertUnknown_doesNotDemoteExistingPc() {
+        val reg = DeviceRegistry()
+        reg.upsertByRootKey(
+            rootKey = "same",
+            displayName = "C:\\TEST",
+            classification = DeviceClassification(
+                DeviceKind.PC_WINDOWS,
+                DeviceClassificationReason.CATALOG_SEAT_PC,
+            ),
+            lastTreeUri = "content://cifs/tree/a",
+            nowEpochMs = 1L,
+            idGenerator = { "pc" },
+        )
+        val after = reg.upsertByRootKey(
+            rootKey = "same",
+            displayName = "TEST",
+            classification = DeviceClassification(
+                DeviceKind.UNKNOWN,
+                DeviceClassificationReason.UNKNOWN,
+            ),
+            lastTreeUri = "content://cifs/tree/b",
+            nowEpochMs = 2L,
+        )
+        assertEquals(DeviceKind.PC_WINDOWS, after.kind)
+        assertEquals(DeviceClassificationReason.CATALOG_SEAT_PC, after.classificationReason)
+        assertEquals("content://cifs/tree/b", after.lastTreeUri)
+    }
+
+    @Test
     fun jsonRoundTrip_preservesReasonAndTreeUri() {
         val reg = DeviceRegistry()
         reg.upsertByRootKey(

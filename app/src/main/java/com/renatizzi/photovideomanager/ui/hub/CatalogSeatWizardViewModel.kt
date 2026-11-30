@@ -225,7 +225,16 @@ class CatalogSeatWizardViewModel(
 
     private fun loadEntryState() {
         val seat = catalogFacade.catalogSeat()
-        val draft = draftStore.load()
+        var draft = draftStore.load()
+        // LOCK F3: con sede PC/NAS già attiva, non riproporre bozze USB/script lunghe.
+        if (draft != null &&
+            seat.isConfigured &&
+            (seat.kind == CatalogSeatKind.PC_NOTEBOOK || seat.kind == CatalogSeatKind.NETWORK_NAS) &&
+            isLongSetupDraftStep(draft.stepName)
+        ) {
+            draftStore.clear()
+            draft = null
+        }
         val canResume = draft != null &&
             draft.stepName != WizardStep.S0_START.name &&
             draft.stepName != WizardStep.DONE.name
@@ -277,7 +286,24 @@ class CatalogSeatWizardViewModel(
                 scriptPrepared = draft?.scriptPrepared == true,
                 usbCopiedDeclared = draft?.usbCopiedDeclared == true,
                 scriptRanDeclared = draft?.scriptRanDeclared == true,
+                knownDeviceProfile = null,
             )
+        }
+    }
+
+    /** Passi della procedura lunga PC/USB/CIFS (non DEVICE_KNOWN). */
+    private fun isLongSetupDraftStep(stepName: String): Boolean {
+        val step = runCatching { WizardStep.valueOf(stepName) }.getOrNull() ?: return false
+        return when (normalizeLegacyStep(step)) {
+            WizardStep.DEVICE_KNOWN,
+            WizardStep.S0_START,
+            WizardStep.DONE,
+            WizardStep.W1_CONFIRM,
+            WizardStep.W3_GUIDE,
+            WizardStep.INTRO,
+            WizardStep.PC_SHARE_READY,
+            -> false
+            else -> true
         }
     }
 
@@ -361,18 +387,18 @@ class CatalogSeatWizardViewModel(
             refreshCifsInstalled()
         }
         // LOCK F3: ripristina profilo noto se la bozza è sul ramo DEVICE_KNOWN.
+        val seatNow = catalogFacade.catalogSeat()
+        val profiles = catalogFacade.listDeviceProfiles()
         val knownOnResume = if (step == WizardStep.DEVICE_KNOWN) {
             when (kind) {
                 CatalogSeatKind.PC_NOTEBOOK ->
-                    AcquisisciKnownDevices.primary(
-                        catalogFacade.listDeviceProfiles(),
+                    AcquisisciKnownDevices.knownForSetup(
+                        profiles,
                         DeviceKind.PC_WINDOWS,
+                        seatNow,
                     )
                 CatalogSeatKind.NETWORK_NAS ->
-                    AcquisisciKnownDevices.primary(
-                        catalogFacade.listDeviceProfiles(),
-                        DeviceKind.NAS,
-                    )
+                    AcquisisciKnownDevices.knownForSetup(profiles, DeviceKind.NAS, seatNow)
                 else -> null
             }
         } else {
@@ -565,18 +591,14 @@ class CatalogSeatWizardViewModel(
             userName = current.userName
             folderPath = current.folderPath
         }
-        // LOCK F3: se PC/NAS già censito → DEVICE_KNOWN (Scegli cartella).
+        // LOCK F3: registry + fallback sede già PC/NAS (es. TEST su C:\ già attivo).
+        val seatNow = catalogFacade.catalogSeat()
+        val profiles = catalogFacade.listDeviceProfiles()
         val known = when (kind) {
             CatalogSeatKind.PC_NOTEBOOK ->
-                AcquisisciKnownDevices.primary(
-                    catalogFacade.listDeviceProfiles(),
-                    DeviceKind.PC_WINDOWS,
-                )
+                AcquisisciKnownDevices.knownForSetup(profiles, DeviceKind.PC_WINDOWS, seatNow)
             CatalogSeatKind.NETWORK_NAS ->
-                AcquisisciKnownDevices.primary(
-                    catalogFacade.listDeviceProfiles(),
-                    DeviceKind.NAS,
-                )
+                AcquisisciKnownDevices.knownForSetup(profiles, DeviceKind.NAS, seatNow)
             else -> null
         }
         val step = SetupKnownDeviceSteps.entryAfterAvvio(kind, known != null)

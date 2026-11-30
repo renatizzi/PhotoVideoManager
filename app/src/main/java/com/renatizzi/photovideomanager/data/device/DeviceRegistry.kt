@@ -40,10 +40,16 @@ class DeviceRegistry(
         }
         val profile = if (existingIdx >= 0) {
             val old = profiles[existingIdx]
+            // LOCK F3: non degradare PC/NAS già noti a UNKNOWN (classificatore debole su cartella).
+            val keepStrongKind =
+                classification.kind == DeviceKind.UNKNOWN &&
+                    (old.kind == DeviceKind.PC_WINDOWS || old.kind == DeviceKind.NAS)
+            val mergedKind = if (keepStrongKind) old.kind else classification.kind
+            val mergedReason = if (keepStrongKind) old.classificationReason else classification.reason
             old.copy(
                 displayName = displayName.ifBlank { old.displayName },
-                kind = classification.kind,
-                classificationReason = classification.reason,
+                kind = mergedKind,
+                classificationReason = mergedReason,
                 lastTreeUri = lastTreeUri?.takeIf { it.isNotBlank() } ?: old.lastTreeUri,
                 updatedAtEpochMs = nowEpochMs,
             ).also { profiles[existingIdx] = it }

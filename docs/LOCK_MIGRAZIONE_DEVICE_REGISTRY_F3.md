@@ -1,13 +1,13 @@
 # LOCK — Migrazione Device Registry F3 — Setup Catalogo riusa il registro
 
-**Stato:** in prova (0.16.110-preview)  
+**Stato:** in prova (0.16.111-preview — fix KO #1 su 110)  
 **Data:** 2026-11-30  
 **Richiesta / test di riferimento:** piano F3 (`PVM_Piano_Migrazione_Censimento_Dispositivi_v1`); Renato 30/11/2026 — prova campo OK su Catalogo/Acquisisci 0.16.109, «continua con il successivo»  
 **Approvazione Renato:** 30/11/2026 — mandato a proseguire (F3 dopo prova sul campo)
 
 **Blocco:** solo F3 (Setup Catalogo da device censito + riferimento profilo su sede). Niente F4, niente SMB interno, niente eliminazione wizard per PC nuovi.
 
-**Build prevista:** `0.16.110-preview`
+**Build prevista:** `0.16.111-preview`
 
 ---
 
@@ -29,6 +29,6 @@
 
 | # | OK / KO | Nota breve di Renato |
 |---|---------|----------------------|
-| 1 | | |
+| 1 | KO (0.16.110) | Riparte da USB/script; fix 0.16.111: fallback sede PC già attiva |
 | 2 | | |
 | 3 | | |
