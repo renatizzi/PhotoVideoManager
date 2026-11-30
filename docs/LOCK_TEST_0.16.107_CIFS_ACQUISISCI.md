@@ -1,6 +1,6 @@
 # LOCK — Test 0.16.107 CIFS Acquisisci (etichetta / refresh / messaggio)
 
-**Stato:** in prova (`0.16.108-preview`)  
+**Stato:** chiuso (OK sul campo con 0.16.109; NAS etichetta + Online)  
 **Data:** 2026-11-29  
 **Richiesta / test di riferimento:** prova Renato 29/11/2026 ~20:14 Europe/Rome — app `0.16.107-preview` vc148; Catalogo **Test** sede `PC Windows C:\Test\MediaManager`; dopo disinstallazione + rimozione cartella CIFS + nuova creazione Catalogo con CIFS (TEST su PC). Screenshot Acquisisci: 4 cartelle collegate (Drive, Pictures PC, `MediaManager(sda1)`, S25).  
 **Approvazione Renato:** 29/11/2026 — OK (chat)  
@@ -35,6 +35,6 @@ LOCK F2 (`docs/LOCK_MIGRAZIONE_DEVICE_REGISTRY_F2.md`) resta il riferimento per 
 
 | # | OK / KO | Nota breve di Renato |
 |---|---------|----------------------|
-| 1 | | |
-| 2 | | |
-| 3 | | |
+| 1 | OK | Disco di rete / NAS `\MediaManager(sda1)` Online (non PC) |
+| 2 | OK | Flusso Acquisisci stabile dopo Scegli cartella |
+| 3 | OK | Riuso CIFS possibile (dopo entrare in TEST, non radice provider) |

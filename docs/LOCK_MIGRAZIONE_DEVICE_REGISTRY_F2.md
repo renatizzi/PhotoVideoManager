@@ -1,6 +1,6 @@
 # LOCK — Migrazione Device Registry F2 — Acquisisci da dispositivo
 
-**Stato:** approvato  
+**Stato:** chiuso (prova campo OK → F3)  
 **Data:** 2026-11-29  
 **Richiesta / test di riferimento:** piano F2 (`PVM_Piano_Migrazione_Censimento_Dispositivi_v1`); continuità Renato «vai avanti fino a quando non ritieni che sia necessario fare un test al telefono» (29/11/2026).  
 **Approvazione Renato:** 29/11/2026 — mandato a proseguire fino a UI misurabile su telefono
@@ -29,6 +29,6 @@
 
 | # | OK / KO | Nota breve di Renato |
 |---|---------|----------------------|
-| 1 | | |
-| 2 | | |
-| 3 | | |
+| 1 | OK | 30/11/2026 — Catalogo PC + CIFS riusabile; Acquisisci Online |
+| 2 | OK | NAS `MediaManager(sda1)` etichetta corretta; Online |
+| 3 | OK | Layout invariato; CONFERMA + Importa ok |
