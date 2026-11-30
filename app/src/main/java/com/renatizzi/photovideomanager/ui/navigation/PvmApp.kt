@@ -335,6 +335,7 @@ fun PvmApp(
                         onConfirmAvailability = wizardVm::confirmAvailabilityChecked,
                         onPcShareAlreadyReady = wizardVm::onPcShareAlreadyReady,
                         onPcShareNeedsPrepare = wizardVm::onPcShareNeedsPrepare,
+                        onKnownDeviceNewProcedure = wizardVm::onKnownDeviceNewProcedure,
                         onSelectPcLinkMode = wizardVm::selectPcLinkMode,
                         onConfirmPcLinkMode = wizardVm::confirmPcLinkMode,
                         onConfirmGuidePhase = wizardVm::confirmGuidePhase,

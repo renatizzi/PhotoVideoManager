@@ -40,6 +40,14 @@ object WizardStepChrome {
                         "Configurazione del Catalogo su un PC / Notebook"
                 },
             )
+            WizardStep.DEVICE_KNOWN -> Subtitle(
+                when (kind) {
+                    CatalogSeatKind.NETWORK_NAS ->
+                        "Catalogo su NAS già censito"
+                    else ->
+                        "Catalogo su PC già censito"
+                },
+            )
             WizardStep.PC_AVAILABILITY -> Subtitle(pc[1])
             WizardStep.PC_LINK_MODE -> Subtitle(pc[2])
             WizardStep.PC_GUIDE,

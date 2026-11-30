@@ -7,7 +7,7 @@
     <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
     <uses-permission android:name="android.permission.CHANGE_WIFI_MULTICAST_STATE" />
     <uses-permission android:name="android.permission.CAMERA" />
-    <!-- LOCK 103 #1: creare <Nome>/MediaManager sulla root (come PC) richiede All-files su Android 11+. -->
+    <!-- LOCK Catalogo: creare <Nome> sulla root (come PC) richiede All-files su Android 11+. -->
     <uses-permission
         android:name="android.permission.MANAGE_EXTERNAL_STORAGE"
         tools:ignore="ScopedStorage" />

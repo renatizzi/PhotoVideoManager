@@ -46,7 +46,7 @@ object PcCatalogSeatGate {
                 reason = "Hai selezionato l’elenco delle share del PC (compaiono ADMIN$/IPC$), " +
                     "non la cartella del Catalogo. In CIFS imposta Folder=$share (non vuoto), " +
                     "salva, poi in Attiva Catalogo scegli la connessione «$share» " +
-                    "(o la cartella $share\\MediaManager) e premi «Usa questa cartella».",
+                    "e premi «Usa questa cartella».",
             )
         }
         // Radice disco (Windows/Users/…) o cartella Catalogo: ok anche se compare
@@ -61,6 +61,6 @@ object PcCatalogSeatGate {
         return "Posizione del Catalogo non scrivibile. In CIFS: Folder=$share " +
             "(non vuoto), Read only disattivato, Safe data transfer attivo; " +
             "Wi‑Fi e PC non in sospensione. Poi ripeti Attiva Catalogo e scegli " +
-            "la cartella «$share» (Catalogo) oppure «$share\\MediaManager»."
+            "la cartella «$share» (Catalogo)."
     }
 }

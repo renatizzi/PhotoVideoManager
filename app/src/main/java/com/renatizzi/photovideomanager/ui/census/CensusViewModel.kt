@@ -24,6 +24,8 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 
 data class CensusUiState(
@@ -52,6 +54,15 @@ data class CensusUiState(
         get() = AcquisisciKnownDevices.primary(deviceProfiles, DeviceKind.PC_WINDOWS)
     val knownNasDevice: DeviceProfile?
         get() = AcquisisciKnownDevices.primary(deviceProfiles, DeviceKind.NAS)
+    /**
+     * LOCK 107 CIFS #3: c’è già una tree CIFS/SAF (sede o profilo) → messaggio riuso,
+     * anche se il kind NAS non è ancora censito.
+     */
+    val hasReusableCifsConnection: Boolean
+        get() = AcquisisciKnownDevices.hasReusableCifsConnection(
+            profiles = deviceProfiles,
+            seatTreeUri = catalogSeatStatus?.seat?.treeUri,
+        )
     /** N. Cartelle collegate (escluso archivio personale built-in). */
     val linkedFolderCount: Int
         get() = visibleSources.size
@@ -106,6 +117,8 @@ class CensusViewModel(
 ) : ViewModel() {
     private val _state = MutableStateFlow(CensusUiState())
     val state: StateFlow<CensusUiState> = _state.asStateFlow()
+    /** LOCK 107 CIFS #2: serializza refresh e add (evita race RESUME che cancella la riga nuova). */
+    private val listMutex = Mutex()
 
     init {
         refresh()
@@ -115,57 +128,59 @@ class CensusViewModel(
         viewModelScope.launch {
             _state.update { it.copy(loading = true, message = null) }
             // SAF/ContentResolver fuori dal main: evita ANR/crash all’apertura Acquisisci.
-            runCatching {
-                withContext(Dispatchers.IO) {
-                    val sources = catalogFacade.listSources(refresh = true)
-                    val snap = catalogFacade.dashboardSnapshot()
-                    val deviceAlias = catalogFacade.deviceAliasOrDefault()
-                    val seatStatus = catalogFacade.catalogSeatStatus()
-                    val deviceProfiles = catalogFacade.listDeviceProfiles()
-                    CensusRefreshPayload(
-                        sources = sources,
-                        snap = snap,
-                        deviceAlias = deviceAlias,
-                        seatStatus = seatStatus,
-                        deviceProfiles = deviceProfiles,
-                    )
-                }
-            }.onSuccess { payload ->
-                _state.update { current ->
-                    val censableIds = payload.sources
-                        .filterNot { it.isBuiltInPersonal }
-                        .map { it.locationId }
-                        .toSet()
-                    // Default: tutto selezionato (Nota); nuove sorgenti entrano selezionate.
-                    val selection = buildMap {
-                        for (id in censableIds) {
-                            put(
-                                id,
-                                current.selection[id] ?: SourceCensusSelection.SELECTED,
-                            )
-                        }
+            listMutex.withLock {
+                runCatching {
+                    withContext(Dispatchers.IO) {
+                        val sources = catalogFacade.listSources(refresh = true)
+                        val snap = catalogFacade.dashboardSnapshot()
+                        val deviceAlias = catalogFacade.deviceAliasOrDefault()
+                        val seatStatus = catalogFacade.catalogSeatStatus()
+                        val deviceProfiles = catalogFacade.listDeviceProfiles()
+                        CensusRefreshPayload(
+                            sources = sources,
+                            snap = snap,
+                            deviceAlias = deviceAlias,
+                            seatStatus = seatStatus,
+                            deviceProfiles = deviceProfiles,
+                        )
                     }
-                    current.copy(
-                        sources = payload.sources,
-                        selection = selection,
-                        catalogCount = payload.snap.catalogPhotoCount + payload.snap.catalogVideoCount,
-                        catalogPhotoCount = payload.snap.catalogPhotoCount,
-                        catalogVideoCount = payload.snap.catalogVideoCount,
-                        acquiredCount = payload.snap.acquiredPhotoCount + payload.snap.acquiredVideoCount,
-                        acquiredUsedBytes = payload.snap.acquiredPhotoBytes + payload.snap.acquiredVideoBytes,
-                        deviceAlias = payload.deviceAlias,
-                        catalogSeatStatus = payload.seatStatus,
-                        deviceProfiles = payload.deviceProfiles,
-                        loading = false,
-                        message = null,
-                    )
-                }
-            }.onFailure { error ->
-                _state.update {
-                    it.copy(
-                        loading = false,
-                        message = error.message ?: "Errore nel caricamento delle sorgenti",
-                    )
+                }.onSuccess { payload ->
+                    _state.update { current ->
+                        val censableIds = payload.sources
+                            .filterNot { it.isBuiltInPersonal }
+                            .map { it.locationId }
+                            .toSet()
+                        // Default: tutto selezionato (Nota); nuove sorgenti entrano selezionate.
+                        val selection = buildMap {
+                            for (id in censableIds) {
+                                put(
+                                    id,
+                                    current.selection[id] ?: SourceCensusSelection.SELECTED,
+                                )
+                            }
+                        }
+                        current.copy(
+                            sources = payload.sources,
+                            selection = selection,
+                            catalogCount = payload.snap.catalogPhotoCount + payload.snap.catalogVideoCount,
+                            catalogPhotoCount = payload.snap.catalogPhotoCount,
+                            catalogVideoCount = payload.snap.catalogVideoCount,
+                            acquiredCount = payload.snap.acquiredPhotoCount + payload.snap.acquiredVideoCount,
+                            acquiredUsedBytes = payload.snap.acquiredPhotoBytes + payload.snap.acquiredVideoBytes,
+                            deviceAlias = payload.deviceAlias,
+                            catalogSeatStatus = payload.seatStatus,
+                            deviceProfiles = payload.deviceProfiles,
+                            loading = false,
+                            message = null,
+                        )
+                    }
+                }.onFailure { error ->
+                    _state.update {
+                        it.copy(
+                            loading = false,
+                            message = error.message ?: "Errore nel caricamento delle sorgenti",
+                        )
+                    }
                 }
             }
         }
@@ -299,57 +314,66 @@ class CensusViewModel(
                     message = "Aggiornamento elenco in corso…",
                 )
             }
-            runCatching { catalogFacade.registerSafFolder(uri, displayName, addKind) }
-                .onSuccess { result ->
-                    val addedAll = result.allSources
-                    val targetId = result.source.locationId
-                    // LOCK 102 #3: niente refresh disponibilità su tutte le sorgenti
-                    // (CIFS andava Offline durante + Drive). Elenco da store; se manca la
-                    // riga, un solo retry; se ancora assente, forza la summary restituita.
-                    var sources = catalogFacade.listSources(refresh = false)
-                    if (sources.none { it.locationId == targetId }) {
-                        delay(400)
-                        sources = catalogFacade.listSources(refresh = false)
-                    }
-                    if (sources.none { it.locationId == targetId }) {
-                        sources = listOf(result.source) + sources.filter { it.locationId != targetId }
-                    }
-                    val snap = runCatching { catalogFacade.dashboardSnapshot() }.getOrNull()
-                    val profiles = runCatching { catalogFacade.listDeviceProfiles() }
-                        .getOrDefault(emptyList())
-                    _state.update { current ->
-                        val selection = current.selection.toMutableMap()
-                        for (s in addedAll) {
-                            selection[s.locationId] = SourceCensusSelection.SELECTED
+            // LOCK 107 CIFS #2: stesso mutex del refresh RESUME (picker → activity resume).
+            listMutex.withLock {
+                runCatching { catalogFacade.registerSafFolder(uri, displayName, addKind) }
+                    .onSuccess { result ->
+                        val addedAll = result.allSources
+                        val targetId = result.source.locationId
+                        // LOCK 102 #3: niente refresh disponibilità su tutte le sorgenti
+                        // (CIFS andava offline durante + Drive). Elenco da store; se manca la
+                        // riga, un solo retry; se ancora assente, forza la summary restituita.
+                        var sources = catalogFacade.listSources(refresh = false)
+                        if (sources.none { it.locationId == targetId }) {
+                            delay(400)
+                            sources = catalogFacade.listSources(refresh = false)
                         }
-                        selection[targetId] = SourceCensusSelection.SELECTED
-                        current.copy(
-                            sources = sources,
-                            selection = selection,
-                            catalogCount = snap?.let { s -> s.catalogPhotoCount + s.catalogVideoCount }
-                                ?: current.catalogCount,
-                            catalogPhotoCount = snap?.catalogPhotoCount ?: current.catalogPhotoCount,
-                            catalogVideoCount = snap?.catalogVideoCount ?: current.catalogVideoCount,
-                            deviceProfiles = profiles,
-                            loading = false,
-                            message = when {
-                                result.alreadyPresent ->
-                                    "Sorgente già presente in elenco: ${result.source.displayName}"
-                                addedAll.size > 1 ->
-                                    "Aggiunte ${addedAll.size} cartelle con media"
-                                else -> "Sorgente aggiunta: ${result.source.displayName}"
-                            },
-                        )
+                        if (sources.none { it.locationId == targetId }) {
+                            sources = listOf(result.source) +
+                                sources.filter { it.locationId != targetId }
+                        }
+                        val snap = runCatching { catalogFacade.dashboardSnapshot() }.getOrNull()
+                        val profiles = runCatching { catalogFacade.listDeviceProfiles() }
+                            .getOrDefault(emptyList())
+                        val seatStatus = runCatching { catalogFacade.catalogSeatStatus() }.getOrNull()
+                        _state.update { current ->
+                            val selection = current.selection.toMutableMap()
+                            for (s in addedAll) {
+                                selection[s.locationId] = SourceCensusSelection.SELECTED
+                            }
+                            selection[targetId] = SourceCensusSelection.SELECTED
+                            current.copy(
+                                sources = sources,
+                                selection = selection,
+                                catalogCount = snap?.let { s ->
+                                    s.catalogPhotoCount + s.catalogVideoCount
+                                } ?: current.catalogCount,
+                                catalogPhotoCount = snap?.catalogPhotoCount
+                                    ?: current.catalogPhotoCount,
+                                catalogVideoCount = snap?.catalogVideoCount
+                                    ?: current.catalogVideoCount,
+                                deviceProfiles = profiles,
+                                catalogSeatStatus = seatStatus ?: current.catalogSeatStatus,
+                                loading = false,
+                                message = when {
+                                    result.alreadyPresent ->
+                                        "Sorgente già presente in elenco: ${result.source.displayName}"
+                                    addedAll.size > 1 ->
+                                        "Aggiunte ${addedAll.size} cartelle con media"
+                                    else -> "Sorgente aggiunta: ${result.source.displayName}"
+                                },
+                            )
+                        }
                     }
-                }
-                .onFailure { error ->
-                    _state.update {
-                        it.copy(
-                            loading = false,
-                            message = error.message ?: "Impossibile aggiungere la sorgente",
-                        )
+                    .onFailure { error ->
+                        _state.update {
+                            it.copy(
+                                loading = false,
+                                message = error.message ?: "Impossibile aggiungere la sorgente",
+                            )
+                        }
                     }
-                }
+            }
         }
     }
 

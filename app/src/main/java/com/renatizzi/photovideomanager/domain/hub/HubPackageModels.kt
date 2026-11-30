@@ -12,7 +12,13 @@ data class HubPackage(
 ) {
     companion object {
         const val FORMAT_VERSION = 1
-        const val RELATIVE_DIR = "MediaManager"
+        /**
+         * LOCK Catalogo senza MediaManager (30/11/2026): fascicolo in **radice** sede.
+         * Legacy (LOCK 102): sottocartella servizio — solo lettura di migrazione.
+         */
+        const val LEGACY_RELATIVE_DIR = "MediaManager"
+        @Deprecated("Usare radice sede; legacy solo per lettura", ReplaceWith("LEGACY_RELATIVE_DIR"))
+        const val RELATIVE_DIR = LEGACY_RELATIVE_DIR
         const val FILE_NAME = "catalog_hub.json"
     }
 }

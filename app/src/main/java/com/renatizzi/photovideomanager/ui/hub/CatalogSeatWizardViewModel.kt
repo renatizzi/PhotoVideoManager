@@ -17,6 +17,9 @@ import com.renatizzi.photovideomanager.data.hub.WindowsSetupScriptExporter
 import com.renatizzi.photovideomanager.data.hub.WizardDraftStore
 import com.renatizzi.photovideomanager.data.storage.NetworkDriveAssistant
 import com.renatizzi.photovideomanager.data.storage.SafPathLabels
+import com.renatizzi.photovideomanager.domain.device.AcquisisciKnownDevices
+import com.renatizzi.photovideomanager.domain.device.DeviceKind
+import com.renatizzi.photovideomanager.domain.device.DeviceProfile
 import com.renatizzi.photovideomanager.domain.hub.CatalogSeat
 import com.renatizzi.photovideomanager.domain.hub.CatalogSeatKind
 import com.renatizzi.photovideomanager.domain.hub.CatalogSeatKindLabels
@@ -85,7 +88,7 @@ data class CatalogSeatWizardUiState(
     val pendingLabel: String = "",
     val busy: Boolean = false,
     val errorMessage: String? = null,
-    /** LOCK 103 #1: serve All-files per creare `<Nome>/MediaManager` su root. */
+    /** LOCK Catalogo: serve All-files per creare `<Nome>` su root. */
     val needsAllFilesAccess: Boolean = false,
     val completedSeat: CatalogSeat? = null,
     val folderPath: String = WindowsCatalogSetupScript.DEFAULT_FOLDER,
@@ -131,6 +134,11 @@ data class CatalogSeatWizardUiState(
     val listeningForBundle: Boolean = false,
     /** File rilevato (non ancora applicato con «Usa questi dati»). */
     val bundleDetected: Boolean = false,
+    /**
+     * LOCK F3: profilo Device Registry noto per Setup PC/NAS
+     * (null = flusso nuovo / procedura completa).
+     */
+    val knownDeviceProfile: DeviceProfile? = null,
 )
 
 /**
@@ -144,6 +152,11 @@ enum class WizardStep {
     W1_CONFIRM,
     /** Domanda contestuale: share già pronta? (F3) — prima dei passi 1–4. */
     PC_SHARE_READY,
+    /**
+     * LOCK F3: PC/NAS già censito → Scegli cartella senza rifare CIFS/script.
+     * Secondaria: Nuovo → procedura attuale.
+     */
+    DEVICE_KNOWN,
     /** Passo 1 — Verifica disponibilità. */
     PC_AVAILABILITY,
     /** Collegamento fisico USB (ex scelta ramo BT; ora solo USB). */
@@ -212,7 +225,16 @@ class CatalogSeatWizardViewModel(
 
     private fun loadEntryState() {
         val seat = catalogFacade.catalogSeat()
-        val draft = draftStore.load()
+        var draft = draftStore.load()
+        // LOCK F3: con sede PC/NAS già attiva, non riproporre bozze USB/script lunghe.
+        if (draft != null &&
+            seat.isConfigured &&
+            (seat.kind == CatalogSeatKind.PC_NOTEBOOK || seat.kind == CatalogSeatKind.NETWORK_NAS) &&
+            isLongSetupDraftStep(draft.stepName)
+        ) {
+            draftStore.clear()
+            draft = null
+        }
         val canResume = draft != null &&
             draft.stepName != WizardStep.S0_START.name &&
             draft.stepName != WizardStep.DONE.name
@@ -264,7 +286,24 @@ class CatalogSeatWizardViewModel(
                 scriptPrepared = draft?.scriptPrepared == true,
                 usbCopiedDeclared = draft?.usbCopiedDeclared == true,
                 scriptRanDeclared = draft?.scriptRanDeclared == true,
+                knownDeviceProfile = null,
             )
+        }
+    }
+
+    /** Passi della procedura lunga PC/USB/CIFS (non DEVICE_KNOWN). */
+    private fun isLongSetupDraftStep(stepName: String): Boolean {
+        val step = runCatching { WizardStep.valueOf(stepName) }.getOrNull() ?: return false
+        return when (normalizeLegacyStep(step)) {
+            WizardStep.DEVICE_KNOWN,
+            WizardStep.S0_START,
+            WizardStep.DONE,
+            WizardStep.W1_CONFIRM,
+            WizardStep.W3_GUIDE,
+            WizardStep.INTRO,
+            WizardStep.PC_SHARE_READY,
+            -> false
+            else -> true
         }
     }
 
@@ -347,6 +386,24 @@ class CatalogSeatWizardViewModel(
         ) {
             refreshCifsInstalled()
         }
+        // LOCK F3: ripristina profilo noto se la bozza è sul ramo DEVICE_KNOWN.
+        val seatNow = catalogFacade.catalogSeat()
+        val profiles = catalogFacade.listDeviceProfiles()
+        val knownOnResume = if (step == WizardStep.DEVICE_KNOWN) {
+            when (kind) {
+                CatalogSeatKind.PC_NOTEBOOK ->
+                    AcquisisciKnownDevices.knownForSetup(
+                        profiles,
+                        DeviceKind.PC_WINDOWS,
+                        seatNow,
+                    )
+                CatalogSeatKind.NETWORK_NAS ->
+                    AcquisisciKnownDevices.knownForSetup(profiles, DeviceKind.NAS, seatNow)
+                else -> null
+            }
+        } else {
+            null
+        }
         _state.update {
             it.copy(
                 step = step,
@@ -363,6 +420,7 @@ class CatalogSeatWizardViewModel(
                 pcHostIp = draft.pcHostIp,
                 cifsUserQualified = draft.cifsUserQualified,
                 setupResultImported = draft.pcHostIp.isNotBlank() || draft.cifsUserQualified.isNotBlank(),
+                knownDeviceProfile = knownOnResume,
                 guidePhaseDone = rebuildGuidePhaseDone(
                     scriptPrepared = draft.scriptPrepared,
                     usbCopiedDeclared = draft.usbCopiedDeclared,
@@ -533,14 +591,17 @@ class CatalogSeatWizardViewModel(
             userName = current.userName
             folderPath = current.folderPath
         }
-        val step = when (kind) {
-            CatalogSeatKind.LOCAL_DEVICE -> WizardStep.W1_CONFIRM
-            // Un percorso: niente RAPIDA/GUIDATA. NAS resta guida breve.
-            CatalogSeatKind.PC_NOTEBOOK -> WizardStep.PC_AVAILABILITY
-            CatalogSeatKind.NETWORK_NAS -> WizardStep.W4_GUIDE
-            CatalogSeatKind.CLOUD_DRIVE -> WizardStep.W3_GUIDE
-            CatalogSeatKind.NONE -> WizardStep.S0_START
+        // LOCK F3: registry + fallback sede già PC/NAS (es. TEST su C:\ già attivo).
+        val seatNow = catalogFacade.catalogSeat()
+        val profiles = catalogFacade.listDeviceProfiles()
+        val known = when (kind) {
+            CatalogSeatKind.PC_NOTEBOOK ->
+                AcquisisciKnownDevices.knownForSetup(profiles, DeviceKind.PC_WINDOWS, seatNow)
+            CatalogSeatKind.NETWORK_NAS ->
+                AcquisisciKnownDevices.knownForSetup(profiles, DeviceKind.NAS, seatNow)
+            else -> null
         }
+        val step = SetupKnownDeviceSteps.entryAfterAvvio(kind, known != null)
         draftStore.clear()
         _state.update {
             it.copy(
@@ -550,11 +611,26 @@ class CatalogSeatWizardViewModel(
                 shareName = shareName,
                 userName = userName,
                 step = step,
+                knownDeviceProfile = known,
                 errorMessage = null,
                 statusMessage = null,
                 completedSeat = null,
                 canResumeDraft = false,
                 procedureMode = ProcedureMode.GUIDATA,
+            )
+        }
+        persistDraft()
+    }
+
+    /** LOCK F3: ramo «Nuovo PC/NAS» — procedura Setup attuale. */
+    fun onKnownDeviceNewProcedure() {
+        val kind = _state.value.selectedKind
+        _state.update {
+            it.copy(
+                step = SetupKnownDeviceSteps.newProcedureStep(kind),
+                knownDeviceProfile = null,
+                errorMessage = null,
+                statusMessage = null,
             )
         }
         persistDraft()
@@ -1705,8 +1781,8 @@ class CatalogSeatWizardViewModel(
     }
 
     /**
-     * LOCK 102 #1–#2 / LOCK 103 #1: Questo dispositivo — valida nome (criteri CIFS),
-     * crea `<Nome>/MediaManager` sulla root primaria e attiva senza SAF.
+     * LOCK Catalogo senza MediaManager: Questo dispositivo — valida nome (criteri CIFS),
+     * crea `<Nome>` sulla root primaria e attiva senza SAF.
      * Su Android 11+ la create su root richiede All-files (come diritti pieni sul PC).
      */
     fun confirmLocalSeat() {
@@ -1745,7 +1821,7 @@ class CatalogSeatWizardViewModel(
                         busy = false,
                         needsAllFilesAccess = needsAccess,
                         errorMessage = if (needsAccess) {
-                            "Per creare $name/MediaManager sulla memoria del telefono " +
+                            "Per creare $name sulla memoria del telefono " +
                                 "serve l'accesso a tutti i file (come sul PC). " +
                                 "Tocca Consenti, attiva l'opzione, poi riprova Attiva Catalogo."
                         } else {
@@ -1769,22 +1845,20 @@ class CatalogSeatWizardViewModel(
     }
 
     /**
-     * LOCK 102 #2 / LOCK 103 #1: come PC — `<NomeCatalogo>/MediaManager` sulla root
-     * primaria (non Documenti). Restituisce l’etichetta percorso da mostrare.
+     * LOCK Catalogo senza MediaManager: `<NomeCatalogo>` sulla root primaria (non Documenti).
+     * Restituisce l’etichetta percorso da mostrare.
      */
     private fun createLocalCatalogFolder(catalogName: String): String? {
         val safe = catalogName.trim().ifBlank { CatalogSeat.DEFAULT_CATALOG_NAME }
-        val hub = com.renatizzi.photovideomanager.domain.hub.HubPackage.RELATIVE_DIR
         @Suppress("DEPRECATION")
         val primaryRoot = android.os.Environment.getExternalStorageDirectory()
         runCatching {
             val catalogDir = java.io.File(primaryRoot, safe)
-            val hubDir = java.io.File(catalogDir, hub)
-            if (!hubDir.exists() && !hubDir.mkdirs()) {
+            if (!catalogDir.exists() && !catalogDir.mkdirs()) {
                 return@runCatching null
             }
-            if (hubDir.isDirectory) {
-                return "$safe/$hub"
+            if (catalogDir.isDirectory) {
+                return safe
             }
         }
         return null
@@ -1848,9 +1922,7 @@ class CatalogSeatWizardViewModel(
                 ""
             }
             val displayForSeat = if (kind == CatalogSeatKind.PC_NOTEBOOK) {
-                val hub = com.renatizzi.photovideomanager.domain.hub.HubPackage.RELATIVE_DIR
-                val base = windowsFolder.trimEnd('\\')
-                "$base\\$hub"
+                windowsFolder.trimEnd('\\').ifBlank { "C:\\$catalogName" }
             } else {
                 label.ifBlank { catalogName }
             }
@@ -1866,6 +1938,8 @@ class CatalogSeatWizardViewModel(
                     ""
                 },
                 windowsFolderPath = windowsFolder,
+                // LOCK F3 #3: collega sede al profilo noto (o dual-write in saveSeat).
+                deviceProfileId = ui.knownDeviceProfile?.id.orEmpty(),
             )
             val result = withContext(Dispatchers.IO) {
                 catalogFacade.configureCatalogSeat(seat)
@@ -1907,9 +1981,11 @@ class CatalogSeatWizardViewModel(
                             else ->
                                 "Attiva Catalogo di nuovo e scegli la cartella del Catalogo."
                         },
-                        step = when (kind) {
-                            CatalogSeatKind.LOCAL_DEVICE -> WizardStep.W1_CONFIRM
-                            CatalogSeatKind.CLOUD_DRIVE -> WizardStep.W3_GUIDE
+                        step = when {
+                            kind == CatalogSeatKind.LOCAL_DEVICE -> WizardStep.W1_CONFIRM
+                            kind == CatalogSeatKind.CLOUD_DRIVE -> WizardStep.W3_GUIDE
+                            // LOCK F3: ripeti Scegli cartella sul device noto, senza CIFS card.
+                            ui.knownDeviceProfile != null -> WizardStep.DEVICE_KNOWN
                             else -> WizardStep.W2_CIFS
                         },
                     )

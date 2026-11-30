@@ -98,6 +98,8 @@ fun CatalogSeatWizardScreen(
     onConfirmAvailability: () -> Unit,
     onPcShareAlreadyReady: () -> Unit,
     onPcShareNeedsPrepare: () -> Unit,
+    /** LOCK F3: da DEVICE_KNOWN → procedura Setup nuova. */
+    onKnownDeviceNewProcedure: () -> Unit = {},
     onSelectPcLinkMode: (PcLinkMode) -> Unit = {},
     onConfirmPcLinkMode: () -> Unit = {},
     onConfirmGuidePhase: (Int) -> Unit = {},
@@ -278,6 +280,23 @@ fun CatalogSeatWizardScreen(
                 },
                 onBack = onBackS0,
                 busy = state.busy,
+            )
+            WizardStep.DEVICE_KNOWN -> DeviceKnownStep(
+                kind = state.selectedKind,
+                knownLabel = state.knownDeviceProfile?.displayName.orEmpty()
+                    .ifBlank { state.catalogName.ifBlank { stringResource(R.string.hub_avvio_name_default) } },
+                pendingLabel = state.pendingLabel,
+                busy = state.busy,
+                onChooseFolder = {
+                    if (state.busy) return@DeviceKnownStep
+                    val initial = state.knownDeviceProfile?.lastTreeUri
+                        ?.takeIf { it.isNotBlank() }
+                        ?.let { runCatching { Uri.parse(it) }.getOrNull() }
+                    openTree.launch(initial)
+                },
+                onNewProcedure = onKnownDeviceNewProcedure,
+                onSalva = onConfirmLocal,
+                onBack = onBackS0,
             )
             WizardStep.PC_AVAILABILITY,
             WizardStep.W2_CHOICE,
@@ -1549,6 +1568,74 @@ private fun ChecklistOkBlock(
             ) {
                 Text(stringResource(R.string.hub_checklist_ok))
             }
+        }
+    }
+}
+
+@Composable
+private fun DeviceKnownStep(
+    kind: CatalogSeatKind,
+    knownLabel: String,
+    pendingLabel: String,
+    busy: Boolean,
+    onChooseFolder: () -> Unit,
+    onNewProcedure: () -> Unit,
+    onSalva: () -> Unit,
+    onBack: () -> Unit,
+) {
+    val isNas = kind == CatalogSeatKind.NETWORK_NAS
+    Text(
+        if (isNas) {
+            stringResource(R.string.hub_device_known_nas_body, knownLabel)
+        } else {
+            stringResource(R.string.hub_device_known_pc_body, knownLabel)
+        },
+    )
+    if (pendingLabel.isNotBlank()) {
+        Text(
+            text = stringResource(R.string.hub_device_known_pending, pendingLabel),
+            style = MaterialTheme.typography.bodyMedium,
+            fontWeight = FontWeight.SemiBold,
+            fontStyle = androidx.compose.ui.text.font.FontStyle.Italic,
+        )
+    }
+    Button(
+        onClick = onChooseFolder,
+        enabled = !busy,
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Text(stringResource(R.string.acquisisci_add_choose_known_folder))
+    }
+    OutlinedButton(
+        onClick = onNewProcedure,
+        enabled = !busy,
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Text(
+            if (isNas) {
+                stringResource(R.string.hub_device_known_new_nas)
+            } else {
+                stringResource(R.string.hub_device_known_new_pc)
+            },
+        )
+    }
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        OutlinedButton(
+            onClick = onBack,
+            enabled = !busy,
+            modifier = Modifier.weight(1f),
+        ) {
+            Text(stringResource(R.string.hub_indietro))
+        }
+        Button(
+            onClick = onSalva,
+            enabled = !busy && pendingLabel.isNotBlank(),
+            modifier = Modifier.weight(1f),
+        ) {
+            Text(stringResource(R.string.hub_salva))
         }
     }
 }

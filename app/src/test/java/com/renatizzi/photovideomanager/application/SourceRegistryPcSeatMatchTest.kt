@@ -21,7 +21,7 @@ class SourceRegistryPcSeatMatchTest {
                 "c8353c54-96f1-4896-a525-296d49ad9b15%3A"
         // Stesso criterio usato da SourceRegistry.matchesCatalogSeatTree (nome hub).
         assertTrue(
-            HubPackage.RELATIVE_DIR.equals("MediaManager", ignoreCase = true),
+            HubPackage.LEGACY_RELATIVE_DIR.equals("MediaManager", ignoreCase = true),
         )
         assertEquals(
             SafPathLabels.DEVICE_PC_NOTEBOOK,
@@ -41,7 +41,7 @@ class SourceRegistryPcSeatMatchTest {
             catalogName = "MyC",
             windowsFolderPath = "C:\\MyC",
         )
-        assertEquals("C:\\MyC\\MediaManager", seat.seatPathForDisplay)
+        assertEquals("C:\\MyC", seat.seatPathForDisplay)
     }
 
     @Test

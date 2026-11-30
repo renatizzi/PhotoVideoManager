@@ -27,6 +27,14 @@ class CatalogSeatStatusTest {
     }
 
     @Test
+    fun deviceProfileId_defaultsEmpty_andPersistsWhenSet() {
+        val bare = CatalogSeat(kind = CatalogSeatKind.PC_NOTEBOOK, treeUri = "content://t")
+        assertEquals("", bare.deviceProfileId)
+        val linked = bare.copy(deviceProfileId = "profile-1")
+        assertEquals("profile-1", linked.deviceProfileId)
+    }
+
+    @Test
     fun status_configuredPcSeat() {
         val seat = CatalogSeat(
             kind = CatalogSeatKind.PC_NOTEBOOK,
@@ -35,17 +43,29 @@ class CatalogSeatStatusTest {
             catalogName = "MyCat",
             deviceModel = "S25 Ultra",
             windowsFolderPath = "C:\\MyCat",
+            deviceProfileId = "pc-profile",
         )
         assertTrue(seat.isConfigured)
+        assertEquals("pc-profile", seat.deviceProfileId)
         val status = CatalogSeatStatus(seat, CatalogSeatReachability.REACHABLE)
         assertTrue(status.configured)
         assertEquals("MyCat", status.catalogName)
-        assertEquals("C:\\MyCat\\MediaManager", seat.seatPathForDisplay)
-        // LOCK UX: sede PC = tipo + path Windows completo (con MediaManager), non nome telefono.
+        // LOCK Catalogo senza MediaManager: path sede = C:\Nome (niente sottocartella).
+        assertEquals("C:\\MyCat", seat.seatPathForDisplay)
         assertEquals(
-            "PC Windows C:\\MyCat\\MediaManager - 🛜 Online",
+            "PC Windows C:\\MyCat - 🛜 Online",
             CatalogSeatRowFormatter.detailLine(status),
         )
+    }
+
+    @Test
+    fun seatPath_stripsLegacyMediaManagerFromLocalLabel() {
+        val seat = CatalogSeat(
+            kind = CatalogSeatKind.LOCAL_DEVICE,
+            displayLabel = "TEST2/MediaManager",
+            catalogName = "TEST2",
+        )
+        assertEquals("TEST2", seat.seatPathForDisplay)
     }
 
     @Test

@@ -105,6 +105,11 @@
     <string name="sorgenti_choose_folder">Seleziona Cartella</string>
     <string name="hub_pc_config_subtitle">Configurazione del Catalogo su un PC / Notebook</string>
     <string name="hub_nas_config_subtitle">Configurazione del Catalogo su NAS/DISCO DI RETE</string>
+    <string name="hub_device_known_pc_body">PC già censito: «%1$s». Tocca «Scegli cartella» per aprire la connessione esistente e scegliere la cartella del Catalogo. Usa «Nuovo PC / procedura» solo se è un altro computer.</string>
+    <string name="hub_device_known_nas_body">NAS già censito: «%1$s». Tocca «Scegli cartella» sulla connessione esistente per la sede Catalogo. «Nuovo NAS / procedura» solo per un altro dispositivo di rete.</string>
+    <string name="hub_device_known_new_pc">Nuovo PC / procedura</string>
+    <string name="hub_device_known_new_nas">Nuovo NAS / procedura</string>
+    <string name="hub_device_known_pending">Cartella scelta: %1$s</string>
     <string name="hub_b5b_host_edit_label">Host (IP del PC) — modificabile</string>
     <string name="hub_b5b_host_edit_hint">Solo IPv4, es. 192.168.1.20. Puoi correggere o digitare a mano.</string>
     <string name="acquisisci_elenco_fonti">Elenco delle cartelle collegate al Catalogo</string>
@@ -117,6 +122,7 @@
     <string name="acquisisci_add_drive_tip">Nel selettore cartelle apri Google Drive e scegli la cartella delle foto. Dopo la conferma può servire qualche secondo: resta in Acquisisci finché compare in elenco.</string>
     <string name="acquisisci_add_source_wait">Aggiornamento elenco in corso…</string>
     <string name="acquisisci_add_nas_tip">Sul NAS la cartella in rete c’è già. Se non la vedi ancora su questo telefono, apri prima CIFS / Disco di rete e collegalo. Poi tocca «Scegli cartella» e seleziona la cartella delle foto.</string>
+    <string name="acquisisci_add_nas_cifs_ready_body">Sul telefono c’è già una connessione CIFS / Disco di rete. Tocca «Scegli cartella» e apri quella connessione esistente (senza creare una pagina CIFS vuota). «Apri CIFS» solo se serve un altro dispositivo di rete.</string>
     <string name="acquisisci_add_pc_ready_title">PC o notebook</string>
     <string name="acquisisci_add_pc_ready_body">La cartella condivisa sul PC è già pronta e la vedi da questo telefono?</string>
     <string name="acquisisci_add_pc_ready_yes">Sì, è già pronta</string>
@@ -142,7 +148,7 @@
     <string name="acquisisci_da_pc_step1">1. Setup Catalogo PC (già fatto): lo script condivide l’intero disco scelto; in CIFS compare col nome del Catalogo.</string>
     <string name="acquisisci_da_pc_step2">2. Telefono e PC sulla stessa Wi‑Fi. Il PC resta acceso.</string>
     <string name="acquisisci_da_pc_step3">3. Tocca «Scegli cartella». In CIFS / Disco di rete apri la connessione del Catalogo e scegli la cartella foto (qualsiasi sottocartella del disco). Conferma con Usa questa cartella.</string>
-    <string name="acquisisci_da_pc_note">Non serve una nuova maschera CIFS per ogni cartella foto: una connessione = disco intero. La sede Catalogo resta Nome\MediaManager.</string>
+    <string name="acquisisci_da_pc_note">Non serve una nuova maschera CIFS per ogni cartella foto: una connessione = disco intero. La sede Catalogo resta la cartella del Catalogo (es. C:\Nome).</string>
     <string name="acquisisci_da_pc_choose">Scegli cartella</string>
     <string name="hub_wizard_title">Setup Catalogo personale</string>
     <string name="hub_wizard_entry">Setup Catalogo personale</string>
@@ -333,7 +339,7 @@
     <string name="hub_b5b_domain_blank_hint">Lascia vuoto (nessuna copia)</string>
     <string name="hub_b5b_optional_fields_note">Non valorizzare i campi opzionali</string>
     <string name="hub_pc5_activate_done_hint">Cartella sede selezionata. Scorri in basso e premi Salva.</string>
-    <string name="hub_pc5_activate_retry_hint">Salva non riuscito: premi di nuovo Attiva Catalogo e scegli la cartella del Catalogo (es. MyTEST o MyTEST\\MediaManager), non l’elenco share del PC.</string>
+    <string name="hub_pc5_activate_retry_hint">Salva non riuscito: premi di nuovo Attiva Catalogo e scegli la cartella del Catalogo (es. MyTEST), non l’elenco share del PC.</string>
     <string name="hub_b5b_label_user">User</string>
     <string name="hub_b5b_label_password">Password</string>
     <string name="hub_b5b_label_anonymous">Anonymous</string>

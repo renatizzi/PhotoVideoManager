@@ -3,6 +3,7 @@ package com.renatizzi.photovideomanager.data.storage
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class SafPathLabelsTest {
@@ -133,6 +134,46 @@ class SafPathLabelsTest {
                 uriString = "content://com.wa2c.android.cifsdocumentsprovider.documents/tree/smb%3A%2F%2Ftest3_SDA1%2FMediaManager(sda1)",
             ),
         )
+    }
+
+    @Test
+    fun lock107_nasVolume_notPromotedToPc_evenIfMediaManagerShareRemembered() {
+        // `\bMediaManager\b` matcherebbe dentro MediaManager(sda1) senza guardia NAS.
+        SafPathLabels.rememberPcCatalogShare("MediaManager")
+        assertEquals(
+            SafPathLabels.DEVICE_NETWORK_NAS,
+            SafPathLabels.networkDeviceKindFromHints(
+                displayHint = "MediaManager(sda1)",
+                path = "MediaManager(sda1)",
+                uriString = "content://com.wa2c.android.cifsdocumentsprovider.documents/tree/smb%3A%2F%2Ftest3_SDA1%2FMediaManager(sda1)",
+            ),
+        )
+    }
+
+    @Test
+    fun lock107_forgetPcDiskConnection_clearsNasPoison() {
+        SafPathLabels.clearPcDiskConnectionsForTests()
+        val nasUri =
+            "content://com.wa2c.android.cifsdocumentsprovider.documents/tree/" +
+                "aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee%3AMediaManager(sda1)"
+        SafPathLabels.rememberPcDiskConnection(nasUri, "C:\\")
+        assertTrue(SafPathLabels.isRememberedPcDiskConnection(nasUri))
+        assertTrue(SafPathLabels.forgetPcDiskConnection(nasUri))
+        assertTrue(!SafPathLabels.isRememberedPcDiskConnection(nasUri))
+        SafPathLabels.clearPcDiskConnectionsForTests()
+    }
+
+    @Test
+    fun lock107_extractHost_test3Sda1_fromSmbUri() {
+        val uri =
+            "content://com.wa2c.android.cifsdocumentsprovider.documents/tree/" +
+                "smb%3A%2F%2Ftest3_SDA1%2FMediaManager(sda1)"
+        assertEquals(
+            "test3_SDA1",
+            SafPathLabels.extractNetworkHostHint(uri, displayHint = "MediaManager(sda1)"),
+        )
+        assertTrue(SafPathLabels.looksLikeNasVolumeName("MediaManager(sda1)"))
+        assertTrue(!SafPathLabels.looksLikeNasVolumeName("test3_SDA1"))
     }
 
     @Test
