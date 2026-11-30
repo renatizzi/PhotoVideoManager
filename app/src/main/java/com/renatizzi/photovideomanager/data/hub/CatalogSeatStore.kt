@@ -43,6 +43,7 @@ class CatalogSeatStore(
             deviceModel = prefs.getString(KEY_DEVICE_MODEL, "").orEmpty(),
             memoryLabel = prefs.getString(KEY_MEMORY, "").orEmpty(),
             windowsFolderPath = prefs.getString(KEY_WINDOWS_FOLDER, "").orEmpty(),
+            deviceProfileId = prefs.getString(KEY_DEVICE_PROFILE_ID, "").orEmpty(),
             configuredAtEpochMs = prefs.getLong(KEY_CONFIGURED_AT, 0L),
         )
     }
@@ -58,6 +59,26 @@ class CatalogSeatStore(
             com.renatizzi.photovideomanager.data.storage.SafPathLabels
                 .rememberPcCatalogShare(previous.effectiveCatalogName)
         }
+        // LOCK F1 #2b + F3 #3: dual-write Device Registry e collega deviceProfileId.
+        var profileId = seat.deviceProfileId
+        if (seat.kind == CatalogSeatKind.PC_NOTEBOOK || seat.kind == CatalogSeatKind.NETWORK_NAS) {
+            val rootHint = SafPathLabels.cifsConnectionRootKey(seat.treeUri)
+                ?: seat.treeUri?.takeIf { it.isNotBlank() }?.let { "catalogSeatUri:${it.hashCode()}" }
+            val linked = runCatching {
+                deviceRegistryStore?.registerFromCatalogSeat(
+                    seatId = deviceId(),
+                    label = seat.displayLabel.ifBlank { seat.effectiveCatalogName },
+                    isPcSeat = seat.kind == CatalogSeatKind.PC_NOTEBOOK,
+                    treeUriString = seat.treeUri,
+                    rootKeyHint = rootHint,
+                )
+            }.getOrNull()
+            if (linked != null) {
+                profileId = linked.id
+            }
+        } else if (seat.kind == CatalogSeatKind.LOCAL_DEVICE || seat.kind == CatalogSeatKind.CLOUD_DRIVE) {
+            profileId = ""
+        }
         prefs.edit()
             .putString(KEY_KIND, seat.kind.name)
             .putString(KEY_URI, seat.treeUri)
@@ -66,6 +87,7 @@ class CatalogSeatStore(
             .putString(KEY_DEVICE_MODEL, seat.deviceModel)
             .putString(KEY_MEMORY, seat.memoryLabel)
             .putString(KEY_WINDOWS_FOLDER, seat.windowsFolderPath)
+            .putString(KEY_DEVICE_PROFILE_ID, profileId)
             .putLong(KEY_CONFIGURED_AT, seat.configuredAtEpochMs)
             .apply()
         // LOCK #6/#8 + LOCK 102 #3: subito dopo Attiva, Acquisisci etichetta «PC Windows»
@@ -77,20 +99,6 @@ class CatalogSeatStore(
                 .rememberPcCatalogShareFromTreeUri(seat.treeUri)
             com.renatizzi.photovideomanager.data.storage.SafPathLabels
                 .rememberPcSeatConnection(seat.treeUri, seat.windowsFolderPath)
-        }
-        // LOCK F1 #2b: dual-write Device Registry (passivo; legacy binding resta sopra).
-        if (seat.kind == CatalogSeatKind.PC_NOTEBOOK || seat.kind == CatalogSeatKind.NETWORK_NAS) {
-            val rootHint = SafPathLabels.cifsConnectionRootKey(seat.treeUri)
-                ?: seat.treeUri?.takeIf { it.isNotBlank() }?.let { "catalogSeatUri:${it.hashCode()}" }
-            runCatching {
-                deviceRegistryStore?.registerFromCatalogSeat(
-                    seatId = deviceId(),
-                    label = seat.displayLabel.ifBlank { seat.effectiveCatalogName },
-                    isPcSeat = seat.kind == CatalogSeatKind.PC_NOTEBOOK,
-                    treeUriString = seat.treeUri,
-                    rootKeyHint = rootHint,
-                )
-            }
         }
     }
 
@@ -141,6 +149,7 @@ class CatalogSeatStore(
         private const val KEY_DEVICE_MODEL = "seat_device_model"
         private const val KEY_MEMORY = "seat_memory"
         private const val KEY_WINDOWS_FOLDER = "seat_windows_folder"
+        private const val KEY_DEVICE_PROFILE_ID = "seat_device_profile_id"
         private const val KEY_CONFIGURED_AT = "seat_configured_at"
         private const val KEY_DEVICE_ID = "hub_device_id"
         private const val KEY_SYNC = "hub_last_synced"

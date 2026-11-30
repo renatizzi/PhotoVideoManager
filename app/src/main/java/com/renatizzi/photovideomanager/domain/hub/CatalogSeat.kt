@@ -24,6 +24,11 @@ data class CatalogSeat(
      * Solo sede PC; vuoto altrimenti.
      */
     val windowsFolderPath: String = "",
+    /**
+     * LOCK F3: riferimento al profilo Device Registry (stesso PC/NAS di Acquisisci).
+     * Vuoto se sede locale/cloud o profilo non ancora collegato.
+     */
+    val deviceProfileId: String = "",
     val configuredAtEpochMs: Long = 0L,
 ) {
     val isConfigured: Boolean

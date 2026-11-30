@@ -41,6 +41,14 @@ class WizardStepChromeTest {
             WizardStepChrome.subtitle(WizardStep.PC_SHARE_READY, CatalogSeatKind.NETWORK_NAS).text,
         )
         assertEquals(
+            "Catalogo su PC già censito",
+            WizardStepChrome.subtitle(WizardStep.DEVICE_KNOWN, CatalogSeatKind.PC_NOTEBOOK).text,
+        )
+        assertEquals(
+            "Catalogo su NAS già censito",
+            WizardStepChrome.subtitle(WizardStep.DEVICE_KNOWN, CatalogSeatKind.NETWORK_NAS).text,
+        )
+        assertEquals(
             "Riepilogo e conferma",
             WizardStepChrome.subtitle(WizardStep.DONE, CatalogSeatKind.LOCAL_DEVICE).text,
         )

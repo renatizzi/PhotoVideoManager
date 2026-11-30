@@ -27,6 +27,14 @@ class CatalogSeatStatusTest {
     }
 
     @Test
+    fun deviceProfileId_defaultsEmpty_andPersistsWhenSet() {
+        val bare = CatalogSeat(kind = CatalogSeatKind.PC_NOTEBOOK, treeUri = "content://t")
+        assertEquals("", bare.deviceProfileId)
+        val linked = bare.copy(deviceProfileId = "profile-1")
+        assertEquals("profile-1", linked.deviceProfileId)
+    }
+
+    @Test
     fun status_configuredPcSeat() {
         val seat = CatalogSeat(
             kind = CatalogSeatKind.PC_NOTEBOOK,
@@ -35,8 +43,10 @@ class CatalogSeatStatusTest {
             catalogName = "MyCat",
             deviceModel = "S25 Ultra",
             windowsFolderPath = "C:\\MyCat",
+            deviceProfileId = "pc-profile",
         )
         assertTrue(seat.isConfigured)
+        assertEquals("pc-profile", seat.deviceProfileId)
         val status = CatalogSeatStatus(seat, CatalogSeatReachability.REACHABLE)
         assertTrue(status.configured)
         assertEquals("MyCat", status.catalogName)
