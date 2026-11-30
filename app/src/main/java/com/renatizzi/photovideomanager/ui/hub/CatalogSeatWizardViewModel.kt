@@ -85,7 +85,7 @@ data class CatalogSeatWizardUiState(
     val pendingLabel: String = "",
     val busy: Boolean = false,
     val errorMessage: String? = null,
-    /** LOCK 103 #1: serve All-files per creare `<Nome>/MediaManager` su root. */
+    /** LOCK Catalogo: serve All-files per creare `<Nome>` su root. */
     val needsAllFilesAccess: Boolean = false,
     val completedSeat: CatalogSeat? = null,
     val folderPath: String = WindowsCatalogSetupScript.DEFAULT_FOLDER,
@@ -1705,8 +1705,8 @@ class CatalogSeatWizardViewModel(
     }
 
     /**
-     * LOCK 102 #1–#2 / LOCK 103 #1: Questo dispositivo — valida nome (criteri CIFS),
-     * crea `<Nome>/MediaManager` sulla root primaria e attiva senza SAF.
+     * LOCK Catalogo senza MediaManager: Questo dispositivo — valida nome (criteri CIFS),
+     * crea `<Nome>` sulla root primaria e attiva senza SAF.
      * Su Android 11+ la create su root richiede All-files (come diritti pieni sul PC).
      */
     fun confirmLocalSeat() {
@@ -1745,7 +1745,7 @@ class CatalogSeatWizardViewModel(
                         busy = false,
                         needsAllFilesAccess = needsAccess,
                         errorMessage = if (needsAccess) {
-                            "Per creare $name/MediaManager sulla memoria del telefono " +
+                            "Per creare $name sulla memoria del telefono " +
                                 "serve l'accesso a tutti i file (come sul PC). " +
                                 "Tocca Consenti, attiva l'opzione, poi riprova Attiva Catalogo."
                         } else {
@@ -1769,22 +1769,20 @@ class CatalogSeatWizardViewModel(
     }
 
     /**
-     * LOCK 102 #2 / LOCK 103 #1: come PC — `<NomeCatalogo>/MediaManager` sulla root
-     * primaria (non Documenti). Restituisce l’etichetta percorso da mostrare.
+     * LOCK Catalogo senza MediaManager: `<NomeCatalogo>` sulla root primaria (non Documenti).
+     * Restituisce l’etichetta percorso da mostrare.
      */
     private fun createLocalCatalogFolder(catalogName: String): String? {
         val safe = catalogName.trim().ifBlank { CatalogSeat.DEFAULT_CATALOG_NAME }
-        val hub = com.renatizzi.photovideomanager.domain.hub.HubPackage.RELATIVE_DIR
         @Suppress("DEPRECATION")
         val primaryRoot = android.os.Environment.getExternalStorageDirectory()
         runCatching {
             val catalogDir = java.io.File(primaryRoot, safe)
-            val hubDir = java.io.File(catalogDir, hub)
-            if (!hubDir.exists() && !hubDir.mkdirs()) {
+            if (!catalogDir.exists() && !catalogDir.mkdirs()) {
                 return@runCatching null
             }
-            if (hubDir.isDirectory) {
-                return "$safe/$hub"
+            if (catalogDir.isDirectory) {
+                return safe
             }
         }
         return null
@@ -1848,9 +1846,7 @@ class CatalogSeatWizardViewModel(
                 ""
             }
             val displayForSeat = if (kind == CatalogSeatKind.PC_NOTEBOOK) {
-                val hub = com.renatizzi.photovideomanager.domain.hub.HubPackage.RELATIVE_DIR
-                val base = windowsFolder.trimEnd('\\')
-                "$base\\$hub"
+                windowsFolder.trimEnd('\\').ifBlank { "C:\\$catalogName" }
             } else {
                 label.ifBlank { catalogName }
             }

@@ -577,7 +577,12 @@ class SourceRegistry(
         val name = displayName?.trim().orEmpty()
         if (catalog.isNotEmpty() && name.equals(catalog, ignoreCase = true)) return@runCatching true
         // Attiva/selettore spesso apre la sottocartella hub, non la radice share.
-        if (name.equals(com.renatizzi.photovideomanager.domain.hub.HubPackage.RELATIVE_DIR, ignoreCase = true)) {
+        // Legacy pick su sottocartella hub (pre-0.16.109); sede nuova = nome Catalogo.
+        if (name.equals(
+                com.renatizzi.photovideomanager.domain.hub.HubPackage.LEGACY_RELATIVE_DIR,
+                ignoreCase = true,
+            )
+        ) {
             return@runCatching true
         }
         // Share noto (MyC / MyMedia / …) anche se displayName ≠ catalogo.

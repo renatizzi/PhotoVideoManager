@@ -40,12 +40,22 @@ class CatalogSeatStatusTest {
         val status = CatalogSeatStatus(seat, CatalogSeatReachability.REACHABLE)
         assertTrue(status.configured)
         assertEquals("MyCat", status.catalogName)
-        assertEquals("C:\\MyCat\\MediaManager", seat.seatPathForDisplay)
-        // LOCK UX: sede PC = tipo + path Windows completo (con MediaManager), non nome telefono.
+        // LOCK Catalogo senza MediaManager: path sede = C:\Nome (niente sottocartella).
+        assertEquals("C:\\MyCat", seat.seatPathForDisplay)
         assertEquals(
-            "PC Windows C:\\MyCat\\MediaManager - 🛜 Online",
+            "PC Windows C:\\MyCat - 🛜 Online",
             CatalogSeatRowFormatter.detailLine(status),
         )
+    }
+
+    @Test
+    fun seatPath_stripsLegacyMediaManagerFromLocalLabel() {
+        val seat = CatalogSeat(
+            kind = CatalogSeatKind.LOCAL_DEVICE,
+            displayLabel = "TEST2/MediaManager",
+            catalogName = "TEST2",
+        )
+        assertEquals("TEST2", seat.seatPathForDisplay)
     }
 
     @Test

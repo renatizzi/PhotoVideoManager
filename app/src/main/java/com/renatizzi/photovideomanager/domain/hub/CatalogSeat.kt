@@ -40,25 +40,40 @@ data class CatalogSeat(
 
     /**
      * Percorso sede da mostrare in riga Catalogo.
-     * PC: `C:\Nome\MediaManager` (fascicolo hub); altrimenti [displayLabel].
+     * PC: `C:\NomeCatalogo` (formato originale, senza sottocartella servizio).
+     * LOCK Catalogo senza MediaManager (30/11/2026).
      */
     val seatPathForDisplay: String
         get() {
             if (kind != CatalogSeatKind.PC_NOTEBOOK) {
-                return displayLabel.ifBlank { effectiveCatalogName }
+                val raw = displayLabel.ifBlank { effectiveCatalogName }
+                // Toglie eventuale legacy `/MediaManager` da etichette locali già salvate.
+                val hub = HubPackage.LEGACY_RELATIVE_DIR
+                return raw
+                    .removeSuffix("/$hub")
+                    .removeSuffix("\\$hub")
+                    .ifBlank { effectiveCatalogName }
             }
             val base = windowsFolderPath.trim().trimEnd('\\', '/')
                 .ifBlank {
                     val fromLabel = displayLabel.trim()
                     when {
                         fromLabel.matches(Regex("""^[A-Za-z]:\\.+""", RegexOption.IGNORE_CASE)) ->
-                            fromLabel.substringBeforeLast("\\${HubPackage.RELATIVE_DIR}", fromLabel)
-                                .trimEnd('\\')
+                            fromLabel.substringBeforeLast(
+                                "\\${HubPackage.LEGACY_RELATIVE_DIR}",
+                                fromLabel,
+                            ).trimEnd('\\')
                         else -> "C:\\$effectiveCatalogName"
                     }
                 }
-            val hub = HubPackage.RELATIVE_DIR
-            return if (base.endsWith("\\$hub", ignoreCase = true)) base else "$base\\$hub"
+            val hub = HubPackage.LEGACY_RELATIVE_DIR
+            return if (base.length > hub.length + 1 &&
+                base.endsWith("\\$hub", ignoreCase = true)
+            ) {
+                base.substring(0, base.length - hub.length - 1).trimEnd('\\')
+            } else {
+                base
+            }
         }
 
     companion object {

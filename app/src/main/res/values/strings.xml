@@ -143,7 +143,7 @@
     <string name="acquisisci_da_pc_step1">1. Setup Catalogo PC (già fatto): lo script condivide l’intero disco scelto; in CIFS compare col nome del Catalogo.</string>
     <string name="acquisisci_da_pc_step2">2. Telefono e PC sulla stessa Wi‑Fi. Il PC resta acceso.</string>
     <string name="acquisisci_da_pc_step3">3. Tocca «Scegli cartella». In CIFS / Disco di rete apri la connessione del Catalogo e scegli la cartella foto (qualsiasi sottocartella del disco). Conferma con Usa questa cartella.</string>
-    <string name="acquisisci_da_pc_note">Non serve una nuova maschera CIFS per ogni cartella foto: una connessione = disco intero. La sede Catalogo resta Nome\MediaManager.</string>
+    <string name="acquisisci_da_pc_note">Non serve una nuova maschera CIFS per ogni cartella foto: una connessione = disco intero. La sede Catalogo resta la cartella del Catalogo (es. C:\Nome).</string>
     <string name="acquisisci_da_pc_choose">Scegli cartella</string>
     <string name="hub_wizard_title">Setup Catalogo personale</string>
     <string name="hub_wizard_entry">Setup Catalogo personale</string>
@@ -334,7 +334,7 @@
     <string name="hub_b5b_domain_blank_hint">Lascia vuoto (nessuna copia)</string>
     <string name="hub_b5b_optional_fields_note">Non valorizzare i campi opzionali</string>
     <string name="hub_pc5_activate_done_hint">Cartella sede selezionata. Scorri in basso e premi Salva.</string>
-    <string name="hub_pc5_activate_retry_hint">Salva non riuscito: premi di nuovo Attiva Catalogo e scegli la cartella del Catalogo (es. MyTEST o MyTEST\\MediaManager), non l’elenco share del PC.</string>
+    <string name="hub_pc5_activate_retry_hint">Salva non riuscito: premi di nuovo Attiva Catalogo e scegli la cartella del Catalogo (es. MyTEST), non l’elenco share del PC.</string>
     <string name="hub_b5b_label_user">User</string>
     <string name="hub_b5b_label_password">Password</string>
     <string name="hub_b5b_label_anonymous">Anonymous</string>

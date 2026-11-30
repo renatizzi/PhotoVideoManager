@@ -109,23 +109,33 @@ class HubPackageIo(
         }
     }
 
-    private fun localFile(): File =
-        File(File(localHubRoot, HubPackage.RELATIVE_DIR), HubPackage.FILE_NAME)
+    private fun localFile(): File {
+        val rootFile = File(localHubRoot, HubPackage.FILE_NAME)
+        if (rootFile.isFile) return rootFile
+        val legacy = File(File(localHubRoot, HubPackage.LEGACY_RELATIVE_DIR), HubPackage.FILE_NAME)
+        return if (legacy.isFile) legacy else rootFile
+    }
 
+    /**
+     * Fascicolo in radice sede (LOCK senza MediaManager).
+     * Lettura: radice, poi legacy `MediaManager/catalog_hub.json`.
+     * Scrittura nuova: sempre in radice.
+     */
     private fun hubDocument(seat: CatalogSeat, createIfMissing: Boolean): DocumentFile? {
         val uri = seat.treeUri?.let(Uri::parse) ?: return null
         val root = DocumentFile.fromTreeUri(context, uri) ?: return null
-        var dir = root.findFile(HubPackage.RELATIVE_DIR)
-        if (dir == null || !dir.isDirectory) {
-            if (!createIfMissing) return null
-            dir = root.createDirectory(HubPackage.RELATIVE_DIR) ?: return null
+        val atRoot = root.findFile(HubPackage.FILE_NAME)
+        if (atRoot != null && atRoot.isFile) return atRoot
+        val legacyDir = root.findFile(HubPackage.LEGACY_RELATIVE_DIR)
+        if (legacyDir != null && legacyDir.isDirectory) {
+            val legacyFile = legacyDir.findFile(HubPackage.FILE_NAME)
+            if (legacyFile != null && legacyFile.isFile) {
+                // Migrazione leggera in lettura: se dobbiamo scrivere, preferisci radice.
+                if (!createIfMissing) return legacyFile
+            }
         }
-        var file = dir.findFile(HubPackage.FILE_NAME)
-        if (file == null || !file.isFile) {
-            if (!createIfMissing) return null
-            file = dir.createFile("application/json", HubPackage.FILE_NAME) ?: return null
-        }
-        return file
+        if (!createIfMissing) return null
+        return root.createFile("application/json", HubPackage.FILE_NAME)
     }
 
     private fun parse(text: String): HubPackage {
