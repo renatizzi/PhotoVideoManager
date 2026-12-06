@@ -27,7 +27,7 @@
 | **Sede** | Questo dispositivo (S25) |
 | **Sorgenti da poter aggiungere con `+`** | PC disco **C:** · PC disco **esterno D:** · Disco di rete · Cloud · **Tablet** (via PC/NAS/Cloud) |
 | **OK se** | Dopo Setup locale: riga Catalogo Online; ogni sorgente sopra si aggiunge e CONFERMA/Importa senza rifare Setup sede |
-| **Tranche** | **T1** — prima da chiudere |
+| **Tranche** | **T1** — sede telefono **OK** in 0.16.113; sorgenti PC/NAS/Tablet **KO** → blocco successivo = censimento a monte (`LOCK_CENSIMENTO_A_MONTE_DOPO_113.md`), non altra tip-APK |
 
 ### Caso 2 — Sede = PC (C:)
 
@@ -70,9 +70,10 @@
 
 ## 3. Ordine di lavoro agente
 
-1. **T1 Caso 1** — sede S25 + sorgenti PC C/D, NAS, Cloud, Tablet-via-intermediario; install wipe; Online stabile.  
-2. **T2 Caso 2** — sede PC C: da zero (non da sede Offline ereditata).  
-3. **T3 Caso 3** — sede NAS.  
-4. **T4 Caso 4** — sede Cloud.
+1. **T1 Caso 1 sede** — **chiusa OK** (0.16.113).  
+2. **T1b Censimento a monte** — LOCK `docs/LOCK_CENSIMENTO_A_MONTE_DOPO_113.md` (PC/NAS due vie A/B; Tablet = profilo + cartella di incontro; Acquisisci solo da dispositivi censiti). **Niente codice finché OK Renato.**  
+3. **T1c** — ripeti solo i punti sorgente Caso 1 su wipe dopo T1b.  
+4. **T2 Caso 2** — sede PC C: da zero.  
+5. **T3 / T4** — NAS / Cloud come sede.
 
-Fuori matrice finché T1–T2 non verdi: H1 stress, peer Wi‑Fi Tablet, SMB nativo in-app.
+Fuori matrice finché T1b–T1c non verdi: H1 stress, peer Wi‑Fi Tablet, SMB nativo in-app.
