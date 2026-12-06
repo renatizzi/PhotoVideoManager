@@ -164,3 +164,50 @@ Se l’UUID ruota senza un nuovo “Scegli cartella”, MediaManager resta con l
 | Rename share / cambio lettera | Etichette/path UI | Manuale / re-Attiva |
 
 **Conclusione audit:** dopo Attiva, MediaManager **non** conserva l’IP come campo proprio; conserva URI/uuid. Il problema grosso resta: **ponte CIFS (IP+uuid) fuori controllo** + **nessun riaggancio logico** quando quel ponte si spezza.
+
+---
+
+## Appendice B — Dipendenze esterne e hazard latenti (stessa famiglia dell’IP)
+
+Fonte: audit dipendenze 6/12/2026. Già ammessi H1–H8 e LOCK `#8`; sotto i **fratelli ancora sottopesati**.
+
+### B.1 Per dipendenza (sintesi)
+
+| Dipendenza | Se fallisce | Assunzione silenziosa ancora pericolosa |
+|---|---|---|
+| **CIFS Documents Provider** | Tutto PC/NAS (sede, fonti, Setup noto) | UUID connessione stabile; credenziali eterne nell’helper; authority/package fissi |
+| **SAF / Scegli cartella** | Ogni sede remota e ogni fonte | Permesso persistente eterno; `EXTRA_INITIAL_URI` morto ancora “utile”; OEM espongono sempre le root rete |
+| **Script Windows Setup** | Prima sede PC / disco nuovo (via B) | Share = root disco (ma c’è **fallback silenzioso** alla sola cartella Catalogo); ACL AccessBased = “vedo le foto”; password script = password ancora in CIFS; IP della NIC di default = Host giusto |
+| **LAN announce** | Recupero bundle in rete | Stessa subnet/broadcast; annuncio abbastanza lungo; IP annunciato = Host duraturo |
+| **Bluetooth / MTP** | Percorso classico script/DATI | Cartella ricezione nota; nomi file unici; bundle fresco (non DATI vecchio con IP/password obsoleti) |
+| **Google Drive SAF** | Caso 4 / fonti Drive | Stesso account/docId per sempre; scrittura hub sempre ok |
+| **Registry vs SafPathLabels** | Etichette / “noto” sbagliato | Registry = owner (oggi **falso**); un solo “PC noto” (`primary` per data) anche con più dischi/PC |
+
+### B.2 Classifica residuale (oltre H1/H2 già in §4)
+
+| Rank | Hazard | Sintomo tipico | Perché ancora latente |
+|---:|---|---|---|
+| 1 | Identità tecnica ≠ dispositivo logico (IP+UUID+tree morto) | Offline / non riconosciuto / USB di nuovo | Ammesso; **manca Ricollega** di prodotto |
+| 2 | Doppie verità etichette (Registry ≠ SafPathLabels ≠ sede ≠ Room) | PC etichettato NAS (o viceversa); dialog “noto” assente | F0–F3 senza owner unico |
+| 3 | Fallback share → sola cartella Catalogo + ACL parziali | In CIFS si vede poco / manca TEST **senza** Offline | Catch silenzioso nello script; timeout icacls |
+| 4 | Grant SAF / INITIAL_URI zombie | Fonte UNAVAILABLE; picker vuoto su “device noto” | Recovery solo manuale, poco insegnata |
+| 5 | Più dischi/PC collassati in un solo “noto” | D: o secondo PC non offerti | LOCK censimento lo punta; codice ancora `primary()` |
+| 6 | Password / hostname / profilo rete dopo Setup “ok” | Offline giorni dopo | Re-run script ruota password; Private/firewall non eterni |
+| 7 | Ciclo di vita app CIFS (clear data / update) | Prefs MM “configurato”, rete morta | Fuori controllo MM |
+| 8 | Online = solo probe fascicolo | Utente crede Catalogo cancellato | Documentato, UX ancora ambigua |
+| 9–14 | BT/MTP, LAN topology, Drive account, wipe asimmetrico, rename share, OEM SAF | Setup/fonti “perse” a file intatti | Stessa famiglia chiavi fragili |
+
+### B.3 Chiavi che muoiono mentre i file restano (checklist anti-sorpresa)
+
+1. UUID CIFS (ricrea / clear-data)  
+2. Permesso SAF revocato  
+3. Password script vs segreto ancora in CIFS  
+4. Path share ristretto (root → solo Catalogo)  
+5. Visibilità ACL ≠ connessione  
+6. Chiavi sintetiche registry (`catalogSeatUri:hash`, `configured-seat:…`) che non matchano un ricollegamento  
+7. Account/docId Drive  
+8. Hostname in `PC\utente`  
+9. “Primary known device” con più di un PC/disco  
+10. `DATI_CIFS` vecchio (IP/password) accettato come verità attuale  
+
+**Gate invariato (§5):** finché i rank 1–3 non hanno recovery progettato (o fuori scope firmato), altre feature UI su tip/etichette rischiano di riscoprire lo stesso stallo.
