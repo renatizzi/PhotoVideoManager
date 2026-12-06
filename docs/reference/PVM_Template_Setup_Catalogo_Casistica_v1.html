@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8"/>
+<title>MediaManager — Template Setup Catalogo · casistica completa v1</title>
+<style>
+  :root{--bg:#f6f4ef;--ink:#1a1a1a;--muted:#5c5c5c;--line:#d7d2c8;--accent:#1565c0;--ok:#2e7d32;--warn:#b26a00;--off:#b71c1c;--green:#e8f5e9}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Segoe UI",Calibri,system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.35}
+  header.doc,section,footer,.banner{max-width:1140px;margin:0 auto;padding:0 22px}
+  header.doc{padding-top:22px}
+  h1{font-size:1.28rem;margin:0 0 6px}
+  h2{font-size:1.05rem;border-bottom:2px solid var(--ink);padding-bottom:5px;margin-top:22px}
+  h3{font-size:.92rem;margin:14px 0 6px}
+  p,li{font-size:.86rem}
+  .muted{color:var(--muted);font-size:.82rem}
+  .banner{background:#fff8e1;border:1px solid #f0c36d;padding:10px 12px;margin:10px auto}
+  .banner.ok{background:#e8f5e9;border-color:#81c784}
+  .banner.ko{background:#ffebee;border-color:#ef9a9a}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px;margin-top:10px}
+  .phone{background:#fff;border:1px solid var(--line);border-radius:18px;overflow:hidden;max-width:320px;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+  .bar{background:#1565c0;color:#fff;padding:8px 10px;font-size:.7rem;display:flex;justify-content:space-between}
+  .bar .app{font-weight:700;font-size:.84rem}
+  .body{padding:12px;min-height:480px;display:flex;flex-direction:column}
+  .title{font-size:.95rem;font-weight:700;margin:0 0 2px}
+  .sub{font-size:.74rem;font-style:italic;color:var(--muted);margin:0 0 8px}
+  .desc{font-size:.76rem;margin:0 0 8px;line-height:1.4}
+  .seat{font-size:.72rem;font-style:italic;color:var(--accent);margin:0 0 8px}
+  .seat .nm{font-weight:700}
+  .okbox{background:var(--green);border:1px solid #a5d6a7;color:#1b5e20;border-radius:4px;padding:6px 8px;font-size:.68rem;margin:6px 0}
+  .wait{background:#fff3e0;border:1px solid #ffcc80;color:var(--warn);border-radius:4px;padding:6px 8px;font-size:.68rem;margin:6px 0}
+  .ko{background:#ffebee;border:1px solid #ef9a9a;color:var(--off);border-radius:4px;padding:6px 8px;font-size:.68rem;margin:6px 0}
+  .field{border:1px solid var(--line);padding:6px 8px;border-radius:4px;font-size:.68rem;margin:4px 0;background:#fff}
+  .chk{font-size:.66rem;margin:4px 0;display:flex;gap:6px}
+  .foot{margin-top:auto;padding-top:10px}
+  .actions{display:flex;gap:8px;flex-wrap:wrap}
+  .btn{display:inline-block;border:1px solid var(--accent);color:var(--accent);padding:7px 10px;border-radius:4px;font-size:.7rem;background:#fff;text-align:center}
+  .btn.primary{background:var(--accent);color:#fff}
+  .btn.wide{flex:1}
+  .btn.ghost{border-color:var(--line);color:var(--muted)}
+  .bottom{display:flex;justify-content:space-around;padding:8px;border-top:1px solid var(--line);font-size:.58rem;color:var(--muted);background:#fafafa}
+  .bottom .on{color:var(--accent);font-weight:700}
+  .cap{font-size:.7rem;color:var(--muted);margin-top:8px}
+  table{width:100%;border-collapse:collapse;background:#fff;font-size:.78rem;margin:8px 0}
+  th,td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+  th{background:#eee}
+  code{font-size:.85em}
+  footer{padding:18px;color:var(--muted);font-size:.78rem}
+  section{page-break-inside:avoid;margin-bottom:18px}
+  .flow{font-family:ui-monospace,Consolas,monospace;font-size:.78rem;background:#fff;border:1px solid var(--line);padding:10px;white-space:pre-wrap}
+  @media print{
+    section{page-break-after:always}
+    section.nobreak{page-break-after:auto}
+    .phone{box-shadow:none}
+  }
+</style>
+</head>
+<body>
+<header class="doc">
+  <h1>Template Setup Catalogo — casistica completa v1</h1>
+  <p class="muted">6/12/2026 · <strong>nessun codice</strong> · prima di qualsiasi sviluppo · allineato ad assessment stallo Catalogo · sostituisce i PDF USB/BT come contratto visuale per la stabilizzazione</p>
+</header>
+
+<div class="banner ok">
+  <strong>Obiettivo:</strong> mostrare all’utente finale (e all’agente) tutte le schermate rilevanti per sede Catalogo + Acquisisci, ottimizzate per <em>zero ricicli</em>: se la sede esiste e funziona, non si riparte da USB/script.
+</div>
+<div class="banner ko">
+  <strong>Fuori scope di questo PDF:</strong> SMB nativo, Componi, peer discovery, famiglia, redesign grafico Beyond Nota.
+</div>
+
+<section class="nobreak">
+  <h2>0. Principi anti-riciclo (vincolanti per i template)</h2>
+  <ol>
+    <li>Una sede Offline si ripara con <strong>Scegli cartella / ripristina permesso</strong>, non con una nuova procedura USB.</li>
+    <li>USB/script esistono <strong>solo</strong> al primo setup PC (o «Nuovo PC» esplicito).</li>
+    <li>Acquisisci non chiede di rifare Setup se la riga Catalogo è Online.</li>
+    <li>Testi e bottoni di queste pagine = quello che vedrà l’app dopo la tranche di stabilizzazione (non lo stato bug 0.16.110).</li>
+  </ol>
+</section>
+
+<section>
+  <h2>1. Matrice casistica Setup (decision tree)</h2>
+  <table>
+    <tr><th>#</th><th>Stato iniziale</th><th>Scelta utente</th><th>Flusso template</th><th>Vietato</th></tr>
+    <tr><td>A0</td><td>Nessuna sede</td><td>Questo dispositivo</td><td>Avvio → Attiva locale → Riepilogo</td><td>CIFS/USB</td></tr>
+    <tr><td>A1</td><td>Nessuna sede</td><td>PC (prima volta)</td><td>Avvio → Prep. USB → Script → CIFS → Scegli cartella → Salva</td><td>—</td></tr>
+    <tr><td>A2</td><td>Nessuna sede</td><td>PC ma CIFS già pronto</td><td>Avvio → «Share già pronta?» → Scegli cartella → Salva</td><td>Script se non serve</td></tr>
+    <tr><td>A3</td><td>Nessuna sede</td><td>NAS / Cloud</td><td>Avvio → guida breve → Scegli cartella → Salva</td><td>USB PC</td></tr>
+    <tr><td>B0</td><td>Sede locale Online</td><td>Apri Setup</td><td><strong>Stato sede</strong> → Esc / Cambia sede</td><td>Attiva di nuovo</td></tr>
+    <tr><td>B1</td><td>Sede PC Online</td><td>Apri Setup / Continua PC</td><td><strong>PC già attivo</strong> → Scegli cartella (opz.) → Salva / Esc</td><td>USB/script</td></tr>
+    <tr><td>B2</td><td>Sede PC Offline</td><td>Apri Setup</td><td>Stato Offline → Ripristina cartella / Apri CIFS → Scegli cartella</td><td>Nuovo script obbligatorio</td></tr>
+    <tr><td>B3</td><td>Sede NAS Online/Offline</td><td>come B1/B2</td><td>analogo NAS</td><td>USB PC</td></tr>
+    <tr><td>C1</td><td>Qualsiasi sede Online</td><td>Acquisisci</td><td>Elenco fonti; + dispositivi</td><td>Forzare Setup</td></tr>
+  </table>
+  <p class="muted">Casi prodotto Renato: <strong>Caso 1</strong> = sede telefono (A0/B0 + C1). <strong>Caso 2</strong> = sede PC/NAS (A1/A2/B1/B2 + C1 con telefono come fonte).</p>
+</section>
+
+<section>
+  <h2>2. Flusso operativo ottimizzato (testo)</h2>
+  <div class="flow">PRIMA VOLTA
+  Avvio (nome + dove)
+    ├─ Telefono ──────────────► Attiva ► Riepilogo ► Acquisisci
+    ├─ PC, share NON pronta ──► USB/script ► CIFS ► Cartella ► Salva ► Acquisisci
+    ├─ PC, share GIÀ pronta ──► Scegli cartella ► Salva ► Acquisisci
+    └─ NAS/Cloud ─────────────► Guida breve ► Cartella ► Salva ► Acquisisci
+
+SEDE GIÀ ESISTENTE (tap riga Catalogo)
+  Pagina «Stato sede»
+    ├─ Online  → Esc | Cambia sede | (PC/NAS) Ripeti scelta cartella
+    └─ Offline → Ripristina permesso / Scegli cartella | Cambia sede
+         (USB solo se utente sceglie «Nuovo PC / procedura»)</div>
+</section>
+
+<section>
+  <h2>3. Pagine — ingresso e Avvio</h2>
+  <div class="grid">
+    <div class="phone">
+      <div class="bar"><span class="app">MediaManager</span><span>v-stable</span></div>
+      <div class="body">
+        <p class="title">Acquisisci</p>
+        <p class="seat"><span class="nm">Catalogo: TEST</span><br/>PC Windows C:\TEST — Online</p>
+        <p class="desc">Tap sulla riga Catalogo = unico ingresso Setup quando la sede esiste.</p>
+        <div class="okbox">Non chiedere Setup se Online.</div>
+        <div class="foot"><div class="actions"><span class="btn primary wide">CONFERMA</span></div></div>
+      </div>
+      <div class="bottom"><span>Home</span><span class="on">Organizza</span><span>Componi</span><span>Utility</span><span>⚙</span></div>
+      <p class="cap">Ingresso B1/C1 — riga Catalogo</p>
+    </div>
+    <div class="phone">
+      <div class="bar"><span class="app">MediaManager</span><span>v-stable</span></div>
+      <div class="body">
+        <p class="title">Setup Catalogo personale</p>
+        <p class="sub">Avvio procedura</p>
+        <p class="desc">Come vuoi chiamarlo e dove tenerlo.</p>
+        <div class="field">Nome: TEST</div>
+        <div class="field">Dispositivo: PC / Notebook ▾</div>
+        <div class="field">Disco: interno (C:)</div>
+        <div class="foot"><div class="actions"><span class="btn ghost">Esc</span><span class="btn primary wide">Continua</span></div></div>
+      </div>
+      <div class="bottom"><span>Home</span><span class="on">Organizza</span><span>Componi</span><span>Utility</span><span>⚙</span></div>
+      <p class="cap">Avvio — comune a A*</p>
+    </div>
+    <div class="phone">
+      <div class="bar"><span class="app">MediaManager</span><span>v-stable</span></div>
+      <div class="body">
+        <p class="title">Setup Catalogo personale</p>
+        <p class="sub">Stato della sede</p>
+        <p class="seat"><span class="nm">Catalogo: TEST</span><br/>PC Windows C:\TEST — Online</p>
+        <p class="desc">La sede è attiva. Non serve ripetere la procedura USB.</p>
+        <div class="okbox">Fascicolo raggiungibile.</div>
+        <div class="foot">
+          <div class="actions"><span class="btn primary wide">Ripeti scelta cartella</span></div>
+          <div class="actions" style="margin-top:6px"><span class="btn wide">Cambia sede</span><span class="btn ghost">Esc</span></div>
+        </div>
+      </div>
+      <div class="bottom"><span>Home</span><span class="on">Organizza</span><span>Componi</span><span>Utility</span><span>⚙</span></div>
+      <p class="cap">B0/B1 — sede già attiva (TO-BE stabilizzazione)</p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>4. Pagine — PC già attivo vs primo setup</h2>
+  <div class="grid">
+    <div class="phone">
+      <div class="bar"><span class="app">MediaManager</span><span>v-stable</span></div>
+      <div class="body">
+        <p class="title">Setup Catalogo personale</p>
+        <p class="sub">Catalogo su PC già censito</p>
+        <p class="desc">PC già censito: «C:\TEST». Tocca Scegli cartella sulla connessione esistente. «Nuovo PC / procedura» solo se è un altro computer.</p>
+        <div class="foot">
+          <div class="actions"><span class="btn primary wide">Scegli cartella</span></div>
+          <div class="actions" style="margin-top:6px"><span class="btn wide">Nuovo PC / procedura</span></div>
+          <div class="actions" style="margin-top:6px"><span class="btn ghost">Indietro</span><span class="btn">Salva</span></div>
+        </div>
+      </div>
+      <div class="bottom"><span>…</span></div>
+      <p class="cap">B1 — ramo corto (atteso F3 / stabilizzazione)</p>
+    </div>
+    <div class="phone">
+      <div class="bar"><span class="app">MediaManager</span><span>v-stable</span></div>
+      <div class="body">
+        <p class="title">Setup Catalogo personale</p>
+        <p class="sub">Verifica disponibilità</p>
+        <div class="chk">☐ PC acceso, cavo USB, …</div>
+        <div class="wait">Procedura lunga — solo primo PC o «Nuovo PC».</div>
+        <div class="foot"><div class="actions"><span class="btn primary wide">OK</span></div></div>
+      </div>
+      <div class="bottom"><span>…</span></div>
+      <p class="cap">A1 — inizio USB (non per sede già Online)</p>
+    </div>
+    <div class="phone">
+      <div class="bar"><span class="app">MediaManager</span><span>v-stable</span></div>
+      <div class="body">
+        <p class="title">Setup Catalogo personale</p>
+        <p class="sub">Sede non raggiungibile</p>
+        <p class="seat"><span class="nm">Catalogo: TEST</span><br/>PC Windows C:\TEST — Offline</p>
+        <p class="desc">Di solito serve riaprire la connessione CIFS e riselezionare la cartella. Le credenziali restano in CIFS Documents Provider.</p>
+        <div class="ko">Offline ≠ Catalogo cancellato.</div>
+        <div class="foot">
+          <div class="actions"><span class="btn primary wide">Scegli cartella</span></div>
+          <div class="actions" style="margin-top:6px"><span class="btn wide">Apri CIFS</span></div>
+        </div>
+      </div>
+      <div class="bottom"><span>…</span></div>
+      <p class="cap">B2 — riparazione senza USB</p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>5. Pagine — sede locale e NAS</h2>
+  <div class="grid">
+    <div class="phone">
+      <div class="bar"><span class="app">MediaManager</span><span>v-stable</span></div>
+      <div class="body">
+        <p class="title">Setup Catalogo personale</p>
+        <p class="sub">Attivazione su questo dispositivo</p>
+        <div class="field">Nome: MyMedia</div>
+        <p class="desc">Crea la cartella del Catalogo sulla memoria del telefono e attiva la sede.</p>
+        <div class="foot"><div class="actions"><span class="btn primary wide">Attiva Catalogo</span></div></div>
+      </div>
+      <div class="bottom"><span>…</span></div>
+      <p class="cap">A0 — Caso 1 creazione</p>
+    </div>
+    <div class="phone">
+      <div class="bar"><span class="app">MediaManager</span><span>v-stable</span></div>
+      <div class="body">
+        <p class="title">Setup Catalogo personale</p>
+        <p class="sub">Catalogo su NAS già censito</p>
+        <p class="desc">NAS già censito. Scegli cartella sulla connessione esistente. «Nuovo NAS / procedura» solo per un altro dispositivo.</p>
+        <div class="foot">
+          <div class="actions"><span class="btn primary wide">Scegli cartella</span></div>
+          <div class="actions" style="margin-top:6px"><span class="btn wide">Nuovo NAS / procedura</span></div>
+        </div>
+      </div>
+      <div class="bottom"><span>…</span></div>
+      <p class="cap">B3 — ramo corto NAS</p>
+    </div>
+    <div class="phone">
+      <div class="bar"><span class="app">MediaManager</span><span>v-stable</span></div>
+      <div class="body">
+        <p class="title">Setup Catalogo personale</p>
+        <p class="sub">Riepilogo e conferma</p>
+        <div class="okbox">Configurazione completata correttamente</div>
+        <p class="seat"><span class="nm">Catalogo: TEST</span><br/>PC Windows C:\TEST — Online</p>
+        <div class="foot"><div class="actions"><span class="btn primary wide">Vai ad Acquisisci</span></div></div>
+      </div>
+      <div class="bottom"><span>…</span></div>
+      <p class="cap">Fine setup — ponte a Caso 1/2</p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>6. Acquisisci — Caso 1 e Caso 2</h2>
+  <div class="grid">
+    <div class="phone">
+      <div class="bar"><span class="app">MediaManager</span><span>v-stable</span></div>
+      <div class="body">
+        <p class="title">Acquisisci</p>
+        <p class="seat"><span class="nm">Catalogo: MyMedia</span><br/>S25 \MyMedia — Online</p>
+        <p class="desc">Caso 1 — sede sul telefono. Le fonti sono gli altri posti dove ci sono foto.</p>
+        <div class="field">☐ PC Windows · C:\Foto</div>
+        <div class="field">☐ Disco di rete · share NAS</div>
+        <div class="field">☐ Google Drive · …</div>
+        <div class="foot"><div class="actions"><span class="btn">+</span><span class="btn primary wide">CONFERMA</span></div></div>
+      </div>
+      <div class="bottom"><span class="on">Organizza</span></div>
+      <p class="cap">Caso 1 — sede locale, sorgenti remote</p>
+    </div>
+    <div class="phone">
+      <div class="bar"><span class="app">MediaManager</span><span>v-stable</span></div>
+      <div class="body">
+        <p class="title">Acquisisci</p>
+        <p class="seat"><span class="nm">Catalogo: TEST</span><br/>PC Windows C:\TEST — Online</p>
+        <p class="desc">Caso 2 — sede sul PC. Il telefono è una sorgente come le altre.</p>
+        <div class="field">☐ Questo telefono · DCIM/Camera</div>
+        <div class="field">☐ PC Windows · C:\TEST</div>
+        <div class="field">☐ Disco di rete · …</div>
+        <div class="field">☐ Google Drive · …</div>
+        <div class="foot"><div class="actions"><span class="btn">+</span><span class="btn primary wide">CONFERMA</span></div></div>
+      </div>
+      <div class="bottom"><span class="on">Organizza</span></div>
+      <p class="cap">Caso 2 — sede PC, telefono come fonte</p>
+    </div>
+    <div class="phone">
+      <div class="bar"><span class="app">MediaManager</span><span>v-stable</span></div>
+      <div class="body">
+        <p class="title">Da dove vuoi prendere le foto?</p>
+        <p class="desc">Su questo telefono · Su un PC · Su Drive · Su NAS</p>
+        <div class="okbox">Se il dispositivo è già noto: Scegli cartella (primario), non pagina CIFS vuota.</div>
+        <div class="foot"><div class="actions"><span class="btn ghost">Annulla</span></div></div>
+      </div>
+      <div class="bottom"><span>…</span></div>
+      <p class="cap">Dialog + — riuso device noto</p>
+    </div>
+  </div>
+</section>
+
+<section class="nobreak">
+  <h2>7. Checklist accettazione (una sessione telefono)</h2>
+  <table>
+    <tr><th>#</th><th>Prova</th><th>OK se</th></tr>
+    <tr><td>1</td><td>Sede PC già Online → tap Catalogo → Continua</td><td>Schermata «PC già…» o «Stato sede», <strong>mai</strong> USB</td></tr>
+    <tr><td>2</td><td>Sede Offline → Ripristina</td><td>Scegli cartella riporta Online senza script</td></tr>
+    <tr><td>3</td><td>Caso 1: sede locale + fonte PC</td><td>Importa completa; riga Catalogo resta locale Online</td></tr>
+    <tr><td>4</td><td>Caso 2: sede PC + fonte «questo telefono»</td><td>Fonte locale in elenco; Importa ok</td></tr>
+    <tr><td>5</td><td>AGGIORNA APK</td><td>Sede e fonti ancora riconosciute</td></tr>
+  </table>
+</section>
+
+<footer>
+  Documento: <code>docs/reference/PVM_Template_Setup_Catalogo_Casistica_v1.html</code> · Assessment: <code>docs/ASSESSMENT_STALLO_CATALOGO_2026-12-06.md</code> · Generare PDF con Chrome headless. Nessuna implementazione finché Renato non marca OK su questo template.
+</footer>
+</body>
+</html>
