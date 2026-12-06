@@ -72,6 +72,7 @@ import com.renatizzi.photovideomanager.data.storage.NetworkDriveAssistant
 import com.renatizzi.photovideomanager.data.storage.OpenDocumentTreeAdvanced
 import com.renatizzi.photovideomanager.data.storage.SafPathLabels
 import com.renatizzi.photovideomanager.domain.hub.CatalogSeatKind
+import com.renatizzi.photovideomanager.domain.hub.CatalogSeatReachability
 import java.io.File
 import kotlinx.coroutines.launch
 
@@ -100,6 +101,10 @@ fun CatalogSeatWizardScreen(
     onPcShareNeedsPrepare: () -> Unit,
     /** LOCK F3: da DEVICE_KNOWN → procedura Setup nuova. */
     onKnownDeviceNewProcedure: () -> Unit = {},
+    /** S1: Stato sede. */
+    onSeatStatusRefresh: () -> Unit = {},
+    onSeatStatusRepeatFolder: () -> Unit = {},
+    onSeatStatusChangeSeat: () -> Unit = {},
     onSelectPcLinkMode: (PcLinkMode) -> Unit = {},
     onConfirmPcLinkMode: () -> Unit = {},
     onConfirmGuidePhase: (Int) -> Unit = {},
@@ -233,6 +238,17 @@ fun CatalogSeatWizardScreen(
         }
 
         when (state.step) {
+            WizardStep.SEAT_STATUS -> SeatStatusStep(
+                state = state,
+                onRefresh = onSeatStatusRefresh,
+                onRepeatFolder = onSeatStatusRepeatFolder,
+                onChangeSeat = onSeatStatusChangeSeat,
+                onOpenCifs = {
+                    com.renatizzi.photovideomanager.data.storage.NetworkDriveAssistant
+                        .openHelperOrStore(context)
+                },
+                onEsc = onCancel,
+            )
             WizardStep.S0_START -> AvvioProceduraStep(
                 state = state,
                 onCatalogNameChange = onCatalogNameChange,
@@ -1568,6 +1584,117 @@ private fun ChecklistOkBlock(
             ) {
                 Text(stringResource(R.string.hub_checklist_ok))
             }
+        }
+    }
+}
+
+
+@Composable
+private fun SeatStatusStep(
+    state: CatalogSeatWizardUiState,
+    onRefresh: () -> Unit,
+    onRepeatFolder: () -> Unit,
+    onChangeSeat: () -> Unit,
+    onOpenCifs: () -> Unit,
+    onEsc: () -> Unit,
+) {
+    val reach = state.seatReachability
+    val kind = state.selectedKind
+    val body = when {
+        kind == CatalogSeatKind.LOCAL_DEVICE ->
+            stringResource(R.string.hub_seat_status_local_body)
+        reach == CatalogSeatReachability.REACHABLE ->
+            stringResource(R.string.hub_seat_status_online_body)
+        reach == CatalogSeatReachability.UNREACHABLE ->
+            stringResource(R.string.hub_seat_status_offline_body)
+        else ->
+            stringResource(R.string.hub_seat_status_unknown_body)
+    }
+    Text(
+        text = stringResource(
+            R.string.hub_seat_status_catalog_name,
+            state.catalogName.ifBlank { stringResource(R.string.hub_avvio_name_default) },
+        ),
+        style = MaterialTheme.typography.titleMedium,
+        fontWeight = FontWeight.SemiBold,
+    )
+    if (state.seatDetailLine.isNotBlank()) {
+        Text(
+            text = state.seatDetailLine,
+            style = MaterialTheme.typography.bodyMedium,
+            fontStyle = androidx.compose.ui.text.font.FontStyle.Italic,
+            color = MaterialTheme.colorScheme.primary,
+        )
+    } else if (state.seatLabel.isNotBlank()) {
+        Text(
+            text = state.seatLabel,
+            style = MaterialTheme.typography.bodyMedium,
+            fontStyle = androidx.compose.ui.text.font.FontStyle.Italic,
+            color = MaterialTheme.colorScheme.primary,
+        )
+    }
+    Text(body)
+    when (reach) {
+        CatalogSeatReachability.REACHABLE -> {
+            Text(
+                text = stringResource(R.string.hub_seat_status_ok_badge),
+                color = MaterialTheme.colorScheme.primary,
+                style = MaterialTheme.typography.bodySmall,
+            )
+        }
+        CatalogSeatReachability.UNREACHABLE -> {
+            Text(
+                text = stringResource(R.string.hub_seat_status_offline_badge),
+                color = MaterialTheme.colorScheme.error,
+                style = MaterialTheme.typography.bodySmall,
+            )
+        }
+        else -> Unit
+    }
+    val showRepeat = SetupSeatStatusSteps.showRepeatFolder(kind, reach)
+    val showCifs = SetupSeatStatusSteps.showOpenCifs(kind, reach)
+    if (showRepeat) {
+        Button(
+            onClick = onRepeatFolder,
+            enabled = !state.busy,
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            Text(stringResource(R.string.hub_seat_status_repeat_folder))
+        }
+    }
+    if (showCifs) {
+        OutlinedButton(
+            onClick = onOpenCifs,
+            enabled = !state.busy,
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            Text(stringResource(R.string.acquisisci_add_open_cifs))
+        }
+    }
+    OutlinedButton(
+        onClick = onChangeSeat,
+        enabled = !state.busy,
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Text(stringResource(R.string.hub_seat_status_change_seat))
+    }
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        OutlinedButton(
+            onClick = onRefresh,
+            enabled = !state.busy,
+            modifier = Modifier.weight(1f),
+        ) {
+            Text(stringResource(R.string.hub_seat_status_refresh))
+        }
+        Button(
+            onClick = onEsc,
+            enabled = !state.busy,
+            modifier = Modifier.weight(1f),
+        ) {
+            Text(stringResource(R.string.hub_avvio_esc))
         }
     }
 }

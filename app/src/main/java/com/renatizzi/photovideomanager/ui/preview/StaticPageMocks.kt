@@ -341,8 +341,19 @@ fun AcquisisciStaticScreen(
             title = { Text(stringResource(R.string.acquisisci_add_device_title)) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    val seatKind = state.catalogSeatStatus?.kind
+                    val remoteSeat = seatKind == com.renatizzi.photovideomanager.domain.hub
+                        .CatalogSeatKind.PC_NOTEBOOK ||
+                        seatKind == com.renatizzi.photovideomanager.domain.hub
+                            .CatalogSeatKind.NETWORK_NAS ||
+                        seatKind == com.renatizzi.photovideomanager.domain.hub
+                            .CatalogSeatKind.CLOUD_DRIVE
                     Text(
-                        text = stringResource(R.string.acquisisci_add_device_body),
+                        text = if (remoteSeat) {
+                            stringResource(R.string.acquisisci_add_device_body_seat_remote)
+                        } else {
+                            stringResource(R.string.acquisisci_add_device_body)
+                        },
                         style = MaterialTheme.typography.bodyMedium,
                     )
                     TextButton(
@@ -353,7 +364,15 @@ fun AcquisisciStaticScreen(
                             launchPickFolder()
                         },
                         modifier = Modifier.fillMaxWidth(),
-                    ) { Text(stringResource(R.string.acquisisci_add_this_device)) }
+                    ) {
+                        Text(
+                            if (remoteSeat) {
+                                stringResource(R.string.acquisisci_add_this_device_as_source)
+                            } else {
+                                stringResource(R.string.acquisisci_add_this_device)
+                            },
+                        )
+                    }
                     TextButton(
                         onClick = {
                             addDeviceOpen = false

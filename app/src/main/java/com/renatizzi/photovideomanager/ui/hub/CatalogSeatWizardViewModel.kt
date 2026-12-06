@@ -22,6 +22,9 @@ import com.renatizzi.photovideomanager.domain.device.DeviceKind
 import com.renatizzi.photovideomanager.domain.device.DeviceProfile
 import com.renatizzi.photovideomanager.domain.hub.CatalogSeat
 import com.renatizzi.photovideomanager.domain.hub.CatalogSeatKind
+import com.renatizzi.photovideomanager.domain.hub.CatalogSeatReachability
+import com.renatizzi.photovideomanager.domain.hub.CatalogSeatRowFormatter
+import com.renatizzi.photovideomanager.domain.hub.CatalogSeatStatus
 import com.renatizzi.photovideomanager.domain.hub.CatalogSeatKindLabels
 import java.util.UUID
 import java.util.concurrent.atomic.AtomicBoolean
@@ -139,6 +142,10 @@ data class CatalogSeatWizardUiState(
      * (null = flusso nuovo / procedura completa).
      */
     val knownDeviceProfile: DeviceProfile? = null,
+    /** S1: probe sede sulla landing Stato sede. */
+    val seatReachability: CatalogSeatReachability = CatalogSeatReachability.UNKNOWN,
+    /** S1: riga dettaglio stile CatalogSeatRowFormatter. */
+    val seatDetailLine: String = "",
 )
 
 /**
@@ -147,6 +154,11 @@ data class CatalogSeatWizardUiState(
  */
 enum class WizardStep {
     S0_START,
+    /**
+     * S1: sede già configurata — Online/Offline, Esc / Cambia sede / Ripeti cartella.
+     * Mai USB come prima schermata.
+     */
+    SEAT_STATUS,
     /** Passo 0 — Dove tenere il Catalogo (menu a tendina). */
     INTRO,
     W1_CONFIRM,
@@ -257,9 +269,15 @@ class CatalogSeatWizardViewModel(
         val diskInternal = letterFromPath.isEmpty() || letterFromPath == "C"
         _state.update {
             it.copy(
-                step = WizardStep.S0_START,
+                step = SetupSeatStatusSteps.entryStep(seat.isConfigured),
                 seatConfigured = seat.isConfigured,
                 seatLabel = seat.displayLabel,
+                seatReachability = if (seat.isConfigured) {
+                    CatalogSeatReachability.UNKNOWN
+                } else {
+                    CatalogSeatReachability.NOT_CONFIGURED
+                },
+                seatDetailLine = "",
                 catalogName = if (seat.isConfigured) {
                     seat.effectiveCatalogName
                 } else {
@@ -289,6 +307,9 @@ class CatalogSeatWizardViewModel(
                 knownDeviceProfile = null,
             )
         }
+        if (seat.isConfigured) {
+            refreshConfiguredSeatStatus()
+        }
     }
 
     /** Passi della procedura lunga PC/USB/CIFS (non DEVICE_KNOWN). */
@@ -297,6 +318,7 @@ class CatalogSeatWizardViewModel(
         return when (normalizeLegacyStep(step)) {
             WizardStep.DEVICE_KNOWN,
             WizardStep.S0_START,
+            WizardStep.SEAT_STATUS,
             WizardStep.DONE,
             WizardStep.W1_CONFIRM,
             WizardStep.W3_GUIDE,
@@ -634,6 +656,67 @@ class CatalogSeatWizardViewModel(
             )
         }
         persistDraft()
+    }
+
+    /** S1: probe Online/Offline sulla landing Stato sede. */
+    fun refreshConfiguredSeatStatus() {
+        viewModelScope.launch {
+            _state.update { it.copy(busy = true, errorMessage = null) }
+            val status = runCatching { catalogFacade.catalogSeatStatus() }
+                .getOrElse {
+                    CatalogSeatStatus(
+                        seat = catalogFacade.catalogSeat(),
+                        reachability = CatalogSeatReachability.UNKNOWN,
+                    )
+                }
+            _state.update {
+                it.copy(
+                    busy = false,
+                    seatConfigured = status.configured,
+                    seatLabel = status.seat.displayLabel,
+                    seatReachability = status.reachability,
+                    seatDetailLine = CatalogSeatRowFormatter.detailLine(status),
+                    selectedKind = if (status.seat.kind != CatalogSeatKind.NONE) {
+                        status.seat.kind
+                    } else {
+                        it.selectedKind
+                    },
+                    catalogName = status.seat.effectiveCatalogName.ifBlank { it.catalogName },
+                )
+            }
+        }
+    }
+
+    /** S1: da Stato sede → ripeti scelta cartella (ramo corto noto se possibile). */
+    fun onSeatStatusRepeatFolder() {
+        val current = _state.value
+        val kind = current.selectedKind
+        val seatNow = catalogFacade.catalogSeat()
+        val profiles = catalogFacade.listDeviceProfiles()
+        val known = when (kind) {
+            CatalogSeatKind.PC_NOTEBOOK ->
+                AcquisisciKnownDevices.knownForSetup(profiles, DeviceKind.PC_WINDOWS, seatNow)
+            CatalogSeatKind.NETWORK_NAS ->
+                AcquisisciKnownDevices.knownForSetup(profiles, DeviceKind.NAS, seatNow)
+            else -> null
+        }
+        val step = SetupSeatStatusSteps.repeatFolderStep(kind, known != null)
+        _state.update {
+            it.copy(
+                step = step,
+                knownDeviceProfile = known,
+                setupMode = SetupMode.MODIFY,
+                errorMessage = null,
+                statusMessage = null,
+                completedSeat = null,
+            )
+        }
+        persistDraft()
+    }
+
+    /** S1: Cambia sede → Avvio procedura (CREATE). */
+    fun onSeatStatusChangeSeat() {
+        startCreate()
     }
 
     fun updatePcDiskInternal(internal: Boolean) {
@@ -1154,6 +1237,7 @@ class CatalogSeatWizardViewModel(
         val s = _state.value
         // D5: flusso corto locale/cloud (Avvio → cartella → Riepilogo) = pending solo in sessione.
         if (s.step == WizardStep.S0_START ||
+            s.step == WizardStep.SEAT_STATUS ||
             s.step == WizardStep.DONE ||
             s.step == WizardStep.W1_CONFIRM ||
             s.step == WizardStep.W3_GUIDE

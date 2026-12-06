@@ -30,6 +30,7 @@ object WizardStepChrome {
         }
         return when (step) {
             WizardStep.S0_START -> Subtitle("Avvio procedura")
+            WizardStep.SEAT_STATUS -> Subtitle("Stato della sede")
             WizardStep.INTRO -> Subtitle(pc[0])
             WizardStep.W1_CONFIRM -> Subtitle("Attivazione Catalogo su questo dispositivo")
             WizardStep.PC_SHARE_READY -> Subtitle(
