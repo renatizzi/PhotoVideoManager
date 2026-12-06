@@ -6,59 +6,63 @@
 <style>
   :root{--bg:#f6f4ef;--ink:#1a1a1a;--muted:#5c5c5c;--line:#d7d2c8;--accent:#1565c0;--ok:#2e7d32;--warn:#b26a00;--off:#b71c1c;--green:#e8f5e9}
   *{box-sizing:border-box}
-  body{margin:0;font-family:"Segoe UI",Calibri,system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.35}
-  header.doc,section,footer,.banner{max-width:1140px;margin:0 auto;padding:0 22px}
-  header.doc{padding-top:22px}
-  h1{font-size:1.28rem;margin:0 0 6px}
-  h2{font-size:1.05rem;border-bottom:2px solid var(--ink);padding-bottom:5px;margin-top:22px}
-  h3{font-size:.92rem;margin:14px 0 6px}
-  p,li{font-size:.86rem}
-  .muted{color:var(--muted);font-size:.82rem}
+  body{margin:0;font-family:"Segoe UI",Calibri,system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.45;font-size:18px}
+  header.doc,section,footer,.banner{max-width:1140px;margin:0 auto;padding:0 28px}
+  header.doc{padding-top:28px}
+  h1{font-size:1.65rem;margin:0 0 10px;line-height:1.25}
+  h2{font-size:1.35rem;border-bottom:2px solid var(--ink);padding-bottom:6px;margin-top:28px}
+  h3{font-size:1.15rem;margin:16px 0 8px}
+  p,li{font-size:1.05rem}
+  .muted{color:var(--muted);font-size:1rem}
   .banner{background:#fff8e1;border:1px solid #f0c36d;padding:10px 12px;margin:10px auto}
   .banner.ok{background:#e8f5e9;border-color:#81c784}
   .banner.ko{background:#ffebee;border-color:#ef9a9a}
-  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px;margin-top:10px}
-  .phone{background:#fff;border:1px solid var(--line);border-radius:18px;overflow:hidden;max-width:320px;box-shadow:0 1px 3px rgba(0,0,0,.04)}
-  .bar{background:#1565c0;color:#fff;padding:8px 10px;font-size:.7rem;display:flex;justify-content:space-between}
-  .bar .app{font-weight:700;font-size:.84rem}
-  .body{padding:12px;min-height:480px;display:flex;flex-direction:column}
-  .title{font-size:.95rem;font-weight:700;margin:0 0 2px}
-  .sub{font-size:.74rem;font-style:italic;color:var(--muted);margin:0 0 8px}
-  .desc{font-size:.76rem;margin:0 0 8px;line-height:1.4}
-  .seat{font-size:.72rem;font-style:italic;color:var(--accent);margin:0 0 8px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:18px;margin-top:14px}
+  .phone{background:#fff;border:1px solid var(--line);border-radius:18px;overflow:hidden;max-width:380px;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+  .bar{background:#1565c0;color:#fff;padding:10px 12px;font-size:.85rem;display:flex;justify-content:space-between}
+  .bar .app{font-weight:700;font-size:1rem}
+  .body{padding:14px;min-height:480px;display:flex;flex-direction:column}
+  .title{font-size:1.15rem;font-weight:700;margin:0 0 4px}
+  .sub{font-size:.95rem;font-style:italic;color:var(--muted);margin:0 0 10px}
+  .desc{font-size:.95rem;margin:0 0 10px;line-height:1.45}
+  .seat{font-size:.92rem;font-style:italic;color:var(--accent);margin:0 0 10px}
   .seat .nm{font-weight:700}
-  .okbox{background:var(--green);border:1px solid #a5d6a7;color:#1b5e20;border-radius:4px;padding:6px 8px;font-size:.68rem;margin:6px 0}
-  .wait{background:#fff3e0;border:1px solid #ffcc80;color:var(--warn);border-radius:4px;padding:6px 8px;font-size:.68rem;margin:6px 0}
-  .ko{background:#ffebee;border:1px solid #ef9a9a;color:var(--off);border-radius:4px;padding:6px 8px;font-size:.68rem;margin:6px 0}
-  .field{border:1px solid var(--line);padding:6px 8px;border-radius:4px;font-size:.68rem;margin:4px 0;background:#fff}
-  .chk{font-size:.66rem;margin:4px 0;display:flex;gap:6px}
+  .okbox{background:var(--green);border:1px solid #a5d6a7;color:#1b5e20;border-radius:4px;padding:8px 10px;font-size:.88rem;margin:8px 0}
+  .wait{background:#fff3e0;border:1px solid #ffcc80;color:var(--warn);border-radius:4px;padding:8px 10px;font-size:.88rem;margin:8px 0}
+  .ko{background:#ffebee;border:1px solid #ef9a9a;color:var(--off);border-radius:4px;padding:8px 10px;font-size:.88rem;margin:8px 0}
+  .field{border:1px solid var(--line);padding:8px 10px;border-radius:4px;font-size:.9rem;margin:6px 0;background:#fff}
+  .chk{font-size:.88rem;margin:6px 0;display:flex;gap:8px}
   .foot{margin-top:auto;padding-top:10px}
   .actions{display:flex;gap:8px;flex-wrap:wrap}
-  .btn{display:inline-block;border:1px solid var(--accent);color:var(--accent);padding:7px 10px;border-radius:4px;font-size:.7rem;background:#fff;text-align:center}
+  .btn{display:inline-block;border:1px solid var(--accent);color:var(--accent);padding:10px 12px;border-radius:4px;font-size:.9rem;background:#fff;text-align:center}
   .btn.primary{background:var(--accent);color:#fff}
   .btn.wide{flex:1}
   .btn.ghost{border-color:var(--line);color:var(--muted)}
-  .bottom{display:flex;justify-content:space-around;padding:8px;border-top:1px solid var(--line);font-size:.58rem;color:var(--muted);background:#fafafa}
+  .bottom{display:flex;justify-content:space-around;padding:10px;border-top:1px solid var(--line);font-size:.75rem;color:var(--muted);background:#fafafa}
   .bottom .on{color:var(--accent);font-weight:700}
-  .cap{font-size:.7rem;color:var(--muted);margin-top:8px}
-  table{width:100%;border-collapse:collapse;background:#fff;font-size:.78rem;margin:8px 0}
-  th,td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+  .cap{font-size:.9rem;color:var(--muted);margin-top:10px}
+  table{width:100%;border-collapse:collapse;background:#fff;font-size:1rem;margin:10px 0}
+  th,td{border:1px solid var(--line);padding:10px 12px;text-align:left;vertical-align:top}
   th{background:#eee}
   code{font-size:.85em}
-  footer{padding:18px;color:var(--muted);font-size:.78rem}
+  footer{padding:22px;color:var(--muted);font-size:1rem}
   section{page-break-inside:avoid;margin-bottom:18px}
-  .flow{font-family:ui-monospace,Consolas,monospace;font-size:.78rem;background:#fff;border:1px solid var(--line);padding:10px;white-space:pre-wrap}
+  .flow{font-family:ui-monospace,Consolas,monospace;font-size:.95rem;background:#fff;border:1px solid var(--line);padding:14px;white-space:pre-wrap}
   @media print{
+    body{font-size:17px}
     section{page-break-after:always}
     section.nobreak{page-break-after:auto}
     .phone{box-shadow:none}
+  }
+  @media screen and (min-width:700px){
+    body{font-size:19px}
   }
 </style>
 </head>
 <body>
 <header class="doc">
   <h1>Template Setup Catalogo — casistica completa v1</h1>
-  <p class="muted">6/12/2026 · <strong>nessun codice</strong> · prima di qualsiasi sviluppo · allineato ad assessment stallo Catalogo · sostituisce i PDF USB/BT come contratto visuale per la stabilizzazione</p>
+  <p class="muted">6/12/2026 · <strong>Gate 0 OK</strong> · tipografia tablet · contratto visuale S1+S2 · allineato a <code>CONTRATTO_SEDE_CATALOGO_S0.md</code> · APK unica <code>0.16.112-preview</code></p>
 </header>
 
 <div class="banner ok">
@@ -311,7 +315,7 @@ SEDE GIÀ ESISTENTE (tap riga Catalogo)
 </section>
 
 <footer>
-  Documento: <code>docs/reference/PVM_Template_Setup_Catalogo_Casistica_v1.html</code> · Assessment: <code>docs/ASSESSMENT_STALLO_CATALOGO_2026-12-06.md</code> · Generare PDF con Chrome headless. Nessuna implementazione finché Renato non marca OK su questo template.
+  Documento: <code>docs/reference/PVM_Template_Setup_Catalogo_Casistica_v1.html</code> · Contratto: <code>docs/CONTRATTO_SEDE_CATALOGO_S0.md</code> · Assessment: <code>docs/ASSESSMENT_STALLO_CATALOGO_2026-12-06.md</code> · PDF tablet-ready · implementazione S1+S2 in tranche unica.
 </footer>
 </body>
 </html>

@@ -133,8 +133,8 @@ Ordinate per peso sullo stallo:
 ## 7. Piano di stabilizzazione (strutturato, non posticcio)
 
 **Gate zero (questa pausa):**  
-- [ ] Renato approva questo assessment + template PDF (`docs/reference/PVM_Template_Setup_Catalogo_Casistica_v1.*`)  
-- [ ] Nessun codice finché il PDF non è “OK visuale”
+- [x] Renato approva questo assessment + template PDF (`docs/reference/PVM_Template_Setup_Catalogo_Casistica_v1.*`) — 6/12/2026: procedi come proposto, PDF tablet, grandi passi, pochi test telefono  
+- [x] PDF tablet-ready; implementazione S1+S2 in tranche unica `0.16.112-preview`
 
 **Tranche S0 — Congelare modello (solo docs/contratti/test harness, minimo codice se serve fixture)**  
 - Un documento “Stato sede” leggibile: kind, path display, tree presente?, hub path, Online.  
