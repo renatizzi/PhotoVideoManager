@@ -27,7 +27,7 @@
 | **Sede** | Questo dispositivo (S25) |
 | **Sorgenti da poter aggiungere con `+`** | PC disco **C:** · PC disco **esterno D:** · Disco di rete · Cloud · **Tablet** (via PC/NAS/Cloud) |
 | **OK se** | Dopo Setup locale: riga Catalogo Online; ogni sorgente sopra si aggiunge e CONFERMA/Importa senza rifare Setup sede |
-| **Tranche** | **T1** — sede telefono **OK** in 0.16.113; sorgenti PC/NAS/Tablet **KO** → blocco successivo = censimento a monte (`LOCK_CENSIMENTO_A_MONTE_DOPO_113.md`), non altra tip-APK |
+| **Tranche** | **T1b** — `0.16.114-preview`: censimento a monte (fasi 1–4, multi-disco, Ricollega) su LOCK approvato; sede telefono già OK in 113 |
 
 ### Caso 2 — Sede = PC (C:)
 

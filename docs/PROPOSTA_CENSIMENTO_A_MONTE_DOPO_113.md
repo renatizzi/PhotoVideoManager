@@ -1,6 +1,6 @@
 # Proposta — Censimento a monte (dopo KO 0.16.113)
 
-**Stato:** in attesa OK sulla tabella in `docs/LOCK_CENSIMENTO_A_MONTE_DOPO_113.md`  
+**Stato:** LOCK approvato · implementazione in `0.16.114-preview` (guida `docs/GUIDA_TEST_0.16.114_CENSIMENTO_A_MONTE.md`)  
 **Data:** 6/12/2026 (Europe/Rome) · aggiornata con flusso a 4 fasi + root disco + analisi IP/TEST  
 **Perché:** Caso 1 ha chiuso la sede telefono (OK) ma PC C:/D: e riconoscimento TEST restano KO. Renato chiede l’idea originale + fasi operative chiare.
 
