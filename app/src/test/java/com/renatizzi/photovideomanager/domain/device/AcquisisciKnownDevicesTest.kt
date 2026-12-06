@@ -119,4 +119,31 @@ class AcquisisciKnownDevicesTest {
         assertEquals("reg", known.id)
         assertEquals("PC-reg", known.displayName)
     }
+
+    @Test
+    fun knownForAcquire_listsAllPcDisks() {
+        val profiles = listOf(
+            profile("c", DeviceKind.PC_WINDOWS, "r-c", 10L, "C"),
+            profile("d", DeviceKind.PC_WINDOWS, "r-d", 20L, "D"),
+        )
+        val known = AcquisisciKnownDevices.knownForAcquire(profiles, DeviceKind.PC_WINDOWS)
+        assertEquals(2, known.size)
+        assertEquals("d", known.first().id)
+    }
+
+    @Test
+    fun diskLabel_includesLetter() {
+        val p = DeviceProfile(
+            id = "1",
+            displayName = "MyMedia",
+            kind = DeviceKind.PC_WINDOWS,
+            classificationReason = DeviceClassificationReason.UNKNOWN,
+            rootKey = "r",
+            logicalKey = "pc:mymedia:c",
+            diskLetter = "C",
+            createdAtEpochMs = 1L,
+            updatedAtEpochMs = 1L,
+        )
+        assertEquals("MyMedia · C:", AcquisisciKnownDevices.diskLabel(p))
+    }
 }

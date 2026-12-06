@@ -7,6 +7,8 @@ package com.renatizzi.photovideomanager.domain.device
  */
 enum class DeviceKind {
     PHONE,
+    /** Tablet / altro mobile come sorgente (cartella di incontro). */
+    TABLET,
     PC_WINDOWS,
     NAS,
     USB_DRIVE,

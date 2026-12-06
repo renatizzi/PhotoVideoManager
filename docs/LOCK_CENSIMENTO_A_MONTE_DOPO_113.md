@@ -1,9 +1,9 @@
 # LOCK — Censimento a monte (dopo KO Caso 1 · 0.16.113)
 
-**Stato:** in attesa OK Renato  
+**Stato:** approvato  
 **Data:** 2026-12-06  
 **Richiesta / test di riferimento:** prova `0.16.113-preview` Caso 1 · S25 (wipe); follow-up flusso 4 fasi + root disco + IP/TEST  
-**Approvazione Renato:** in attesa  
+**Approvazione Renato:** 6/12/2026 — «Ok, procedi» (anti-sorpresa H1/H2 + Ricollega vincolanti)  
 
 **Blocco:** flusso operativo **1→2→3→4** (sede → sorgenti → primo censimento terminato → Acquisisci). Identità dispositivo **logica** (non IP). Share **root disco** per nuovi dischi.  
 **Dettaglio:** `docs/PROPOSTA_CENSIMENTO_A_MONTE_DOPO_113.md`  

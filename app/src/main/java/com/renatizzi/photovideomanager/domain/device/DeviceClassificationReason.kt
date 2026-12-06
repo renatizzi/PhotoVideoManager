@@ -32,6 +32,9 @@ enum class DeviceClassificationReason {
     /** Tree URI content:// non classificato ulteriormente. */
     SAF_TREE_GENERIC,
 
+    /** Tablet dichiarato dall’utente (cartella di incontro). */
+    TABLET_MEETING_FOLDER,
+
     /** Nessun segnale utile. */
     UNKNOWN,
 }
