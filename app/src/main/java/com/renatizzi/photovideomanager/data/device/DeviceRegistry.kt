@@ -4,10 +4,12 @@ import com.renatizzi.photovideomanager.domain.device.DeviceClassification
 import com.renatizzi.photovideomanager.domain.device.DeviceClassificationReason
 import com.renatizzi.photovideomanager.domain.device.DeviceKind
 import com.renatizzi.photovideomanager.domain.device.DeviceProfile
+import com.renatizzi.photovideomanager.domain.device.DeviceReconnect
 import java.util.UUID
 
 /**
- * Nucleo in-memory del Device Registry (F1/F2).
+ * Nucleo in-memory del Device Registry.
+ * Dedup preferito: [DeviceProfile.logicalKey]; fallback [DeviceProfile.rootKey].
  * JSON senza `org.json` (unit test JVM).
  */
 class DeviceRegistry(
@@ -22,6 +24,11 @@ class DeviceRegistry(
         return profiles.firstOrNull { it.rootKey == rootKey }
     }
 
+    fun findByLogicalKey(logicalKey: String): DeviceProfile? {
+        if (logicalKey.isBlank()) return null
+        return profiles.firstOrNull { it.logicalKey == logicalKey }
+    }
+
     fun findById(id: String): DeviceProfile? =
         profiles.firstOrNull { it.id == id }
 
@@ -30,17 +37,26 @@ class DeviceRegistry(
         displayName: String,
         classification: DeviceClassification,
         lastTreeUri: String? = null,
+        logicalKey: String? = null,
+        hostHint: String? = null,
+        shareName: String? = null,
+        diskLetter: String? = null,
         nowEpochMs: Long = System.currentTimeMillis(),
         idGenerator: () -> String = { UUID.randomUUID().toString() },
     ): DeviceProfile {
-        val existingIdx = if (!rootKey.isNullOrBlank()) {
+        val byLogical = if (!logicalKey.isNullOrBlank()) {
+            profiles.indexOfFirst { it.logicalKey == logicalKey }
+        } else {
+            -1
+        }
+        val byRoot = if (byLogical < 0 && !rootKey.isNullOrBlank()) {
             profiles.indexOfFirst { it.rootKey == rootKey }
         } else {
             -1
         }
+        val existingIdx = if (byLogical >= 0) byLogical else byRoot
         val profile = if (existingIdx >= 0) {
             val old = profiles[existingIdx]
-            // LOCK F3: non degradare PC/NAS già noti a UNKNOWN (classificatore debole su cartella).
             val keepStrongKind =
                 classification.kind == DeviceKind.UNKNOWN &&
                     (old.kind == DeviceKind.PC_WINDOWS || old.kind == DeviceKind.NAS)
@@ -50,7 +66,13 @@ class DeviceRegistry(
                 displayName = displayName.ifBlank { old.displayName },
                 kind = mergedKind,
                 classificationReason = mergedReason,
+                rootKey = rootKey?.takeIf { it.isNotBlank() } ?: old.rootKey,
                 lastTreeUri = lastTreeUri?.takeIf { it.isNotBlank() } ?: old.lastTreeUri,
+                logicalKey = logicalKey?.takeIf { it.isNotBlank() } ?: old.logicalKey,
+                hostHint = hostHint?.takeIf { it.isNotBlank() } ?: old.hostHint,
+                shareName = shareName?.takeIf { it.isNotBlank() } ?: old.shareName,
+                diskLetter = diskLetter?.takeIf { it.isNotBlank() }?.uppercase()?.take(1)
+                    ?: old.diskLetter,
                 updatedAtEpochMs = nowEpochMs,
             ).also { profiles[existingIdx] = it }
         } else {
@@ -61,11 +83,36 @@ class DeviceRegistry(
                 classificationReason = classification.reason,
                 rootKey = rootKey?.takeIf { it.isNotBlank() },
                 lastTreeUri = lastTreeUri?.takeIf { it.isNotBlank() },
+                logicalKey = logicalKey?.takeIf { it.isNotBlank() },
+                hostHint = hostHint?.takeIf { it.isNotBlank() },
+                shareName = shareName?.takeIf { it.isNotBlank() },
+                diskLetter = diskLetter?.takeIf { it.isNotBlank() }?.uppercase()?.take(1),
                 createdAtEpochMs = nowEpochMs,
                 updatedAtEpochMs = nowEpochMs,
             ).also { profiles.add(it) }
         }
         return profile
+    }
+
+    /** LOCK #8: aggiorna UUID/tree/IP senza creare un secondo profilo. */
+    fun reconnect(
+        profileId: String,
+        newRootKey: String?,
+        newTreeUri: String?,
+        newHostHint: String? = null,
+        nowEpochMs: Long = System.currentTimeMillis(),
+    ): DeviceProfile? {
+        val idx = profiles.indexOfFirst { it.id == profileId }
+        if (idx < 0) return null
+        val updated = DeviceReconnect.applyTechnicalBridge(
+            profile = profiles[idx],
+            newRootKey = newRootKey,
+            newTreeUri = newTreeUri,
+            newHostHint = newHostHint,
+            nowEpochMs = nowEpochMs,
+        )
+        profiles[idx] = updated
+        return updated
     }
 
     fun toJson(): String {
@@ -77,20 +124,24 @@ class DeviceRegistry(
                 append("\"displayName\":\"").append(escape(p.displayName)).append("\",")
                 append("\"kind\":\"").append(escape(p.kind.name)).append("\",")
                 append("\"classificationReason\":\"").append(escape(p.classificationReason.name)).append("\",")
-                if (p.rootKey != null) {
-                    append("\"rootKey\":\"").append(escape(p.rootKey)).append("\",")
-                } else {
-                    append("\"rootKey\":null,")
-                }
-                if (p.lastTreeUri != null) {
-                    append("\"lastTreeUri\":\"").append(escape(p.lastTreeUri)).append("\",")
-                } else {
-                    append("\"lastTreeUri\":null,")
-                }
+                appendNullableString("rootKey", p.rootKey)
+                appendNullableString("lastTreeUri", p.lastTreeUri)
+                appendNullableString("logicalKey", p.logicalKey)
+                appendNullableString("hostHint", p.hostHint)
+                appendNullableString("shareName", p.shareName)
+                appendNullableString("diskLetter", p.diskLetter)
                 append("\"createdAtEpochMs\":").append(p.createdAtEpochMs).append(',')
                 append("\"updatedAtEpochMs\":").append(p.updatedAtEpochMs)
                 append('}')
             }
+        }
+    }
+
+    private fun StringBuilder.appendNullableString(key: String, value: String?) {
+        if (value != null) {
+            append('"').append(key).append("\":\"").append(escape(value)).append("\",")
+        } else {
+            append('"').append(key).append("\":null,")
         }
     }
 
@@ -116,20 +167,21 @@ class DeviceRegistry(
                                 ?: DeviceClassificationReason.UNKNOWN.name,
                         )
                     }.getOrDefault(DeviceClassificationReason.UNKNOWN)
-                    val rootKey = stringField(obj, "rootKey")?.takeIf { it.isNotBlank() }
-                    val lastTreeUri = stringField(obj, "lastTreeUri")?.takeIf { it.isNotBlank() }
-                    val created = longField(obj, "createdAtEpochMs") ?: 0L
-                    val updated = longField(obj, "updatedAtEpochMs") ?: 0L
                     out.add(
                         DeviceProfile(
                             id = id,
                             displayName = displayName,
                             kind = kind,
                             classificationReason = reason,
-                            rootKey = rootKey,
-                            lastTreeUri = lastTreeUri,
-                            createdAtEpochMs = created,
-                            updatedAtEpochMs = updated,
+                            rootKey = stringField(obj, "rootKey")?.takeIf { it.isNotBlank() },
+                            lastTreeUri = stringField(obj, "lastTreeUri")?.takeIf { it.isNotBlank() },
+                            logicalKey = stringField(obj, "logicalKey")?.takeIf { it.isNotBlank() },
+                            hostHint = stringField(obj, "hostHint")?.takeIf { it.isNotBlank() },
+                            shareName = stringField(obj, "shareName")?.takeIf { it.isNotBlank() },
+                            diskLetter = stringField(obj, "diskLetter")?.takeIf { it.isNotBlank() }
+                                ?.uppercase()?.take(1),
+                            createdAtEpochMs = longField(obj, "createdAtEpochMs") ?: 0L,
+                            updatedAtEpochMs = longField(obj, "updatedAtEpochMs") ?: 0L,
                         ),
                     )
                 }

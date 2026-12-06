@@ -205,6 +205,10 @@ class SourceRegistry(
             val doc = SafTreeIdentity.documentIdOfLocator(uriStr)
             val legacyPc = !nasVolume &&
                 (isPcDiskIntent || SafPathLabels.isRememberedPcDiskConnection(uriStr))
+            val winPath = SafPathLabels.rememberedPcDiskWindowsFolder(uriStr)
+                ?: SafPathLabels.rememberedPcWindowsFolderPath().takeIf { it.isNotBlank() }
+            val smbShare = SafPathLabels.extractSmbShareSegment(uriStr)
+            val forceTablet = addKind == AcquisisciAddKind.TABLET
             runCatching {
                 deviceRegistryStore?.registerFromSafFolder(
                     displayName = displayName.ifBlank { "CIFS" },
@@ -212,7 +216,14 @@ class SourceRegistry(
                     treeIdOrPath = doc,
                     authority = auth,
                     treeUriString = uriStr,
-                    isLegacyPcDisk = legacyPc,
+                    isLegacyPcDisk = legacyPc && !forceTablet,
+                    windowsFolderPath = winPath,
+                    smbShareName = smbShare,
+                    forceKind = if (forceTablet) {
+                        com.renatizzi.photovideomanager.domain.device.DeviceKind.TABLET
+                    } else {
+                        null
+                    },
                 )
             }
         }
