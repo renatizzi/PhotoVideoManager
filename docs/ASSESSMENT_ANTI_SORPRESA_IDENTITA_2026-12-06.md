@@ -98,6 +98,69 @@ Finché H1/H2 non hanno recovery di prodotto, **è corretto non spingere** altri
 
 ## 7. Prossimi passi agente (senza APK)
 
-1. Completare inventario campo-per-campo (prefs/Room) nella matrice allegata (appendice sotto).  
+1. ~~Completare inventario campo-per-campo~~ → **Appendice A** (audit codice 6/12/2026).  
 2. Far firmare a Renato: OK metodo §3 + priorità H1/H2 nel LOCK censimento (`#7` root, `#8` identità≠IP).  
 3. Solo dopo: implementazione T1b con recovery “Ricollega” obbligatorio in acceptance.
+
+---
+
+## Appendice A — Inventario identità persistite (da codice)
+
+Catena critica: **UUID connessione CIFS → treeUri SAF → `seat_uri` / `lastTreeUri` / `opaqueLocator` / `rootKey`**.  
+Se l’UUID ruota senza un nuovo “Scegli cartella”, MediaManager resta con legami morti.
+
+### A.1 Device Registry — prefs `device_registry`
+
+| Campo | Ruolo | Invalidato da | Recovery oggi |
+|---|---|---|---|
+| `id` | Id profilo MM | Wipe MediaManager | No stesso id |
+| `rootKey` | `authority\|uuid` CIFS (o fallback sede) | Ricrea connessione CIFS / wipe app CIFS | No match automatico → nuovo profilo |
+| `lastTreeUri` | URI per EXTRA_INITIAL_URI | Revoke SAF / nuovo UUID CIFS | Parziale: ripeti pick |
+| `kind` / `displayName` | PC vs NAS / etichetta | Share rename / euristiche | Parziale |
+
+### A.2 Sede Catalogo — prefs `pvm_catalog_seat`
+
+| Campo | Ruolo | Invalidato da | Recovery oggi |
+|---|---|---|---|
+| `seat_uri` | Tree sede | Revoke / nuovo UUID CIFS / wipe CIFS | Manuale: Ripeti cartella / Apri CIFS |
+| `seat_windows_folder` | Path UI `C:\…` | Cambio lettera disco | No auto |
+| `seat_catalog_name` | Nome share/Catalogo | Share rinominata sul PC | Parziale |
+| `seat_device_profile_id` | Link al registry | rootKey/profilo nuovo | Dual-write parziale |
+| `hub_device_id` | Id sync di questo telefono | Wipe MM | Nuovo id |
+| Online/Offline | Solo probe su `seat_uri` | PC spento / URI morto | Non ripara il binding |
+
+### A.3 Binding etichette PC — prefs `pvm_pc_catalog_shares`
+
+| Campo | Ruolo | Invalidato da | Recovery oggi |
+|---|---|---|---|
+| `shares` | Nomi share “PC” | Rename share | Solo ri-Attiva |
+| `pc_disk_connections` | `rootKey → C:\…` | Nuovo UUID / lettera disco | Parziale, no repair IP |
+| `pc_seat_tree_uri` / folder | Ultima sede PC | Come `seat_uri` | No auto |
+
+### A.4 Fonti Acquisisci — Room `pvm_catalog.db`
+
+| Campo | Ruolo | Invalidato da | Recovery oggi |
+|---|---|---|---|
+| `opaqueLocator` (location/copie) | URI SAF fonte/file | Revoke / nuovo UUID CIFS | No rewrite → UNAVAILABLE; `+` di nuovo (rischio duplicati) |
+| `availability` | Cache Online fonte | Wi‑Fi / PC sleep | Sì, refresh |
+| Permessi persistenti Android | Grant su tree | Revoke / clear storage | Re-pick |
+
+### A.5 Solo in bozza Setup (non dopo Attiva)
+
+| Campo | Note |
+|---|---|
+| `pc_host_ip` in `pvm_wizard_draft` | IP **solo durante** il wizard; dopo Attiva **non** resta in MediaManager — resta nell’app CIFS |
+| Password SMB | Mai in prefs MM; solo CIFS app / bundle di sessione |
+
+### A.6 Cheat sheet eventi (conferma H1/H2)
+
+| Evento | Cosa si rompe | Recovery MM oggi |
+|---|---|---|
+| Cambio IP | Connessione in CIFS; Offline in MM | Manuale in CIFS + Ripeti cartella; **no** update IP da MM |
+| Ricrea connessione CIFS | Nuovo UUID → tutti i tree/rootKey vecchi | Nuovo pick; profilo vecchio orfano |
+| Solo Wi‑Fi down | Offline temporaneo | Probe torna se URI ancora valido |
+| Wipe solo MediaManager | Prefs+Room; CIFS intatto | Re-setup; ri-bind SAF |
+| Wipe/reinstall CIFS | Tutti gli URI/uuid | Ricrea connessione + Ripeti cartella / `+` |
+| Rename share / cambio lettera | Etichette/path UI | Manuale / re-Attiva |
+
+**Conclusione audit:** dopo Attiva, MediaManager **non** conserva l’IP come campo proprio; conserva URI/uuid. Il problema grosso resta: **ponte CIFS (IP+uuid) fuori controllo** + **nessun riaggancio logico** quando quel ponte si spezza.
