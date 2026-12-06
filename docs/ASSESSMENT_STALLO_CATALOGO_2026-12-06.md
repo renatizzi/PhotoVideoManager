@@ -45,11 +45,22 @@
 |---|---|---|
 | Creare sede PC (prima volta) | Parziale | USB→script→CIFS→Salva; molti KO storici |
 | Riconoscere sede PC già attiva (senza rifare USB) | KO recente (110) / fix teorico 111 | Renato: «Catalogo non ancora riconosciuto» — non chiuso in prova |
-| Usare il telefono stesso come **sorgente** foto | Possibile in teoria (SAF locale) | Non c’è flusso dedicato “questo telefono → sede PC” guidato e stabile |
-| Altri dispositivi stesso utente | Solo se raggiungibili via CIFS/SAF sul telefono che opera | Il telefono è il cliente; non c’è peer-to-peer tra telefoni |
+| Usare il telefono stesso come **sorgente** foto | **Funziona in codice** (`+` → Questo dispositivo) | Manca UX dedicata/stabile; Importa scrive nell’archivio personale locale, non «nella cartella sede» |
+| Altri telefoni dello stesso utente | **Assente by design** | Nessun peer; solo intermediario PC/NAS/Drive (`GUIDA_ALTRO_DISPOSITIVO_MOBILE`) |
 | Online/Offline sede | Proxy di probe fascicolo su CIFS | Offline ≠ “credenziali cancellate”; confonde sempre |
+| CONFERMA / Importa con sede Offline | **Apribile** se sede ancora *configurata* | Dipende dalla disponibilità di **ogni fonte**, non dal probe sede; Offline sede blocca soprattutto **Aggiorna** H1 |
 
-**Conclusione casi 1–2:** il codice **non** realizza ancora in modo affidabile il contratto “sede qui / sorgenti là”. Serve un modello operativo esplicito (vedi §6), non un altro micro-patch sul wizard.
+**Conclusione casi 1–2:** PC/NAS/Drive come sorgenti sono raggiungibili **solo** via SAF/CIFS manuale (`+`); il telefono-installazione come fonte con sede PC **esiste** nel percorso `+`, ma l’esperienza «Catalogo riconosciuto + zero ricicli Setup» no. Serve un modello operativo esplicito (vedi §6), non un altro micro-patch sul wizard.
+
+### 3.1 Chiarimenti architetturali (multi-agente)
+
+Fonti: [Assess Catalog seat architecture](bc-edc5ec80-f391-5092-a848-c16ed0eef32f), [Assess Acquisisci vs seat](bc-e198b00d-4a05-507b-8bf2-0bf3924061ab), [Assess Setup UX and templates](bc-1b5b8604-66f5-5023-9555-0492013772f7), [Assess process and stall causes](bc-754baa3c-bece-5114-b76a-fae8b2acec3f).
+
+1. **Sede ≠ sorgente.** La sede ospita il fascicolo H1 (`catalog_hub.json` / hub locale). Le foto si acquisiscono da tree registrate con `+`. Confondere i due produce la richiesta «il Catalogo non è riconosciuto» quando in realtà manca Online sulla sede *oppure* riparte il wizard USB.  
+2. **Etichetta PC/NAS in Acquisisci non legge il Device Registry.** Arriva da `SourceRegistry.deviceLabelFor` + `SafPathLabels` (share/disk/sede ricordata). Il registry serve F2/F3 (riuso / `EXTRA_INITIAL_URI`).  
+3. **«Catalogo non riconosciuto» non è una stringa UI:** mappa a riga assente, Offline/Non verificabile, etichetta NAS al posto di PC, o Setup che ignora il PC noto.  
+4. **Template storici** (BT REV5–9, USB-only, path `MediaManager`) non coprono `DEVICE_KNOWN` × modifica sede × disco esterno; in-app si apre solo `Guida_Setup_Catalogo_USB_ONLY.pdf` mentre REV9 resta negli asset inutilizzato.  
+5. **Processo:** l’assessment 0.16.101 aveva bloccato Fase B finché A non era chiusa; A non si è chiusa (catena 101→111 + F0–F3), quindi H1/Componi restano indietro *per design del gate*.
 
 ---
 
@@ -110,11 +121,12 @@ Ordinate per peso sullo stallo:
 
 1. Riga Catalogo: `PC Windows C:\Nome` (o NAS) + Online **senza** rifare USB.  
 2. Modifica sede / Continua su PC già attivo → **solo** Scegli cartella / conferma, non script.  
-3. Acquisisci può aggiungere **questo telefono** e altre tree; Importa scrive copie/metadati coerenti con sede remota (H1 Aggiorna resta tranche successiva se serve rete).
+3. Acquisisci può aggiungere **questo telefono** e altre tree; CONFERMA/Importa funzionano sulle fonti AVAILABLE (copie nell’archivio personale del telefono).  
+4. **Aggiorna Catalogo** (fascicolo sede) richiede sede Online — tranche S3, non S1.
 
 ### 6.4 Fuori scope stabilizzazione (esplicito)
 
-- SMB nativo in-app; F4 riclassifica legacy; Componi/album; peer discovery LAN; Multi-user famiglia.
+- SMB nativo in-app; F4 riclassifica legacy; Componi/album; peer discovery LAN / altri telefoni come fonti dirette; Multi-user famiglia.
 
 ---
 
@@ -161,3 +173,14 @@ Ordinate per peso sullo stallo:
 2. **OK / KO** sul contratto casi 1–2 (§6).  
 3. **OK / KO** sul template PDF (pagine e flussi) — eventuali correzioni solo sul PDF.  
 4. Solo dopo 1–3: autorizzare **Tranche S1** (niente F3/F4/altre feature nel mezzo).
+
+---
+
+## 10. Appendice — prerequisiti baseline (da non rifare)
+
+1. **Un contratto sede congelato** (path, hub, display, PC vs NAS) — niente flip LOCK-on/LOCK-off.  
+2. **Un owner di identità** (sede *oppure* registry come verità; dual-write solo con fine migratoria).  
+3. **Chiudere o abbandonare esplicitamente** LOCK con esito vuoto prima di aprirne altri.  
+4. **Una APK multi-caso** (W1 locale, W2 PC, NAS, Drive) — non tre bump al giorno.  
+5. **Template-first** (questo PDF casistica) → poi codice.  
+6. Solo allora Fase B Nota (H1 stress) / W3–W4 honesty.
