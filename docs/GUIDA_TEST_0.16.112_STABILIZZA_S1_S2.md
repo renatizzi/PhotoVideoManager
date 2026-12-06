@@ -1,47 +1,81 @@
-# Guida telefono — 0.16.112-preview (S1+S2, una sessione)
+# Richiesta di test telefono — 0.16.112-preview
 
-**Europe/Rome · 6/12/2026**  
-**Obiettivo:** una sola prova telefono per chiudere Setup «sede già attiva» + Acquisisci casi 1–2.  
-**Regola:** AGGIORNA APK (non disinstalla). Se un punto KO → stop, niente micro-ciclo.
-
-Riferimenti: `docs/CONTRATTO_SEDE_CATALOGO_S0.md` · PDF casistica tablet · assessment stallo.
-
----
-
-## Prima (agente, già fatto)
-
-- [x] Unit: `SetupSeatStatusSteps` · `WizardStepChrome` SEAT_STATUS  
-- [x] `assembleDebug` → APK `0.16.112-preview`  
-- [x] PDF tablet-ready in `docs/reference/`
+**Data:** 6/12/2026 (Europe/Rome)  
+**Versione da installare:** `0.16.112-preview` (`versionCode` **153**)  
+**APK:** artifact `MediaManager-0.16.112-preview-vc153-debug.apk` (o `consegna-telefono.bat` sul PC)  
+**Riferimenti:** `docs/CONTRATTO_SEDE_CATALOGO_S0.md` · PDF casistica tablet · assessment stallo
 
 ---
 
-## Sessione telefono (max 5 tocchi utili)
+## Scheda richiesta (obbligatoria)
 
-### A — S1 Setup sede già attiva (PC Online)
-
-1. AGGIORNA a `0.16.112-preview`.  
-2. Acquisisci → tap riga Catalogo (sede PC già TEST/Online).  
-3. **OK se** prima schermata = **Stato della sede** (Online), **non** Avvio USB.  
-4. Esc → torna. Opzionale: «Ripeti scelta cartella» → ramo corto / Scegli cartella, **non** checklist USB.
-
-### B — S2 Caso 2 (telefono come fonte)
-
-5. Acquisisci → `+` → testo «Catalogo resta sul PC…» e voce **Su questo telefono (sorgente)**.  
-6. Scegli cartella foto locale → CONFERMA (se hai tempo: Importa). **OK se** fonte compare e non chiede Setup.
-
-### C — (solo se sede locale disponibile) Caso 1
-
-7. Con sede locale Online: `+` mostra testo standard + PC/NAS/Drive; Importa da fonte remota già collegata.
+| Campo | Valore |
+|---|---|
+| **Disinstallare la versione precedente?** | **No.** Solo **AGGIORNA** / installa sopra (mantieni sede TEST su PC e fonti già collegate). |
+| **Dispositivo** | **Uno solo:** il telefono/tablet dove gira già MediaManager con sede Catalogo **PC** Online (es. TEST su `C:\`). Non serve un secondo device. |
+| **Quante sessioni** | **1** sessione. |
+| **Quante volte ripetere ogni punto** | **1 volta** ciascuno. Se OK non ripetere. Se KO → stop (non riprovare «per vedere»). |
+| **Cosa testare** | Solo i **2 punti obbligatori** sotto (A, B). Il punto C è opzionale / N/D. |
+| **Fuori scope** | Non rifare Setup USB, non creare sede nuova, non stress Aggiorna H1, non NAS/Cloud se non già pronti. |
 
 ---
 
-## Esito
+## Preparazione (una volta)
 
-| # | Esito | Nota |
-|---|---|---|
-| A | OK / KO | |
-| B | OK / KO | |
-| C | OK / KO / N/D | |
+1. Sul PC: prendi APK `0.16.112-preview` (vc 153).  
+2. Sul telefono: **AGGIORNA** (non disinstallare).  
+3. Apri MediaManager → controlla in Acquisisci che la riga Catalogo mostri ancora la sede PC (es. TEST) — anche se Offline o «non verificabile», va bene per partire; l’atteso Online è nel punto A.  
+4. Wi‑Fi / CIFS come di consueto quando la sede PC è raggiungibile.
 
-KO → una diagnosi agente + **una** build correttiva. Vietato 0.16.113 “speranza”.
+---
+
+## Punto A — Setup «sede già attiva» (obbligatorio · 1 volta)
+
+| | |
+|---|---|
+| **Obiettivo** | Con sede PC già presente, Setup non riparte da USB. |
+| **Procedura** | 1) Acquisisci → tap sulla **riga Catalogo**. 2) Leggi titolo/sottotitolo della prima schermata. 3) Tocca **Esc**. |
+| **Risultato atteso** | Prima schermata = **«Stato della sede»** con Catalogo + riga PC Online (o Offline se CIFS spento). **Non** «Avvio procedura» e **non** checklist/USB. Esc torna ad Acquisisci. |
+| **Segnali di errore (KO)** | Prima schermata = Avvio / USB / «Verifica disponibilità» / script; oppure app crash. |
+| **Riscontro** | `A OK` oppure `A KO` + cosa hai visto al posto di «Stato della sede» (una riga). |
+
+**Opzionale subito dopo A (solo se A OK e hai 30 secondi):** da Stato sede → **Ripeti scelta cartella** → deve aprire ramo corto / Scegli cartella, **non** USB. Poi Indietro/Esc. Annota solo se KO.
+
+---
+
+## Punto B — Acquisisci caso 2, telefono come sorgente (obbligatorio · 1 volta)
+
+| | |
+|---|---|
+| **Obiettivo** | Con sede sul PC, il `+` presenta il telefono come sorgente (non chiede Setup). |
+| **Procedura** | 1) Acquisisci → `+`. 2) Leggi il testo del dialog e la prima voce. 3) Tocca **Su questo telefono (sorgente)** (o equivalente). 4) Scegli una cartella foto locale già nota. 5) Se la fonte compare in elenco: **CONFERMA** (Importa solo se già abituato e veloce). |
+| **Risultato atteso** | Testo che il Catalogo resta sul PC/NAS; voce telefono come **sorgente**; dopo la scelta cartella la fonte compare; **nessuna** richiesta di rifare Setup USB. |
+| **Segnali di errore (KO)** | Testo generico senza «sorgente»; manca la voce telefono; si apre Setup/USB; crash. |
+| **Riscontro** | `B OK` oppure `B KO` + cosa mancava (testo / voce / Setup forzato). |
+
+---
+
+## Punto C — Caso 1 sede locale (opzionale · 0 o 1 volta)
+
+Solo se **già** hai (o puoi passare a) una sede **locale** Online sullo stesso telefono **senza** distruggere la prova A/B. Altrimenti segna **C N/D**.
+
+| | |
+|---|---|
+| **Obiettivo** | Con sede sul telefono, `+` offre PC/NAS/Drive come fonti. |
+| **Procedura** | Acquisisci → `+` → verifica testo standard e voci PC/NAS/Drive. |
+| **Risultato atteso** | Dialog «Da dove vuoi prendere le foto?» con PC / NAS / Drive (e questo dispositivo). |
+| **Riscontro** | `C OK` / `C KO` / `C N/D`. |
+
+---
+
+## Come rispondere (copia-incolla)
+
+```
+112 · dispositivo: <modello>
+Install: AGGIORNA vc153
+A: OK | KO — …
+B: OK | KO — …
+C: OK | KO | N/D — …
+```
+
+**Regola post-KO:** un solo messaggio di riscontro; non ripetere i passi. L’agente fa diagnosi + al massimo **una** build correttiva.
