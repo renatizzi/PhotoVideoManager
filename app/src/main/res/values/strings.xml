@@ -130,6 +130,11 @@
     <string name="acquisisci_add_this_device">Su questo telefono o tablet</string>
     <string name="acquisisci_add_pc">Su un PC o notebook</string>
     <string name="acquisisci_add_drive">Su Google Drive (o cloud)</string>
+    <string name="acquisisci_add_other_mobile">Su un altro tablet o telefono</string>
+    <string name="acquisisci_add_other_mobile_tip">MediaManager non collega un altro mobile in Wi‑Fi diretto. Copia le foto del Tablet (o altro telefono) su PC, Disco di rete o Drive; poi tocca «Scegli cartella» su quella copia. Stesso flusso per foto da Tablet con sede su questo telefono.</string>
+    <string name="acquisisci_add_other_mobile_via_pc">Le foto sono già sul PC</string>
+    <string name="acquisisci_add_other_mobile_via_nas">Le foto sono già sul Disco di rete</string>
+    <string name="acquisisci_add_other_mobile_via_drive">Le foto sono già su Drive</string>
     <string name="acquisisci_add_nas">Su un disco di rete o NAS</string>
     <string name="acquisisci_add_drive_tip">Nel selettore cartelle apri Google Drive e scegli la cartella delle foto. Dopo la conferma può servire qualche secondo: resta in Acquisisci finché compare in elenco.</string>
     <string name="acquisisci_add_source_wait">Aggiornamento elenco in corso…</string>

@@ -134,7 +134,8 @@ Ordinate per peso sullo stallo:
 
 **Gate zero (questa pausa):**  
 - [x] Renato approva questo assessment + template PDF (`docs/reference/PVM_Template_Setup_Catalogo_Casistica_v1.*`) — 6/12/2026: procedi come proposto, PDF tablet, grandi passi, pochi test telefono  
-- [x] PDF tablet-ready; implementazione S1+S2 in tranche unica `0.16.112-preview`
+- [x] PDF tablet-ready; implementazione S1+S2 in `0.16.112-preview`  
+- [x] **KO campo 112:** sede `C:\TEST` Offline dopo AGGIORNA → percorso abandoned; contratto vigente = `docs/MATRICE_CASI_SEDE_SORGENTE_2026-12-06.md` (4 casi, install ex novo, T1 Caso 1 = `0.16.113`)
 
 **Tranche S0 — Congelare modello (solo docs/contratti/test harness, minimo codice se serve fixture)**  
 - Un documento “Stato sede” leggibile: kind, path display, tree presente?, hub path, Online.  
