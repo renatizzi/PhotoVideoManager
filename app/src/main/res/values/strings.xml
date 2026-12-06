@@ -171,6 +171,32 @@
     <string name="hub_wizard_entry">Setup Catalogo personale</string>
     <string name="config_setup_catalogo">Setup Catalogo personale</string>
     <string name="config_setup_catalogo_hint">Scegli dove tenere il Catalogo (telefono, PC, Drive o NAS) e completa i passi guidati. Tocca qui per aprire.</string>
+    <string name="config_device_census">I miei dispositivi</string>
+    <string name="config_device_census_hint">Fase 2–3: censisci PC (per disco), NAS e Tablet. Poi Acquisisci parte solo da dispositivi già noti. Ricollega se cambia IP o CIFS.</string>
+
+    <!-- Censimento dispositivi (LOCK dopo 113) -->
+    <string name="device_census_title">I miei dispositivi</string>
+    <string name="device_census_intro">Dove hai le foto da portare nel Catalogo. Ogni disco PC è una connessione separata. Condividi dalla root del disco (C:\\, D:\\, …).</string>
+    <string name="device_census_seat_ok">Fase 1 ok — sede Catalogo: %1$s</string>
+    <string name="device_census_seat_missing">Fase 1 incompleta: configura prima dove tenere il Catalogo.</string>
+    <string name="device_census_section_pc">PC / notebook (per disco)</string>
+    <string name="device_census_section_nas">Disco di rete / NAS</string>
+    <string name="device_census_section_tablet">Tablet (cartella di incontro)</string>
+    <string name="device_census_empty_pc">Nessun disco PC censito. Aggiungi C: o D: dalla root condivisa.</string>
+    <string name="device_census_empty_nas">Nessun NAS censito.</string>
+    <string name="device_census_empty_tablet">Nessun Tablet censito. Scegli la cartella di incontro sul PC/NAS o locale.</string>
+    <string name="device_census_add">Aggiungi / aggiorna dispositivo</string>
+    <string name="device_census_add_body">Stessa filiera della fase 2. Via A: connessione CIFS già pronta → Scegli cartella. Via B: apri CIFS, condividi dalla root del disco, poi Scegli cartella.</string>
+    <string name="device_census_add_tablet">Cartella di incontro Tablet</string>
+    <string name="device_census_reconnect">Ricollega CIFS</string>
+    <string name="device_census_phase3_ok">Primo censimento terminato. Puoi andare ad Acquisisci.</string>
+    <string name="device_census_phase3_wait">Aggiungi almeno un dispositivo sorgente per chiudere la fase 3.</string>
+    <string name="device_census_go_acquire">Vai ad Acquisisci</string>
+    <string name="acquisisci_add_tablet">Su un Tablet (cartella di incontro)</string>
+    <string name="acquisisci_add_tablet_known_body">Tablet già censito: «%1$s». Tocca «Scegli cartella» sulla cartella di incontro. Se la connessione è morta, usa Ricollega in «I miei dispositivi».</string>
+    <string name="acquisisci_add_tablet_new_body">Prima volta: scegli la cartella di incontro (sul PC, NAS o locale) dove copie le foto del Tablet. Poi in Acquisisci riusi questo profilo Tablet.</string>
+    <string name="acquisisci_add_pc_pick_disk">Quale disco PC?</string>
+    <string name="acquisisci_open_device_census">I miei dispositivi / Ricollega</string>
 
     <!-- E0 Avvio procedura (sostituisce Imposta/Modifica) -->
     <string name="hub_s0_question">Avvio procedura</string>

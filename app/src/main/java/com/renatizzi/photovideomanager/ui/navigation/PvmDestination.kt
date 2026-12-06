@@ -9,6 +9,8 @@ sealed class PvmDestination(val route: String) {
     data object Acquire : PvmDestination("organizza/acquire")
     data object CatalogSeatWizard : PvmDestination("organizza/acquire/catalog-seat")
     data object CatalogUpdate : PvmDestination("organizza/acquire/catalog-update")
+    /** Fase 2–3: censimento dispositivi sorgente + Ricollega. */
+    data object DeviceCensus : PvmDestination("config/device-census")
     data object SourceBrowse : PvmDestination("organizza/acquire/browse/{locationId}") {
         fun create(locationId: String) = "organizza/acquire/browse/$locationId"
     }

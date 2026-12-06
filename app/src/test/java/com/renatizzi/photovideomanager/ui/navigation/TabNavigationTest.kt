@@ -39,6 +39,7 @@ class TabNavigationTest {
     @Test
     fun tabForRoute_configSelectsConfigura() {
         assertEquals(ShellTab.CONFIGURA, tabForRoute("config"))
+        assertEquals(ShellTab.CONFIGURA, tabForRoute(PvmDestination.DeviceCensus.route))
     }
 
     @Test

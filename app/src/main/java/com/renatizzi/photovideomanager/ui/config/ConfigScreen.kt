@@ -20,6 +20,7 @@ import com.renatizzi.photovideomanager.R
 @Composable
 fun ConfigScreen(
     onOpenSetupCatalogo: () -> Unit = {},
+    onOpenDeviceCensus: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     Column(
@@ -43,6 +44,11 @@ fun ConfigScreen(
             title = stringResource(R.string.config_setup_catalogo),
             body = stringResource(R.string.config_setup_catalogo_hint),
             onClick = onOpenSetupCatalogo,
+        )
+        ConfigActionSection(
+            title = stringResource(R.string.config_device_census),
+            body = stringResource(R.string.config_device_census_hint),
+            onClick = onOpenDeviceCensus,
         )
         ConfigSection(
             title = stringResource(R.string.settings),

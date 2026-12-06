@@ -46,14 +46,24 @@ data class CensusUiState(
     val deviceAlias: String = "",
     /** Posizione del Catalogo (distinct dalle fonti Acquisisci). */
     val catalogSeatStatus: CatalogSeatStatus? = null,
-    /** LOCK F2: dispositivi censiti (Device Registry). */
+    /** LOCK F2 / censimento: dispositivi censiti (Device Registry). */
     val deviceProfiles: List<DeviceProfile> = emptyList(),
     val message: String? = null,
 ) {
+    /** Tutti i dischi PC censiti (non collassati in uno). */
+    val knownPcDevices: List<DeviceProfile>
+        get() = AcquisisciKnownDevices.knownForAcquire(deviceProfiles, DeviceKind.PC_WINDOWS)
+    val knownNasDevices: List<DeviceProfile>
+        get() = AcquisisciKnownDevices.knownForAcquire(deviceProfiles, DeviceKind.NAS)
+    val knownTabletDevices: List<DeviceProfile>
+        get() = AcquisisciKnownDevices.knownForAcquire(deviceProfiles, DeviceKind.TABLET)
+    /** Compat F2/F3: profilo più recente (Setup / hint singolo). */
     val knownPcDevice: DeviceProfile?
         get() = AcquisisciKnownDevices.primary(deviceProfiles, DeviceKind.PC_WINDOWS)
     val knownNasDevice: DeviceProfile?
         get() = AcquisisciKnownDevices.primary(deviceProfiles, DeviceKind.NAS)
+    val knownTabletDevice: DeviceProfile?
+        get() = AcquisisciKnownDevices.primary(deviceProfiles, DeviceKind.TABLET)
     /**
      * LOCK 107 CIFS #3: c’è già una tree CIFS/SAF (sede o profilo) → messaggio riuso,
      * anche se il kind NAS non è ancora censito.
