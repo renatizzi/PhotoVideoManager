@@ -71,7 +71,7 @@
 ## 3. Ordine di lavoro agente
 
 1. **T1 Caso 1 sede** — **chiusa OK** (0.16.113).  
-2. **T1b Censimento a monte** — LOCK `docs/LOCK_CENSIMENTO_A_MONTE_DOPO_113.md` (PC/NAS due vie A/B; Tablet = profilo + cartella di incontro; Acquisisci solo da dispositivi censiti). **Niente codice finché OK Renato.**  
+2. **T1b Censimento a monte** — LOCK `docs/LOCK_CENSIMENTO_A_MONTE_DOPO_113.md`: fasi **1 sede → 2 sorgenti → 3 primo censimento OK → 4 Acquisisci**; nuovo device = stessa filiera fase 2; share **root disco**; identità ≠ IP. **Niente codice finché OK Renato.**  
 3. **T1c** — ripeti solo i punti sorgente Caso 1 su wipe dopo T1b.  
 4. **T2 Caso 2** — sede PC C: da zero.  
 5. **T3 / T4** — NAS / Cloud come sede.
