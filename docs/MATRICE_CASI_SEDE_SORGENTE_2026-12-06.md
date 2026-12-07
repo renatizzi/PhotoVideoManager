@@ -27,7 +27,7 @@
 | **Sede** | Questo dispositivo (S25) |
 | **Sorgenti da poter aggiungere con `+`** | PC disco **C:** · PC disco **esterno D:** · Disco di rete · Cloud · **Tablet** (via PC/NAS/Cloud) |
 | **OK se** | Dopo Setup locale: riga Catalogo Online; ogni sorgente sopra si aggiunge e CONFERMA/Importa senza rifare Setup sede |
-| **Tranche** | **T1b** — `0.16.114-preview`: censimento a monte (fasi 1–4, multi-disco, Ricollega) su LOCK approvato; sede telefono già OK in 113 |
+| **Tranche** | **T1b CHIUSA KO** (`0.16.114`): `C:\TEST` vecchia non riconosciuta al punto 1 — stallo riconoscimento CIFS **non** chiuso da censimento/logicalKey; stop proposte automatiche |
 
 ### Caso 2 — Sede = PC (C:)
 
@@ -70,10 +70,8 @@
 
 ## 3. Ordine di lavoro agente
 
-1. **T1 Caso 1 sede** — **chiusa OK** (0.16.113).  
-2. **T1b Censimento a monte** — LOCK `docs/LOCK_CENSIMENTO_A_MONTE_DOPO_113.md`: fasi **1 sede → 2 sorgenti → 3 primo censimento OK → 4 Acquisisci**; nuovo device = stessa filiera fase 2; share **root disco**; identità ≠ IP. **Niente codice finché OK Renato.**  
-3. **T1c** — ripeti solo i punti sorgente Caso 1 su wipe dopo T1b.  
-4. **T2 Caso 2** — sede PC C: da zero.  
-5. **T3 / T4** — NAS / Cloud come sede.
+1. **T1 Caso 1 sede** — **chiusa OK** (0.16.113) solo sede telefono.  
+2. **T1b Censimento a monte** — **CHIUSA KO** (0.16.114): riconoscimento `C:\TEST` invariato; Renato ferma le proposte su questo stallo.  
+3. **T1c / T2 / T3 / T4** — **sospesi** finché Renato non riprende lui la direzione (niente cascade automatica).
 
-Fuori matrice finché T1b–T1c non verdi: H1 stress, peer Wi‑Fi Tablet, SMB nativo in-app.
+Fuori matrice: H1 stress, peer Wi‑Fi Tablet, SMB nativo in-app.

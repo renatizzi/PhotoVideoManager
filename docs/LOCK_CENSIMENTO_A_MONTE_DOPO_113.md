@@ -1,9 +1,10 @@
 # LOCK — Censimento a monte (dopo KO Caso 1 · 0.16.113)
 
-**Stato:** approvato  
+**Stato:** chiuso KO in prova `0.16.114-preview` (7/12/2026)  
 **Data:** 2026-12-06  
 **Richiesta / test di riferimento:** prova `0.16.113-preview` Caso 1 · S25 (wipe); follow-up flusso 4 fasi + root disco + IP/TEST  
 **Approvazione Renato:** 6/12/2026 — «Ok, procedi» (anti-sorpresa H1/H2 + Ricollega vincolanti)  
+**Esito prova:** Renato fermo al punto 1 — `C:\TEST` (vecchia) non riconosciuto; stessi problemi; **niente nuove proposte** su questo stallo.  
 
 **Blocco:** flusso operativo **1→2→3→4** (sede → sorgenti → primo censimento terminato → Acquisisci). Identità dispositivo **logica** (non IP). Share **root disco** per nuovi dischi.  
 **Dettaglio:** `docs/PROPOSTA_CENSIMENTO_A_MONTE_DOPO_113.md`  
@@ -37,11 +38,11 @@
 
 | # | OK / KO | Nota breve di Renato |
 |---|---------|----------------------|
-| 1 | | |
-| 2 | | |
-| 3 | | |
-| 4 | | |
-| 5 | | |
-| 6 | | |
-| 7 | | |
-| 8 | | |
+| 1 | **KO** | `C:\TEST` (vecchia) non riconosciuto; fermato qui |
+| 2 | — | non eseguito |
+| 3 | — | non eseguito |
+| 4 | — | non eseguito |
+| 5 | — | non eseguito |
+| 6 | — | non eseguito |
+| 7 | — | non eseguito |
+| 8 | — | non eseguito |
