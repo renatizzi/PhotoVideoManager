@@ -101,6 +101,7 @@ fun AcquisisciStaticScreen(
     onRemoveSource: (String) -> Unit = {},
     onOpenCatalogSeatWizard: () -> Unit = {},
     onOpenCatalogUpdate: () -> Unit = {},
+    onOpenDeviceCensus: () -> Unit = {},
     seatConfigured: Boolean = true,
     modifier: Modifier = Modifier,
 ) {
@@ -111,6 +112,9 @@ fun AcquisisciStaticScreen(
     var pcHelpOpen by remember { mutableStateOf(false) }
     var addDeviceOpen by remember { mutableStateOf(false) }
     var addTip by remember { mutableStateOf<String?>(null) }
+    var pendingKnownProfile by remember {
+        mutableStateOf<com.renatizzi.photovideomanager.domain.device.DeviceProfile?>(null)
+    }
     var pendingAddKind by remember {
         mutableStateOf(com.renatizzi.photovideomanager.domain.model.AcquisisciAddKind.UNKNOWN)
     }
@@ -341,8 +345,19 @@ fun AcquisisciStaticScreen(
             title = { Text(stringResource(R.string.acquisisci_add_device_title)) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    val seatKind = state.catalogSeatStatus?.kind
+                    val remoteSeat = seatKind == com.renatizzi.photovideomanager.domain.hub
+                        .CatalogSeatKind.PC_NOTEBOOK ||
+                        seatKind == com.renatizzi.photovideomanager.domain.hub
+                            .CatalogSeatKind.NETWORK_NAS ||
+                        seatKind == com.renatizzi.photovideomanager.domain.hub
+                            .CatalogSeatKind.CLOUD_DRIVE
                     Text(
-                        text = stringResource(R.string.acquisisci_add_device_body),
+                        text = if (remoteSeat) {
+                            stringResource(R.string.acquisisci_add_device_body_seat_remote)
+                        } else {
+                            stringResource(R.string.acquisisci_add_device_body)
+                        },
                         style = MaterialTheme.typography.bodyMedium,
                     )
                     TextButton(
@@ -353,14 +368,30 @@ fun AcquisisciStaticScreen(
                             launchPickFolder()
                         },
                         modifier = Modifier.fillMaxWidth(),
-                    ) { Text(stringResource(R.string.acquisisci_add_this_device)) }
+                    ) {
+                        Text(
+                            if (remoteSeat) {
+                                stringResource(R.string.acquisisci_add_this_device_as_source)
+                            } else {
+                                stringResource(R.string.acquisisci_add_this_device)
+                            },
+                        )
+                    }
                     TextButton(
                         onClick = {
                             addDeviceOpen = false
-                            // LOCK F2 #1: se PC già censito → riuso; altrimenti nuovo CIFS.
+                            // Censimento a monte: elenco dischi PC, non un solo “noto”.
                             pendingAddKind = com.renatizzi.photovideomanager.domain.model
                                 .AcquisisciAddKind.PC_WINDOWS
-                            addTip = if (state.knownPcDevice != null) "pc_known" else "pc_new"
+                            pendingKnownProfile = null
+                            addTip = when {
+                                state.knownPcDevices.size > 1 -> "pc_pick"
+                                state.knownPcDevices.size == 1 -> {
+                                    pendingKnownProfile = state.knownPcDevices.first()
+                                    "pc_known"
+                                }
+                                else -> "pc_new"
+                            }
                         },
                         modifier = Modifier.fillMaxWidth(),
                     ) { Text(stringResource(R.string.acquisisci_add_pc)) }
@@ -369,9 +400,9 @@ fun AcquisisciStaticScreen(
                             addDeviceOpen = false
                             pendingAddKind = com.renatizzi.photovideomanager.domain.model
                                 .AcquisisciAddKind.NETWORK_NAS
-                            // LOCK 107 CIFS #3: CIFS già usata (sede/profilo) → messaggio riuso.
+                            pendingKnownProfile = state.knownNasDevices.firstOrNull()
                             addTip = when {
-                                state.knownNasDevice != null -> "nas_known"
+                                state.knownNasDevices.isNotEmpty() -> "nas_known"
                                 state.hasReusableCifsConnection -> "nas_cifs_ready"
                                 else -> "nas"
                             }
@@ -387,6 +418,34 @@ fun AcquisisciStaticScreen(
                         },
                         modifier = Modifier.fillMaxWidth(),
                     ) { Text(stringResource(R.string.acquisisci_add_drive)) }
+                    TextButton(
+                        onClick = {
+                            addDeviceOpen = false
+                            pendingAddKind = com.renatizzi.photovideomanager.domain.model
+                                .AcquisisciAddKind.TABLET
+                            pendingKnownProfile = state.knownTabletDevices.firstOrNull()
+                            addTip = if (state.knownTabletDevices.isNotEmpty()) {
+                                "tablet_known"
+                            } else {
+                                "tablet_new"
+                            }
+                        },
+                        modifier = Modifier.fillMaxWidth(),
+                    ) { Text(stringResource(R.string.acquisisci_add_tablet)) }
+                    TextButton(
+                        onClick = {
+                            addDeviceOpen = false
+                            addTip = "other_mobile"
+                        },
+                        modifier = Modifier.fillMaxWidth(),
+                    ) { Text(stringResource(R.string.acquisisci_add_other_mobile)) }
+                    TextButton(
+                        onClick = {
+                            addDeviceOpen = false
+                            onOpenDeviceCensus()
+                        },
+                        modifier = Modifier.fillMaxWidth(),
+                    ) { Text(stringResource(R.string.acquisisci_open_device_census)) }
                 }
             },
             confirmButton = {},
@@ -402,15 +461,28 @@ fun AcquisisciStaticScreen(
         val tipKind = addTip
         val catalogHint = state.catalogSeatStatus?.catalogName?.ifBlank { null }
             ?: stringResource(R.string.hub_avvio_name_default)
-        val knownPc = state.knownPcDevice
-        val knownNas = state.knownNasDevice
+        val knownPc = pendingKnownProfile
+            ?.takeIf { it.kind == com.renatizzi.photovideomanager.domain.device.DeviceKind.PC_WINDOWS }
+            ?: state.knownPcDevice
+        val knownNas = pendingKnownProfile
+            ?.takeIf { it.kind == com.renatizzi.photovideomanager.domain.device.DeviceKind.NAS }
+            ?: state.knownNasDevice
+        val knownTablet = pendingKnownProfile
+            ?.takeIf { it.kind == com.renatizzi.photovideomanager.domain.device.DeviceKind.TABLET }
+            ?: state.knownTabletDevice
         val knownLabel = when (tipKind) {
-            "pc_known" -> knownPc?.displayName?.ifBlank { null } ?: catalogHint
+            "pc_known" ->
+                knownPc?.let {
+                    com.renatizzi.photovideomanager.domain.device.AcquisisciKnownDevices.diskLabel(it)
+                } ?: catalogHint
             "nas_known" -> knownNas?.displayName?.ifBlank { null } ?: "NAS"
+            "tablet_known" -> knownTablet?.displayName?.ifBlank { null } ?: "Tablet"
             else -> catalogHint
         }
         val tipText = when (tipKind) {
+            "other_mobile" -> stringResource(R.string.acquisisci_add_other_mobile_tip)
             "drive" -> stringResource(R.string.acquisisci_add_drive_tip)
+            "pc_pick" -> stringResource(R.string.acquisisci_add_pc_pick_disk)
             "pc_known" -> stringResource(R.string.acquisisci_add_pc_known_body, knownLabel)
             "pc_new", "pc_direct", "pc_ready" ->
                 stringResource(R.string.acquisisci_add_pc_new_body, catalogHint)
@@ -420,18 +492,21 @@ fun AcquisisciStaticScreen(
             )
             "nas_known" -> stringResource(R.string.acquisisci_add_nas_known_body, knownLabel)
             "nas_cifs_ready" -> stringResource(R.string.acquisisci_add_nas_cifs_ready_body)
+            "tablet_known" -> stringResource(R.string.acquisisci_add_tablet_known_body, knownLabel)
+            "tablet_new" -> stringResource(R.string.acquisisci_add_tablet_new_body)
             else -> stringResource(R.string.acquisisci_add_nas_tip)
         }
         val tipTitle = when (tipKind) {
+            "other_mobile" -> stringResource(R.string.acquisisci_add_other_mobile)
             "drive" -> stringResource(R.string.acquisisci_add_drive)
-            "pc_known", "pc_new", "pc_ready", "pc_need_setup", "pc_direct" ->
+            "tablet_known", "tablet_new" -> stringResource(R.string.acquisisci_add_tablet)
+            "pc_known", "pc_new", "pc_ready", "pc_need_setup", "pc_direct", "pc_pick" ->
                 stringResource(R.string.acquisisci_add_pc_direct_title)
             else -> stringResource(R.string.acquisisci_add_nas)
         }
-        // LOCK F2: device noto → CIFS non obbligatorio; nuovo → Apri CIFS disponibile.
         val showOpenCifs = tipKind == "nas" || tipKind == "pc_new" || tipKind == "pc_direct" ||
             tipKind == "pc_ready" || tipKind == "pc_known" || tipKind == "nas_known" ||
-            tipKind == "nas_cifs_ready"
+            tipKind == "nas_cifs_ready" || tipKind == "tablet_new"
         val openCifsLabel = when (tipKind) {
             "pc_known" -> stringResource(R.string.acquisisci_add_pc_new_cifs)
             "nas_known", "nas_cifs_ready" -> stringResource(R.string.acquisisci_add_nas_new_cifs)
@@ -440,44 +515,144 @@ fun AcquisisciStaticScreen(
         val initialUri = when (tipKind) {
             "pc_known" -> parseProfileTreeUri(knownPc?.lastTreeUri)
             "nas_known" -> parseProfileTreeUri(knownNas?.lastTreeUri)
+            "tablet_known" -> parseProfileTreeUri(knownTablet?.lastTreeUri)
             else -> null
         }
         AlertDialog(
-            onDismissRequest = { addTip = null },
+            onDismissRequest = {
+                addTip = null
+                pendingKnownProfile = null
+            },
             title = { Text(tipTitle) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(tipText)
-                    if (showOpenCifs) {
+                    if (tipKind == "pc_pick") {
+                        state.knownPcDevices.forEach { profile ->
+                            TextButton(
+                                onClick = {
+                                    pendingKnownProfile = profile
+                                    pendingAddKind = com.renatizzi.photovideomanager.domain.model
+                                        .AcquisisciAddKind.PC_WINDOWS
+                                    addTip = "pc_known"
+                                },
+                                modifier = Modifier.fillMaxWidth(),
+                            ) {
+                                Text(
+                                    com.renatizzi.photovideomanager.domain.device
+                                        .AcquisisciKnownDevices.diskLabel(profile),
+                                )
+                            }
+                        }
+                        TextButton(
+                            onClick = {
+                                pendingKnownProfile = null
+                                addTip = "pc_new"
+                            },
+                            modifier = Modifier.fillMaxWidth(),
+                        ) { Text(stringResource(R.string.acquisisci_add_pc_new_cifs)) }
+                        TextButton(
+                            onClick = {
+                                addTip = null
+                                onOpenDeviceCensus()
+                            },
+                            modifier = Modifier.fillMaxWidth(),
+                        ) { Text(stringResource(R.string.acquisisci_open_device_census)) }
+                    } else if (tipKind == "other_mobile") {
+                        TextButton(
+                            onClick = {
+                                pendingAddKind = com.renatizzi.photovideomanager.domain.model
+                                    .AcquisisciAddKind.TABLET
+                                pendingKnownProfile = state.knownTabletDevices.firstOrNull()
+                                addTip = if (state.knownTabletDevices.isNotEmpty()) {
+                                    "tablet_known"
+                                } else {
+                                    "tablet_new"
+                                }
+                            },
+                            modifier = Modifier.fillMaxWidth(),
+                        ) { Text(stringResource(R.string.acquisisci_add_tablet)) }
+                        TextButton(
+                            onClick = {
+                                pendingAddKind = com.renatizzi.photovideomanager.domain.model
+                                    .AcquisisciAddKind.PC_WINDOWS
+                                pendingKnownProfile = null
+                                addTip = when {
+                                    state.knownPcDevices.size > 1 -> "pc_pick"
+                                    state.knownPcDevices.size == 1 -> {
+                                        pendingKnownProfile = state.knownPcDevices.first()
+                                        "pc_known"
+                                    }
+                                    else -> "pc_new"
+                                }
+                            },
+                            modifier = Modifier.fillMaxWidth(),
+                        ) { Text(stringResource(R.string.acquisisci_add_other_mobile_via_pc)) }
+                        TextButton(
+                            onClick = {
+                                pendingAddKind = com.renatizzi.photovideomanager.domain.model
+                                    .AcquisisciAddKind.NETWORK_NAS
+                                pendingKnownProfile = state.knownNasDevices.firstOrNull()
+                                addTip = when {
+                                    state.knownNasDevices.isNotEmpty() -> "nas_known"
+                                    state.hasReusableCifsConnection -> "nas_cifs_ready"
+                                    else -> "nas"
+                                }
+                            },
+                            modifier = Modifier.fillMaxWidth(),
+                        ) { Text(stringResource(R.string.acquisisci_add_other_mobile_via_nas)) }
+                        TextButton(
+                            onClick = {
+                                pendingAddKind = com.renatizzi.photovideomanager.domain.model
+                                    .AcquisisciAddKind.CLOUD_DRIVE
+                                addTip = "drive"
+                            },
+                            modifier = Modifier.fillMaxWidth(),
+                        ) { Text(stringResource(R.string.acquisisci_add_other_mobile_via_drive)) }
+                    } else if (showOpenCifs) {
                         OutlinedButton(
                             onClick = { openCifsHelper() },
                             modifier = Modifier.fillMaxWidth(),
                         ) {
                             Text(openCifsLabel)
                         }
+                        TextButton(
+                            onClick = {
+                                addTip = null
+                                onOpenDeviceCensus()
+                            },
+                            modifier = Modifier.fillMaxWidth(),
+                        ) { Text(stringResource(R.string.acquisisci_open_device_census)) }
                     }
                 }
             },
             confirmButton = {
-                Button(
-                    onClick = {
-                        addTip = null
-                        launchPickFolder(initialUri)
-                    },
-                ) {
-                    Text(
-                        if (tipKind == "pc_known" || tipKind == "nas_known" ||
-                            tipKind == "nas_cifs_ready"
-                        ) {
-                            stringResource(R.string.acquisisci_add_choose_known_folder)
-                        } else {
-                            stringResource(R.string.acquisisci_da_pc_choose)
+                if (tipKind != "other_mobile" && tipKind != "pc_pick") {
+                    Button(
+                        onClick = {
+                            addTip = null
+                            launchPickFolder(initialUri)
                         },
-                    )
+                    ) {
+                        Text(
+                            if (tipKind == "pc_known" || tipKind == "nas_known" ||
+                                tipKind == "nas_cifs_ready" || tipKind == "tablet_known"
+                            ) {
+                                stringResource(R.string.acquisisci_add_choose_known_folder)
+                            } else {
+                                stringResource(R.string.acquisisci_da_pc_choose)
+                            },
+                        )
+                    }
                 }
             },
             dismissButton = {
-                TextButton(onClick = { addTip = null }) {
+                TextButton(
+                    onClick = {
+                        addTip = null
+                        pendingKnownProfile = null
+                    },
+                ) {
                     Text(stringResource(R.string.importa_annulla))
                 }
             },

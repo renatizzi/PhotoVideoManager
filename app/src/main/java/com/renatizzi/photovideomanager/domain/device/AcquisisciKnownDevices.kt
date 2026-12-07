@@ -4,23 +4,36 @@ import com.renatizzi.photovideomanager.domain.hub.CatalogSeat
 import com.renatizzi.photovideomanager.domain.hub.CatalogSeatKind
 
 /**
- * Scelta del profilo censito da usare in Acquisisci + (LOCK F2)
+ * Scelta dei profili censiti da usare in Acquisisci + (LOCK F2 / censimento a monte)
  * e Setup Catalogo (LOCK F3).
  * Pure Kotlin — unit-testabile senza Android.
+ *
+ * Più dischi sullo stesso PC = più profili (logicalKey distinti); non collassare in uno.
  */
 object AcquisisciKnownDevices {
 
+    /**
+     * Profili del kind con identità utilizzabile (rootKey tecnico e/o logicalKey).
+     * Ordinati dal più recente.
+     */
     fun profilesOfKind(profiles: List<DeviceProfile>, kind: DeviceKind): List<DeviceProfile> =
         profiles
-            .filter { it.kind == kind && !it.rootKey.isNullOrBlank() }
+            .filter {
+                it.kind == kind &&
+                    (!it.rootKey.isNullOrBlank() || !it.logicalKey.isNullOrBlank())
+            }
             .sortedByDescending { it.updatedAtEpochMs }
 
-    /** Profilo più recente del kind, se presente. */
+    /** Alias esplicito per Acquisisci: elenco completo, non un solo “noto”. */
+    fun knownForAcquire(profiles: List<DeviceProfile>, kind: DeviceKind): List<DeviceProfile> =
+        profilesOfKind(profiles, kind)
+
+    /** Profilo più recente del kind (Setup F3 / hint singolo). */
     fun primary(profiles: List<DeviceProfile>, kind: DeviceKind): DeviceProfile? =
         profilesOfKind(profiles, kind).firstOrNull()
 
     fun hasKnown(profiles: List<DeviceProfile>, kind: DeviceKind): Boolean =
-        primary(profiles, kind) != null
+        profilesOfKind(profiles, kind).isNotEmpty()
 
     /**
      * LOCK 107 CIFS #3: esiste già una tree URI (profilo o sede Catalogo) →
@@ -34,10 +47,20 @@ object AcquisisciKnownDevices {
         return !seatTreeUri.isNullOrBlank()
     }
 
+    /** Etichetta UI per un disco PC censito (es. «PC · C:»). */
+    fun diskLabel(profile: DeviceProfile): String {
+        val disk = profile.diskLetter?.takeIf { it.isNotBlank() }
+            ?: profile.logicalKey?.split(":")?.getOrNull(2)
+        val base = profile.displayName.ifBlank {
+            profile.shareName?.ifBlank { null } ?: "PC"
+        }
+        return if (!disk.isNullOrBlank()) "$base · $disk:" else base
+    }
+
     /**
      * LOCK F3: profilo per Setup PC/NAS.
      * 1) Registry del kind richiesto.
-     * 2) Fallback: sede Catalogo già attiva su quel kind (stesso telefono di Renato con TEST su C:).
+     * 2) Fallback: sede Catalogo già attiva su quel kind.
      */
     fun knownForSetup(
         profiles: List<DeviceProfile>,
@@ -64,6 +87,13 @@ object AcquisisciKnownDevices {
             else -> DeviceClassificationReason.UNKNOWN
         }
         val now = seat.configuredAtEpochMs.takeIf { it > 0L } ?: 1L
+        val share = seat.effectiveCatalogName.ifBlank { label }
+        val disk = DeviceLogicalKeys.diskLetterFromWindowsPath(seat.windowsFolderPath)
+        val logicalKey = when (kind) {
+            DeviceKind.PC_WINDOWS -> DeviceLogicalKeys.pcDisk(share, disk ?: "C")
+            DeviceKind.NAS -> DeviceLogicalKeys.nas(share)
+            else -> null
+        }
         return DeviceProfile(
             id = seat.deviceProfileId.ifBlank { "configured-seat-${seatKind.name}" },
             displayName = label.ifBlank { if (kind == DeviceKind.PC_WINDOWS) "PC" else "NAS" },
@@ -71,6 +101,9 @@ object AcquisisciKnownDevices {
             classificationReason = reason,
             rootKey = "configured-seat:${seatKind.name}:${tree.hashCode()}",
             lastTreeUri = tree,
+            logicalKey = logicalKey,
+            shareName = share.takeIf { it.isNotBlank() },
+            diskLetter = disk,
             createdAtEpochMs = now,
             updatedAtEpochMs = now,
         )

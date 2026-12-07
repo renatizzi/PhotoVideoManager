@@ -60,14 +60,24 @@ A fine implementazione: verifica in ambiente di sviluppo (coerenza requisiti, no
 
 ## 6. Istruzioni obbligatorie per ogni test sul telefono
 
-Ogni richiesta di test manuale deve contenere:
+Ogni richiesta di test manuale (in chat **e** in `docs/GUIDA_TEST_…`) deve aprire con una **scheda** esplicita, poi i punti. Campi obbligatori della scheda (Renato 6/12/2026):
+
+| Campo scheda | Cosa scrivere |
+|---|---|
+| **Disinstallare?** | Sì/No + perché (default: **No**, solo AGGIORNA, salvo reset dati richiesto) |
+| **Dispositivo** | Quale telefono/tablet; uno o più; se ne serve uno solo dirlo |
+| **Quante sessioni / ripetizioni** | Es. «1 sessione, ogni punto 1 volta»; vietato «prova un po’» |
+| **Cosa testare** | Elenco chiuso dei punti in scope |
+| **Fuori scope** | Cosa **non** fare in quella prova |
+
+Poi, per **ogni punto** di test:
 
 1. Obiettivo  
-2. Preparazione  
+2. Preparazione (se diversa dalla scheda)  
 3. Procedura numerata  
 4. Risultato atteso  
-5. Segnali di errore  
-6. Riscontro da inviare  
+5. Segnali di errore (KO)  
+6. Riscontro da inviare (formato copia-incolla breve)
 
 Vietate istruzioni vaghe («prova il wizard», «verifica che funzioni»).  
 In caso di fallimento: chiedere solo il riscontro necessario, senza chiedere a Renato di diagnosticare.

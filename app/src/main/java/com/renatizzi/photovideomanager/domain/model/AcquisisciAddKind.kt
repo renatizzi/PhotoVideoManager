@@ -10,5 +10,7 @@ enum class AcquisisciAddKind {
     PC_WINDOWS,
     NETWORK_NAS,
     CLOUD_DRIVE,
+    /** Cartella di incontro Tablet (profilo TABLET). */
+    TABLET,
     UNKNOWN,
 }

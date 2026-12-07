@@ -2,7 +2,9 @@ package com.renatizzi.photovideomanager.domain.device
 
 /**
  * Profilo dispositivo nel Device Registry.
- * [rootKey] deduplica la connessione CIFS; [lastTreeUri] serve a F2 (EXTRA_INITIAL_URI SAF).
+ * [logicalKey] = identità stabile (PC+share+disco / NAS / Tablet); sopravvive al cambio IP.
+ * [rootKey] / [lastTreeUri] = ponte tecnico CIFS/SAF (può morire → Ricollega).
+ * [hostHint] = ultimo IP noto (solo aiuto, aggiornabile).
  */
 data class DeviceProfile(
     val id: String,
@@ -11,6 +13,10 @@ data class DeviceProfile(
     val classificationReason: DeviceClassificationReason,
     val rootKey: String?,
     val lastTreeUri: String? = null,
+    val logicalKey: String? = null,
+    val hostHint: String? = null,
+    val shareName: String? = null,
+    val diskLetter: String? = null,
     val createdAtEpochMs: Long,
     val updatedAtEpochMs: Long,
 )

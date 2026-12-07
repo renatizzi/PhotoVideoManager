@@ -128,6 +128,8 @@ class DeviceRegistryTest {
             displayName = "Pictures",
             classification = pcClass,
             lastTreeUri = "content://cifs/tree/x",
+            logicalKey = "pc:share:c",
+            diskLetter = "C",
             nowEpochMs = 42L,
             idGenerator = { "x" },
         )
@@ -136,7 +138,88 @@ class DeviceRegistryTest {
         assertEquals(DeviceKind.PC_WINDOWS, p.kind)
         assertEquals(DeviceClassificationReason.WINDOWS_USER_FOLDER, p.classificationReason)
         assertEquals("content://cifs/tree/x", p.lastTreeUri)
+        assertEquals("pc:share:c", p.logicalKey)
+        assertEquals("C", p.diskLetter)
         assertEquals(42L, p.createdAtEpochMs)
         assertTrue(restored.toJson().contains("WINDOWS_USER_FOLDER"))
+    }
+
+    @Test
+    fun upsertByLogicalKey_survivesNewRootKey() {
+        val reg = DeviceRegistry()
+        val a = reg.upsertByRootKey(
+            rootKey = "uuid-old",
+            displayName = "PC C",
+            classification = pcClass,
+            lastTreeUri = "content://old",
+            logicalKey = "pc:mymedia:c",
+            diskLetter = "C",
+            nowEpochMs = 1L,
+            idGenerator = { "same" },
+        )
+        val b = reg.upsertByRootKey(
+            rootKey = "uuid-new",
+            displayName = "PC C riconnesso",
+            classification = pcClass,
+            lastTreeUri = "content://new",
+            logicalKey = "pc:mymedia:c",
+            diskLetter = "C",
+            nowEpochMs = 2L,
+            idGenerator = { "other" },
+        )
+        assertEquals(a.id, b.id)
+        assertEquals(1, reg.listProfiles().size)
+        assertEquals("uuid-new", b.rootKey)
+        assertEquals("content://new", b.lastTreeUri)
+    }
+
+    @Test
+    fun differentDiskLogicalKeys_areDistinctProfiles() {
+        val reg = DeviceRegistry()
+        reg.upsertByRootKey(
+            rootKey = "r-c",
+            displayName = "C",
+            classification = pcClass,
+            logicalKey = "pc:share:c",
+            diskLetter = "C",
+            nowEpochMs = 1L,
+            idGenerator = { "c" },
+        )
+        reg.upsertByRootKey(
+            rootKey = "r-d",
+            displayName = "D",
+            classification = pcClass,
+            logicalKey = "pc:share:d",
+            diskLetter = "D",
+            nowEpochMs = 2L,
+            idGenerator = { "d" },
+        )
+        assertEquals(2, reg.listProfiles().size)
+    }
+
+    @Test
+    fun reconnect_updatesBridgeOnly() {
+        val reg = DeviceRegistry()
+        reg.upsertByRootKey(
+            rootKey = "old",
+            displayName = "PC",
+            classification = pcClass,
+            lastTreeUri = "content://old",
+            logicalKey = "pc:share:c",
+            nowEpochMs = 1L,
+            idGenerator = { "id1" },
+        )
+        val updated = reg.reconnect(
+            profileId = "id1",
+            newRootKey = "new",
+            newTreeUri = "content://new",
+            newHostHint = "10.0.0.2",
+            nowEpochMs = 5L,
+        )!!
+        assertEquals("pc:share:c", updated.logicalKey)
+        assertEquals("new", updated.rootKey)
+        assertEquals("content://new", updated.lastTreeUri)
+        assertEquals("10.0.0.2", updated.hostHint)
+        assertEquals(1, reg.listProfiles().size)
     }
 }

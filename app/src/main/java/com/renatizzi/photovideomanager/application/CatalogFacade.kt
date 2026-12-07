@@ -37,12 +37,31 @@ class CatalogFacade(
 ) {
     fun catalogSeat() = catalogHubService.currentSeat()
 
-    /** LOCK F2: profili censiti per Acquisisci +. */
+    /** LOCK F2 / censimento: profili censiti per Acquisisci + e Dispositivi. */
     fun listDeviceProfiles(): List<DeviceProfile> =
         deviceRegistryStore?.listProfiles().orEmpty()
 
     fun knownDeviceProfiles(kind: DeviceKind): List<DeviceProfile> =
-        listDeviceProfiles().filter { it.kind == kind && !it.rootKey.isNullOrBlank() }
+        listDeviceProfiles().filter {
+            it.kind == kind && (!it.rootKey.isNullOrBlank() || !it.logicalKey.isNullOrBlank())
+        }
+
+    /** LOCK #8: Ricollega CIFS sullo stesso profilo logico. */
+    fun reconnectDevice(
+        profileId: String,
+        newRootKey: String?,
+        newTreeUri: String?,
+        newHostHint: String? = null,
+    ): DeviceProfile? =
+        deviceRegistryStore?.reconnect(
+            profileId = profileId,
+            newRootKey = newRootKey,
+            newTreeUri = newTreeUri,
+            newHostHint = newHostHint,
+        )
+
+    fun findDeviceProfile(id: String): DeviceProfile? =
+        deviceRegistryStore?.findById(id)
 
     suspend fun configureCatalogSeat(seat: com.renatizzi.photovideomanager.domain.hub.CatalogSeat) =
         catalogHubService.configureSeat(seat).also { result ->

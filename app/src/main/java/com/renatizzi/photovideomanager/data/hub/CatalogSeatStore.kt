@@ -71,6 +71,8 @@ class CatalogSeatStore(
                     isPcSeat = seat.kind == CatalogSeatKind.PC_NOTEBOOK,
                     treeUriString = seat.treeUri,
                     rootKeyHint = rootHint,
+                    windowsFolderPath = seat.windowsFolderPath,
+                    catalogShareName = seat.effectiveCatalogName,
                 )
             }.getOrNull()
             if (linked != null) {

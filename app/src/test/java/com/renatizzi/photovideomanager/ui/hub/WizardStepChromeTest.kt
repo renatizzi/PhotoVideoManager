@@ -121,4 +121,15 @@ class WizardStepChromeTest {
         assertTrue(allChecklistChecked(booleanArrayOf(true, true, true)))
         assertFalse(allChecklistChecked(booleanArrayOf(true, false, true)))
     }
+
+    @Test
+    fun seatStatusSubtitle() {
+        assertEquals(
+            "Stato della sede",
+            WizardStepChrome.subtitle(WizardStep.SEAT_STATUS, CatalogSeatKind.PC_NOTEBOOK).text,
+        )
+        assertFalse(
+            UsbSetupCheckpointMessages.showsUsbChrome(WizardStep.SEAT_STATUS),
+        )
+    }
 }

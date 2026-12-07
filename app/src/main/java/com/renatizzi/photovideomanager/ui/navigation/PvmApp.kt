@@ -36,6 +36,8 @@ import com.renatizzi.photovideomanager.application.CatalogFacade
 import com.renatizzi.photovideomanager.ui.acquire.AcquireFlowStep
 import com.renatizzi.photovideomanager.ui.acquire.AcquireViewModel
 import com.renatizzi.photovideomanager.ui.census.CensusViewModel
+import com.renatizzi.photovideomanager.ui.census.DeviceCensusScreen
+import com.renatizzi.photovideomanager.ui.census.DeviceCensusViewModel
 import com.renatizzi.photovideomanager.ui.census.SourceBrowseScreen
 import com.renatizzi.photovideomanager.ui.census.SourceBrowseViewModel
 import com.renatizzi.photovideomanager.ui.clean.CleanScreen
@@ -209,6 +211,38 @@ fun PvmApp(
                         onOpenSetupCatalogo = {
                             navController.navigate(PvmDestination.CatalogSeatWizard.route)
                         },
+                        onOpenDeviceCensus = {
+                            navController.navigate(PvmDestination.DeviceCensus.route)
+                        },
+                    )
+                }
+                composable(PvmDestination.DeviceCensus.route) {
+                    val deviceCensusVm: DeviceCensusViewModel = viewModel(
+                        factory = DeviceCensusViewModel.factory(catalogFacade),
+                    )
+                    val deviceCensusState by deviceCensusVm.state.collectAsStateWithLifecycle()
+                    LaunchedEffect(deviceCensusState.message) {
+                        deviceCensusState.message?.let {
+                            snackbarHostState.showSnackbar(it)
+                            deviceCensusVm.consumeMessage()
+                        }
+                    }
+                    DeviceCensusScreen(
+                        state = deviceCensusState,
+                        onRefresh = deviceCensusVm::refresh,
+                        onBeginReconnect = deviceCensusVm::beginReconnect,
+                        onCancelReconnect = deviceCensusVm::cancelReconnect,
+                        onCompleteReconnect = deviceCensusVm::completeReconnect,
+                        onAddSource = { uri, name, kind ->
+                            deviceCensusVm.addSourceFolder(uri, name, kind)
+                        },
+                        onGoAcquire = {
+                            navController.navigate(PvmDestination.Acquire.route)
+                        },
+                        onOpenSetupCatalogo = {
+                            navController.navigate(PvmDestination.CatalogSeatWizard.route)
+                        },
+                        onBack = { navController.popBackStack() },
                     )
                 }
                 // Acquisisci: UN solo processo. Layout congelato + dominio reale (censimento → acquisizione).
@@ -285,6 +319,9 @@ fun PvmApp(
                             onOpenCatalogUpdate = {
                                 navController.navigate(PvmDestination.CatalogUpdate.route)
                             },
+                            onOpenDeviceCensus = {
+                                navController.navigate(PvmDestination.DeviceCensus.route)
+                            },
                             seatConfigured = runCatching {
                                 catalogFacade.catalogSeat().isConfigured
                             }.getOrDefault(false),
@@ -336,6 +373,9 @@ fun PvmApp(
                         onPcShareAlreadyReady = wizardVm::onPcShareAlreadyReady,
                         onPcShareNeedsPrepare = wizardVm::onPcShareNeedsPrepare,
                         onKnownDeviceNewProcedure = wizardVm::onKnownDeviceNewProcedure,
+                        onSeatStatusRefresh = wizardVm::refreshConfiguredSeatStatus,
+                        onSeatStatusRepeatFolder = wizardVm::onSeatStatusRepeatFolder,
+                        onSeatStatusChangeSeat = wizardVm::onSeatStatusChangeSeat,
                         onSelectPcLinkMode = wizardVm::selectPcLinkMode,
                         onConfirmPcLinkMode = wizardVm::confirmPcLinkMode,
                         onConfirmGuidePhase = wizardVm::confirmGuidePhase,
