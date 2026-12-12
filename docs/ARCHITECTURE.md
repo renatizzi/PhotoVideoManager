@@ -99,3 +99,15 @@ Home Accesso rapido congelato: Acquisisci · Aggiorna · Crea · Edita · Backup
 Sviluppo corrente: wiring dominio dietro layout congelato.  
 Completato in autonomia fino a `0.15.0-preview`: Acquisisci→Importa, browse fonti, Aggiorna Catalogo, Home KPI reali.  
 Stop naturale: Componi / Backup / CONFIGURA (servono specifica/convalida prodotto).
+
+## Processo censimento Catalogo (documentazione vigente — 12/12/2026)
+
+Pacchetto preparatorio allo sviluppo (nessuna implementazione autorizzata finché non approvato il Registro messaggi):
+
+- Indice: `docs/processo-censimento-v14/README.md`
+- V1.4 finale: `docs/processo-censimento-v14/V1_4_FINALE.md`
+- Template pagine F1–F7: `docs/processo-censimento-v14/DOCUMENTO_FUNZIONALE_TEMPLATE_PAGINE.md`
+- Registro messaggi (**DA APPROVARE**): `docs/processo-censimento-v14/REGISTRO_UFFICIALE_MESSAGGI.md`
+- Piano macrofasi A–D / 16 combinazioni: `docs/processo-censimento-v14/PIANO_OPERATIVO_MACROFASI_TEST.md`
+
+In caso di contrasto prevale sempre `docs/PVM_Nota_Integrata.md`.
