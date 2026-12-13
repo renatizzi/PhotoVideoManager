@@ -25,4 +25,7 @@ APK: `app/build/outputs/apk/debug/app-debug.apk`
 5. Verifica che la connessione appaia e si apra.
 6. (Opzionale) Da MediaManager: Setup Catalogo → scegli cartella SAF sulla connessione importata.
 
-Vedi la guida test in `/opt/cursor/artifacts/GUIDA_TEST_CIFS_SETTINGS_LAB.md`.
+Vedi:
+
+- `docs/RISULTATI_TEST_CIFS_SETTINGS_E_PROPOSTA_MM.md` — esiti test telefono (dic 2026) e proposta integrazione MediaManager
+- `GUIDA_TEST.md` — piano macrofasi A–E
