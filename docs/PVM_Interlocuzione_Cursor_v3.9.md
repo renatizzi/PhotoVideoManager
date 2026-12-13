@@ -20,7 +20,7 @@ Scopo del documento: fornire a Cursor metodo, requisiti da verificare, evidenze,
 
 - Photo&VideoManager è local-first e deve funzionare anche senza backend, Internet, cloud o NAS.
 
-- L’Archivio Condiviso (lemma recepito nella Nota Integrata v2.3 come “Archivio Condiviso”) è un archivio opzionale e configurabile: destinazione scelta esplicitamente dall’utente per consolidare/condividere contenuti; non è il centro obbligatorio dell’app e non impone la condivisione familiare di tutto l’archivio personale.
+- L’Archivio Condiviso (lemma recepito nella Nota Integrata v2.3 come “Archivio Condiviso”) è un archivio opzionale e configurabile: destinazione scelta esplicitamente dall’utente per consolidare/condividere contenuti; non è il centro obbligatorio dell’app e non impone la condivisione familiare di tutto l’Archivio.
 
 - Gli archivi personali sui singoli dispositivi restano autonomi. Non è prevista sincronizzazione proprietaria automatica tra dispositivi.
 

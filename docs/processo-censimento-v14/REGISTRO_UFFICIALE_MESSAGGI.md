@@ -170,7 +170,7 @@
 
 ---
 
-## E. Locale / Archivio personale
+## E. Locale / Archivio
 
 ### MSG-LOC-01
 - **Punto:** P-F7-SEAT-LOC  
@@ -196,14 +196,14 @@
 
 ### MSG-LOC-03
 - **Punto:** documentazione / eventuale riga tecnica UI  
-- **Condizione:** Riferimento all’Archivio personale  
+- **Condizione:** Riferimento all’Archivio (Nota Integrata v5.5)  
 - **Tipo:** info  
-- **Testo:** `Archivio personale`  
+- **Testo:** `Archivio`  
 - **Formato:** label (mai «sorgente»)  
 - **Azioni:** —  
-- **Comportamento:** non compare come Fonte del censimento in Acquisisci  
-- **Origine:** Nota Integrata (lemma) — prevale su «Archivio personale interno» V1.4  
-- **Stato:** DA APPROVARE
+- **Comportamento:** non compare come Fonte del censimento in Acquisisci; distinto da Catalogo personale  
+- **Origine:** Nota Integrata v5.5 — lemma **Archivio**; vietati «Archivio personale» / «Archivio personale interno» / «Archivio dell’app»  
+- **Stato:** DA APPROVARE (registro preliminare; allineamento lessicale solo)
 
 ---
 

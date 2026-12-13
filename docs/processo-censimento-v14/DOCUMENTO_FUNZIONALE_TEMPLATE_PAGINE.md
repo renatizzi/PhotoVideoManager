@@ -11,7 +11,7 @@
 
 - **Titolo fisso Setup** (da template esistenti): «Setup Catalogo personale» — finché non approvata eventuale rinomina.  
 - **Sorgente / Fonte:** solo cartelle registrate per Acquisisci (`TERMINOLOGIA_UI`).  
-- **Archivio personale:** lemma Nota Integrata; non è una Fonte del censimento.  
+- **Archivio:** lemma Nota Integrata v5.5; distinto dal **Catalogo personale**; non è una Fonte del censimento. Vietati: «Archivio personale», «Archivio personale interno», «Archivio dell’app».  
 - Ogni pagina elenca **MSG-*** = ID nel Registro.  
 - Wireframe: testo strutturato (non grafica slide 12–16 finché PPTX assente).
 
@@ -268,7 +268,7 @@ Effetto: clear solo pianificazione/ripresa incompleta; **non** perde `censusSlot
 |---|---|
 | removeSource URI=sede | Blocco; MSG-SEATSRC-BLOCK-01; non conferma generica |
 | Acquisisci | Solo Fonti registrate usabili; incomplete assenti |
-| Archivio personale | Non in elenco Fonti del censimento |
+| Archivio | Non in elenco Fonti del censimento (≠ Catalogo personale) |
 
 ---
 

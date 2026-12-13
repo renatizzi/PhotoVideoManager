@@ -5,10 +5,10 @@
 **Tipo:** documentazione progettuale — **riferimento univoco** per la successiva implementazione  
 **Vincolo:** **nessuna implementazione in questa fase** (no codice, script Windows, CIFS, migrazioni, strutture dati)
 
-> **Allineamento Nota Integrata (12/12/2026):** il lemma ufficiale è **Archivio personale** (`docs/PVM_Nota_Integrata.md`). La formulazione «Archivio personale interno» usata sotto è **superseded** a livello di naming; resta valida solo la distinzione funzionale (non è una Fonte/Sorgente di Acquisisci). Dettaglio: `INCONGRUENZE_NOTA_INTEGRATA.md`.
+> **Allineamento Nota Integrata v5.5 (13/12/2026):** lemma ufficiale **Archivio** (sostituisce «Archivio personale»). «Archivio personale interno» **eliminato**. **Catalogo personale** ≠ **Archivio**. Nessuna modifica funzionale. Dettaglio: `DECISIONI_REVISIONE_13_12_2026.md`, `INCONGRUENZE_NOTA_INTEGRATA.md`.
 
 La V1.4 **recepisce integralmente** l’impostazione V1.3 (F1–F7, B1–B3, C1–C2, Locale, Cloud, L0/L1/L2, vincoli architetturali) e interviene **solo** sui quattro punti sotto, chiudendoli come **requisiti funzionali vincolanti** — non come proposte rinviabili.  
-Le **precisazioni finali** (§1 creazione slot, §2 terminologia Archivio personale interno, §3 clear bozza vs identità persistenti) sono parte integrante del congelamento.
+Le **precisazioni finali** (§1 creazione slot, §2 sede locale vs sorgenti locali, §3 clear bozza vs identità persistenti) sono parte integrante del congelamento. **Aggiornamento terminologico 13/12:** sola nomenclatura, nessun cambio di comportamento.
 
 ---
 
@@ -83,37 +83,38 @@ Senza scelta esplicita di slot, MM non può dimostrare l’identità fisica del 
 
 ---
 
-## 2. Dispositivo locale — sorgenti vs archivio personale interno
+## 2. Dispositivo locale — sede Catalogo vs sorgenti locali
 
 ### Criticità (chiusa)
 D-LOC1 era aperta. Qui è chiusa senza alternative.
 
-### Requisito vincolante — due concetti distinti
+### Requisito vincolante — concetti distinti
 
 | Concetto | Definizione |
 |---|---|
-| **Archivio personale interno** | Componente locale già previsto dall’architettura (bootstrap Room / area personale gestita da MediaManager). **Non** è una sorgente di acquisizione. Nella documentazione e nell’implementazione si usa **sempre e soltanto** questa denominazione. |
-| **Sorgenti locali di acquisizione** | Cartelle foto/video che l’utente seleziona esplicitamente come origini per Acquisisci (SAF/locale). Il termine **«sorgente»** è riservato **solo** a queste cartelle registrate. |
+| **Catalogo personale** (sede locale) | Catalogo logico dell’utente; può avere sede sul dispositivo locale. La persistenza tecnica locale (es. Room / ID legacy tipo `PERSONAL_LOCATION_ID`) supporta il Catalogo: **non** è una Fonte/Sorgente di Acquisisci e **non** si denomina «Archivio», «Archivio personale» né «Archivio personale interno». |
+| **Archivio** | Lemma Nota Integrata v5.5: insieme logico di contenuti personali e copie fisiche. **Distinto** dal Catalogo personale. **Non** è una Fonte del censimento F1–F7. |
+| **Sorgenti locali di acquisizione** | Cartelle foto/video che l’utente seleziona esplicitamente come origini per Acquisisci (SAF/locale). Il termine **«sorgente» / «Fonte»** è riservato **solo** a queste cartelle registrate. |
 
-**Terminologia vincolante:** vietato chiamare l’Archivio personale interno «sorgente built-in», «sorgente di sistema» o simili. Eventuali riferimenti tecnici di codice legacy (`PERSONAL_LOCATION_ID`, ecc.) in documentazione di progetto vanno glossati come *Archivio personale interno*, non come sorgente.
+**Terminologia vincolante (13/12/2026):** vietato «Archivio personale», «Archivio personale interno», «Archivio dell’app». Vietato chiamare la persistenza locale del Catalogo «sorgente built-in» o «sorgente di sistema».
 
 ### Comportamento obbligatorio
 
 1. Creare il Catalogo sul dispositivo locale **non** registra automaticamente una sorgente Acquisisci.  
 2. Per usare il locale come sorgente, l’utente **seleziona esplicitamente** una o più cartelle contenuti.  
 3. Quelle cartelle si registrano con il meccanismo sorgenti locali/SAF e si verificano in **lettura**.  
-4. L’**Archivio personale interno** resta distinto e **non** viene registrato automaticamente come sorgente; resta fuori dal set delle sorgenti censite del processo F1–F7.  
+4. L’**Archivio** e la persistenza tecnica del Catalogo restano **distinti** dalle Fonti e **non** vengono registrati automaticamente come sorgente; restano fuori dal set delle sorgenti censite del processo F1–F7.  
 5. L’assenza di cartelle sorgente locali **non** impedisce la creazione del Catalogo locale.  
-6. Il riepilogo distingue: **Catalogo locale configurato** vs **sorgenti locali configurate** (e, se visibile in UI tecnica, Archivio personale interno con quel nome, mai come «sorgente»).
+6. Il riepilogo distingue: **Catalogo locale configurato** vs **sorgenti locali configurate** (mai etichettare Archivio o persistenza tecnica come «sorgente»).
 
 ### Chiusura D-LOC1 (testo vincolante)
 
-> Il dispositivo locale può essere sede del Catalogo senza essere necessariamente una sorgente. Per diventare sorgente richiede la selezione esplicita di una o più cartelle contenenti foto/video. L’Archivio personale interno non costituisce una sorgente.
+> Il dispositivo locale può essere sede del Catalogo senza essere necessariamente una sorgente. Per diventare sorgente richiede la selezione esplicita di una o più cartelle contenenti foto/video. L’Archivio e la persistenza tecnica del Catalogo non costituiscono una sorgente.
 
 ### Impatti componenti (implementazione futura)
 - `confirmLocalSeat` / `configureSeat(LOCAL)`: solo sede.  
 - `registerSafFolder` (o equivalente locale): solo su selezione esplicita post-sede o in F7 sorgente.  
-- `listSources` / UI Acquisisci: l’Archivio personale interno non va etichettato né trattato come «sorgente» del censimento; gestito a parte con la denominazione obbligatoria.  
+- `listSources` / UI Acquisisci: né l’Archivio né la persistenza tecnica del Catalogo vanno etichettati o trattati come «sorgente» del censimento.  
 - Riepilogo S6: due righe di stato distinte (Catalogo locale / sorgenti locali).
 
 ### Test obbligatori
@@ -124,7 +125,7 @@ D-LOC1 era aperta. Qui è chiusa senza alternative.
 | T21 | Catalogo locale + **una** sorgente selezionata | Seat + 1 fonte; lettura ok | I+R |
 | T21b | **Più** cartelle locali come sorgenti | N fonti; 0 profili CIFS; seat unico locale | I+R |
 | T22 | Autorizzazione lettura assente/revocata | Sorgente non done / unreachable; sede può restare ok | R |
-| T21c | Archivio personale interno | Non registrato come sorgente del censimento; in UI/doc mai etichettato «sorgente» | A+I |
+| T21c | Archivio / persistenza Catalogo | Non registrati come sorgente del censimento; in UI/doc mai etichettati «sorgente» | A+I |
 
 ---
 
@@ -292,7 +293,7 @@ F1 istanze (PC: uno slot per PC fisico)
 | `CatalogSeatStore` / `configureSeat` | Sede prima; locale senza auto-source |
 | `SourceRegistry.registerSafFolder` | Sorgenti esplicite; dedup; attach slot |
 | `SourceRegistry.removeSource` | Blocco se URI=sede; no release grant sede |
-| `listSources` / Acquisisci | No incomplete; no secondo device per seat=source; Archivio personale interno non etichettato come sorgente |
+| `listSources` / Acquisisci | No incomplete; no secondo device per seat=source; Archivio / persistenza Catalogo non etichettati come sorgente |
 | UI exit | Due azioni etichettate; niente «Non mostrare più» |
 | Script Windows / CIFS provider | Nessuna modifica in questa fase |
 
@@ -316,7 +317,7 @@ Tipi A/I/R come in V1.3. Non dichiarare verificato ciò che non è eseguito.
 | Punto | V1.3 | V1.4 (+ precisazioni finali) |
 |---|---|---|
 | Identità PC | D-ID-V13 da approvare | **Requisito**; **prima di nuovo slot** domanda obbligatoria già censito vs distinto; no riconoscimento automatico; T02c/T02d/T08e |
-| D-LOC1 | Aperta | **Chiusa**: sede locale senza auto-sorgente; solo nome **Archivio personale interno** (mai «sorgente …») |
+| D-LOC1 | Aperta | **Chiusa**: sede locale senza auto-sorgente; **Archivio** e persistenza Catalogo non sono Fonti (lemma 13/12; mai «sorgente …») |
 | Soft-close | Draft resta / dismiss vago | **A/B** etichette obbligatorie; clear bozza = solo sessione; **mapping slot↔profilo persistente**; T16d/T16f |
 | D-SEATSRC2 | Conferma / policy da fissare | **Blocco funzionale** removeSource se URI=sede |
 

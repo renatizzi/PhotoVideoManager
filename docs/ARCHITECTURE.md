@@ -106,11 +106,11 @@ Pacchetto preparatorio censimento Catalogo (base di lavoro, **non approvato inte
 
 - Decisioni revisione 13/12: `docs/processo-censimento-v14/DECISIONI_REVISIONE_13_12_2026.md`
 - Indice / stato: `docs/processo-censimento-v14/README.md`
-- V1.4 (da riallineare): `docs/processo-censimento-v14/V1_4_FINALE.md`
+- V1.4 (terminologia allineata): `docs/processo-censimento-v14/V1_4_FINALE.md`
 - Template pagine (base preparatoria): `docs/processo-censimento-v14/DOCUMENTO_FUNZIONALE_TEMPLATE_PAGINE.md`
 - Registro messaggi (**preliminare, non approvato**): `docs/processo-censimento-v14/REGISTRO_UFFICIALE_MESSAGGI.md`
 - Piano macrofasi A–D: `docs/processo-censimento-v14/PIANO_OPERATIVO_MACROFASI_TEST.md`
 
 Sequenza: workflow (Renato) → template → Registro messaggi → riallineamento docs → approvazione → solo dopo eventuale sviluppo.  
-Terminologia in corso: **Catalogo personale** ≠ **Archivio** (scelta comunicata; conferma prima di aggiornare la Nota).  
+Terminologia ufficiale (Nota **v5.5**): **Catalogo personale** ≠ **Archivio**; vietati «Archivio personale» / «Archivio personale interno» / «Archivio dell’app».  
 In caso di contrasto prevale sempre `docs/PVM_Nota_Integrata.md`.

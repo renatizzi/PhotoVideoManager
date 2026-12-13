@@ -1,26 +1,23 @@
-# Incongruenze e lacune — aggiornato alle decisioni 13/12/2026
+# Incongruenze e lacune — aggiornato 13/12/2026 (post conferma lemma)
 
-**Nota Integrata:** `docs/PVM_Nota_Integrata.md` (prevale; modifica terminologica in sospeso)  
+**Nota Integrata:** `docs/PVM_Nota_Integrata.md` **v5.5**  
 **Decisioni:** `DECISIONI_REVISIONE_13_12_2026.md`  
-**Pacchetto:** non approvato integralmente
+**Pacchetto:** non approvato integralmente (workflow/template/messaggi ancora aperti)
 
 ---
 
-## 1. Terminologia — SUPERSEDE la chiusura documentale del 12/12
+## 1. Terminologia — AGGIORNAMENTO ESEGUITO
 
-La chiusura del 12/12 («adottare Archivio personale dalla Nota») è **superata** dalle decisioni del 13/12.
-
-| Lemma | Decisione 13/12 |
+| Lemma | Stato |
 |---|---|
-| **Catalogo personale** | Denominazione del Catalogo logico dell’utente — **mantenere**, distinto da Archivio |
-| **Archivio** | Denominazione **scelta e comunicata** da Cursor in sostituzione di «Archivio personale» (Nota) — **in attesa conferma Renato** prima dell’aggiornamento definitivo |
-| ~~Archivio personale~~ | Da eliminare dalla Nota e dai derivati (dopo conferma) |
-| ~~Archivio personale interno~~ | **Eliminare completamente** — non reintrodurre |
-| ~~Archivio dell’app~~ | Alternativa non scelta (salvo diversa istruzione di Renato) |
+| **Catalogo personale** | Mantenuto — Catalogo logico dell’utente |
+| **Archivio** | **Adottato** (Nota v5.5) in sostituzione di «Archivio personale» |
+| ~~Archivio personale~~ | **Eliminato** dalla Nota e dai documenti V1.4/derivati aggiornati |
+| ~~Archivio personale interno~~ | **Eliminato completamente** |
+| ~~Archivio dell’app~~ | Non adottato |
 
-**Vincoli:** una sola denominazione, senza alternanze; nessuna modifica funzionale/architetturale per sola terminologia; Catalogo personale ≠ Archivio.
-
-**Stato:** scelta comunicata (**Archivio**); aggiornamento Nota + derivati **non eseguito** finché Renato non conferma.
+Distinzione obbligatoria: **Catalogo personale** ≠ **Archivio**.  
+Nessuna modifica funzionale o architetturale per sola terminologia.
 
 ---
 
@@ -28,27 +25,29 @@ La chiusura del 12/12 («adottare Archivio personale dalla Nota») è **superata
 
 | Asset | Stato | Ruolo Cursor |
 |---|---|---|
-| PPTX Albero_template3 (slide 12–16) | Assente / in aggiornamento da Renato+ChatGPT | Non ricostruire; non sostituire |
-| DOCX Workflow_Catalogo_e_Sorgenti_v2 (+ successori) | Riesame da Renato+ChatGPT; versione aggiornata fornita successivamente | Attesa; poi deposito GitHub senza alterare il contenuto |
+| PPTX Albero_template3 (slide 12–16) | In aggiornamento da Renato+ChatGPT | Non ricostruire; non sostituire |
+| DOCX/workflow aggiornato | Riesame Renato+ChatGPT | Attesa; poi deposito GitHub senza alterare il contenuto |
 
-I template nel documento funzionale V1.4 restano **base preparatoria**, non originali.
+I template nel documento funzionale V1.4 restano **base preparatoria**.
 
 ---
 
 ## 3. Workflow PDF storico in `docs/reference/`
 
-`Workflow_Catalogo_Cartella_Condivisa_d6dc.pdf` resta storico. Non sostituisce il workflow che Renato fornirà. Divergenze note (SMB in-app, S0 monotipo, password Keystore) non sono requisiti da reintrodurre.
+`Workflow_Catalogo_Cartella_Condivisa_d6dc.pdf` resta storico. Non sostituisce il workflow che Renato fornirà.
 
 ---
 
 ## 4. Registro messaggi
 
-Preliminare / **non approvato**. Completamento solo dopo workflow + template + condizioni di visualizzazione definite da Renato+ChatGPT.
+Preliminare / **non approvato**. Completamento solo dopo workflow + template.  
+MSG-LOC-03 allineato lessicalmente a **Archivio** (testo ancora da approvare).
 
 ---
 
-## 5. Prossimi passi documentali (dopo conferma lemma «Archivio»)
+## 5. Prossimi passi (competenza Renato + ChatGPT, poi riallineamento)
 
-1. Aggiornare Nota Integrata (lemma Archivio; rimozione Archivio personale / interno).  
-2. Allineare V1.4, documento funzionale, piano test, registro preliminare, TERMINOLOGIA se necessario.  
-3. Attendere workflow e template definitivi prima del riallineamento completo e dell’approvazione pacchetto.
+1. Workflow aggiornato.  
+2. Template grafici/funzionali.  
+3. Registro messaggi completo.  
+4. Riallineamento e verifica pacchetto → approvazione → eventuale sviluppo.

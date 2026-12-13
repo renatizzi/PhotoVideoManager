@@ -2,18 +2,19 @@
 
 Documento tecnico, architetturale e funzionale di riferimento (**documento unico**).
 
-- **File:** PVM_Nota_Integrata_v5.4 (fonte operativa: `docs/PVM_Nota_Integrata.md`)
-- **Versione:** 5.4
-- **Data ultima modifica:** 28/11/2026
+- **File:** PVM_Nota_Integrata_v5.5 (fonte operativa: `docs/PVM_Nota_Integrata.md`)
+- **Versione:** 5.5
+- **Data ultima modifica:** 13/12/2026
 - **Responsabile:** Renato Stefanizzi
 - **Delta v5.1 → v5.2:** recepita la revisione di navigazione (proposta Navigazione11 + interlocuzione 08/10/2026). Aggiornati §5 e chiarimenti di collocazione in §6. Nessun nuovo requisito di dominio inventato.
 - **Delta v5.2 → v5.3:** **congelamento layout UI** anteprima `0.14.6-preview` (Dashboard densità BoxManager; Accesso rapido Home fissato; albero §5 confermato). Nessun nuovo requisito di dominio. Affinamenti estetici minori (es. spessore ombre) ammessi in seguito senza riaprire la struttura.
 - **HOLD 0.15.4–0.15.12 chiuso (09–10/10/2026):** Renato ha convalidato KPI/Importa/navigazione; ripresa sviluppo dietro UI congelata da **0.16.0**.
 - **Delta v5.3 → v5.4 (28/11/2026):** assessment codice `0.16.101-preview` + aggiornamento fase corrente / piano (§7.1, §7.1novies, BL-17). **Nessun nuovo requisito di dominio.** Analisi di supporto: `docs/ASSESSMENT_CODICE_0.16.101.md`.
+- **Delta v5.4 → v5.5 (13/12/2026):** sola correzione terminologica (decisioni Renato 13/12). Lemma **Archivio** sostituisce «Archivio personale»; «Archivio personale interno» eliminato. **Catalogo personale** resta distinto da **Archivio**. Nessuna modifica funzionale o architetturale.
 
 # 1. Scopo del progetto e regole operative
 ## 1.1 Scopo
-REQUISITI: Photo&VideoManager è un'applicazione Android per la gestione dell'archivio personale e familiare di fotografie e video. E’ concepita per:
+REQUISITI: Photo&VideoManager è un'applicazione Android per la gestione dell'Archivio e dell'Archivio Condiviso familiare di fotografie e video. E’ concepita per:
 Censire fotografie e video distribuiti tra più sorgenti.
 Raccogliere e consolidare i contenuti in un Archivio Condiviso configurabile.
 Individuare e gestire duplicati e contenuti simili.
@@ -47,12 +48,12 @@ VINCOLI: Nessuna funzione deve introdurre operazioni distruttive automatiche sui
 ## 2.2 Legenda — terminologia convenzionale
 File fisico
 Singolo file effettivamente presente su una specifica sorgente o unità di storage, identificabile attraverso la propria collocazione fisica e le proprie caratteristiche tecniche. Più file fisici possono rappresentare copie dello stesso contenuto logico.
-Archivio personale
-Insieme logicamente definito di contenuti personali e delle relative copie fisiche che appartengono alla sfera personale di un utente e che sono gestiti autonomamente dall'utente stesso. Può risiedere su uno o più dispositivi, dischi, cartelle o altri storage disponibili.
+Archivio
+Insieme logicamente definito di contenuti personali e delle relative copie fisiche che appartengono alla sfera personale di un utente e che sono gestiti autonomamente dall'utente stesso. Può risiedere su uno o più dispositivi, dischi, cartelle o altri storage disponibili. Il lemma ufficiale è **Archivio** (non «Archivio personale», non «Archivio personale interno», non «Archivio dell'app»). L’**Archivio** è distinto dal **Catalogo personale**.
 Archivio Condiviso
 Archivio esplicitamente destinato alla gestione e alla condivisione di contenuti appartenenti al dominio familiare dell'applicazione. Il passaggio di un contenuto dal dominio personale al dominio familiare avviene a seguito di una decisione esplicita dell'utente di condividere/consolidare il contenuto nell'Archivio Condiviso. Il salvataggio verificato della copia nell'Archivio Condiviso costituisce la ratifica operativa del passaggio al dominio familiare.
-Catalogo logico
-Rappresentazione strutturata e persistente delle informazioni relative ai contenuti e alle loro copie, indipendente dalla collocazione fisica dei file. Il Catalogo può raccogliere informazioni provenienti da più archivi e sorgenti, anche appartenenti a dispositivi diversi, mantenendo distinta l'identità logica del contenuto dalle sue copie fisiche. Il Catalogo è persistito localmente sul dispositivo che lo gestisce; può tuttavia contenere informazioni relative a contenuti e copie presenti su più archivi e sorgenti, anche appartenenti a dispositivi diversi, quando tali informazioni sono state acquisite o rese disponibili nell'ambito delle operazioni effettuate dall'utente.
+Catalogo logico / Catalogo personale
+Rappresentazione strutturata e persistente delle informazioni relative ai contenuti e alle loro copie, indipendente dalla collocazione fisica dei file. Il **Catalogo personale** è la denominazione del Catalogo logico dell’utente. Il Catalogo può raccogliere informazioni provenienti da più archivi e sorgenti, anche appartenenti a dispositivi diversi, mantenendo distinta l'identità logica del contenuto dalle sue copie fisiche. Il Catalogo è persistito localmente sul dispositivo che lo gestisce; può tuttavia contenere informazioni relative a contenuti e copie presenti su più archivi e sorgenti, anche appartenenti a dispositivi diversi, quando tali informazioni sono state acquisite o rese disponibili nell'ambito delle operazioni effettuate dall'utente. Il **Catalogo personale** non coincide con l’**Archivio**.
 Relazioni organizzative
 Informazioni che collegano i contenuti del Catalogo a persone, luoghi, eventi, album, tag, categorie e ad altre strutture utilizzate per organizzarli, ricercarli, raggrupparli, comporli o pubblicarli. Le relazioni organizzative non implicano necessariamente modifiche o duplicazioni dei file fisici.
 # 3. Architettura logica e principi funzionali

@@ -52,7 +52,7 @@ Quando sede = sorgente stesso dispositivo: verificare **un solo profilo** e, se 
 6. **Persistenza:** kill app → sede e Fonti presenti.  
 7. **Ripresa:** sospendi a metà NAS → Completa configurazione senza rifare locale/PC done.  
 8. **Errori:** revoca SAF Fonte telefono; PC spento; NAS check fallito.  
-9. **Atteso superamento:** A1–A4 ok in Acquisisci; Archivio personale non come Fonte censita; verbale A firmato.
+9. **Atteso superamento:** A1–A4 ok in Acquisisci; Archivio non come Fonte censita; verbale A firmato.
 
 ### 3.2 Casi A1–A4
 
@@ -145,7 +145,7 @@ Tutte e 16 le celle verdi; test §8 dedicati verdi o esplicitamente N/A motivati
 | X09 | Chiusura definitiva B | A | R | mapping slot↔profilo resta |
 | X10 | Protezione sede = Fonte | B | I+R | MSG-SEATSRC-BLOCK |
 | X11 | Revoca SAF + ripristino | A/B | R | unreachable → ripara |
-| X12 | Archivio personale ≠ Fonte | A | A+R | non in elenco Fonti censite |
+| X12 | Archivio ≠ Fonte | A | A+R | non in elenco Fonti censite |
 
 ---
 
