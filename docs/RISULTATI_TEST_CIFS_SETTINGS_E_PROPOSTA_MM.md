@@ -3,6 +3,7 @@
 **Data:** 13 dicembre 2026 (Europe/Rome)  
 **Stato:** report test + proposta pre-sviluppo — **nessuna modifica a MediaManager** in questo passaggio  
 **Gate prodotto:** implementazione MM dopo consolidamento **workflow** e **template** (Renato, 13/12)  
+**PDF (lettura tablet):** `docs/RISULTATI_TEST_CIFS_SETTINGS_E_PROPOSTA_MM.pdf` (stesso contenuto; generato con WeasyPrint)  
 **Riferimenti:** `tools/cifs-settings-lab/`, `/opt/cursor/artifacts/FATTIBILITA_CIFS_SETTINGS_PC_NAS.md`, PR **#62** (`cursor/cifs-settings-lab-dbff`)
 
 ---

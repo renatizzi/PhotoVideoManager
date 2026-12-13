@@ -112,6 +112,15 @@ Dopo un KO telefono sullo **stesso** difetto: non rilasciare un’altra build «
 | `docs/LOCK_TEMPLATE.md` | Modello obbligatorio protocollo LOCK (§11) |
 | `consegna-telefono.bat` | Unico percorso PC → APK di prova |
 
+## 10bis. PDF per lettura su tablet (permanente)
+
+Quando si consegna a Renato un documento in Markdown per studio o approvazione (specifiche, report, revisioni):
+
+1. Generare **PDF** con WeasyPrint: stesso basename accanto al `.md` in `docs/` (es. `Report.md` → `Report.pdf`).
+2. Impostazione tipografica: corpo ~**12pt**, A4, tabelle leggibili; diagrammi Mermaid non renderizzabili → equivalente testuale nel sorgente prima della conversione.
+3. Copia del PDF in **`/opt/cursor/artifacts/`** (stesso nome).
+4. Nel `.md`, in testa: riga **PDF (lettura tablet):** con percorso `docs/…pdf`.
+
 ## 11. Protocollo LOCK → FIX → PROVA (anti-riciclo, adottato 3/11/2026)
 
 Obiettivo: quando Renato dà un elenco chiaro di punti da sistemare, l’agente **non** amplia, non inventa UI/flussi e non apre un nuovo ciclo di «migliorie».
