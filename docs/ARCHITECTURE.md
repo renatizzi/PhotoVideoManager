@@ -102,12 +102,15 @@ Stop naturale: Componi / Backup / CONFIGURA (servono specifica/convalida prodott
 
 ## Processo censimento Catalogo (documentazione vigente — 12/12/2026)
 
-Pacchetto preparatorio allo sviluppo (nessuna implementazione autorizzata finché non approvato il Registro messaggi):
+Pacchetto preparatorio censimento Catalogo (base di lavoro, **non approvato integralmente** al 13/12/2026; **nessuna implementazione codice**):
 
-- Indice: `docs/processo-censimento-v14/README.md`
-- V1.4 finale: `docs/processo-censimento-v14/V1_4_FINALE.md`
-- Template pagine F1–F7: `docs/processo-censimento-v14/DOCUMENTO_FUNZIONALE_TEMPLATE_PAGINE.md`
-- Registro messaggi (**DA APPROVARE**): `docs/processo-censimento-v14/REGISTRO_UFFICIALE_MESSAGGI.md`
-- Piano macrofasi A–D / 16 combinazioni: `docs/processo-censimento-v14/PIANO_OPERATIVO_MACROFASI_TEST.md`
+- Decisioni revisione 13/12: `docs/processo-censimento-v14/DECISIONI_REVISIONE_13_12_2026.md`
+- Indice / stato: `docs/processo-censimento-v14/README.md`
+- V1.4 (da riallineare): `docs/processo-censimento-v14/V1_4_FINALE.md`
+- Template pagine (base preparatoria): `docs/processo-censimento-v14/DOCUMENTO_FUNZIONALE_TEMPLATE_PAGINE.md`
+- Registro messaggi (**preliminare, non approvato**): `docs/processo-censimento-v14/REGISTRO_UFFICIALE_MESSAGGI.md`
+- Piano macrofasi A–D: `docs/processo-censimento-v14/PIANO_OPERATIVO_MACROFASI_TEST.md`
 
+Sequenza: workflow (Renato) → template → Registro messaggi → riallineamento docs → approvazione → solo dopo eventuale sviluppo.  
+Terminologia in corso: **Catalogo personale** ≠ **Archivio** (scelta comunicata; conferma prima di aggiornare la Nota).  
 In caso di contrasto prevale sempre `docs/PVM_Nota_Integrata.md`.

@@ -1,64 +1,54 @@
-# Incongruenze e lacune rispetto alla Nota Integrata / asset condivisi
+# Incongruenze e lacune — aggiornato alle decisioni 13/12/2026
 
-**Data:** 12 dicembre 2026  
-**Nota Integrata:** `docs/PVM_Nota_Integrata.md` (prevale)  
-**V1.4:** `V1_4_FINALE.md`
+**Nota Integrata:** `docs/PVM_Nota_Integrata.md` (prevale; modifica terminologica in sospeso)  
+**Decisioni:** `DECISIONI_REVISIONE_13_12_2026.md`  
+**Pacchetto:** non approvato integralmente
 
 ---
 
-## 1. Terminologia «Archivio personale» vs «Archivio personale interno» — RISOLTA IN DOCUMENTAZIONE
+## 1. Terminologia — SUPERSEDE la chiusura documentale del 12/12
 
-| Fonte | Lemma |
+La chiusura del 12/12 («adottare Archivio personale dalla Nota») è **superata** dalle decisioni del 13/12.
+
+| Lemma | Decisione 13/12 |
 |---|---|
-| Nota Integrata (glossario) | **Archivio personale** — insieme logico di contenuti personali e copie fisiche gestiti dall’utente |
-| `TERMINOLOGIA_UI.md` | In UI usare **Catalogo** (non «spazio app» / «archivio personale app»); le cartelle in Acquisisci sono **Cartella / Fonte** |
-| V1.4 | Aveva introdotto «Archivio personale interno» per il bootstrap Room / area locale non-sorgente |
+| **Catalogo personale** | Denominazione del Catalogo logico dell’utente — **mantenere**, distinto da Archivio |
+| **Archivio** | Denominazione **scelta e comunicata** da Cursor in sostituzione di «Archivio personale» (Nota) — **in attesa conferma Renato** prima dell’aggiornamento definitivo |
+| ~~Archivio personale~~ | Da eliminare dalla Nota e dai derivati (dopo conferma) |
+| ~~Archivio personale interno~~ | **Eliminare completamente** — non reintrodurre |
+| ~~Archivio dell’app~~ | Alternativa non scelta (salvo diversa istruzione di Renato) |
 
-### Decisione documentale (allineamento obbligatorio)
+**Vincoli:** una sola denominazione, senza alternanze; nessuna modifica funzionale/architetturale per sola terminologia; Catalogo personale ≠ Archivio.
 
-1. **Si adotta il lemma della Nota Integrata: «Archivio personale».**  
-2. **Non** si mantiene «Archivio personale interno» come nuovo concetto funzionale.  
-3. Distinzione funzionale V1.4 **resta valida** nei contenuti:  
-   - l’**Archivio personale** (area gestita dall’app / bootstrap locale) **non** è una **Fonte/Sorgente** di Acquisisci scelta nel censimento;  
-   - le **sorgenti** sono solo cartelle registrate esplicitamente.  
-4. In UI utente, per l’elenco Acquisisci, valgono `TERMINOLOGIA_UI.md` (**Fonte** / **Cartella**).  
-5. Eventuali riferimenti tecnici (`PERSONAL_LOCATION_ID`) in documenti di progetto si glossano come *Archivio personale*, mai come «sorgente».
-
-**Stato:** incongruenza **chiusa a livello documentale**. Richiede solo conferma di Renato al freeze; **non** modifica della Nota Integrata (vietata senza autorizzazione).
+**Stato:** scelta comunicata (**Archivio**); aggiornamento Nota + derivati **non eseguito** finché Renato non conferma.
 
 ---
 
-## 2. Asset template condivisi mancanti nel repository
+## 2. Asset template / workflow — responsabilità Renato + ChatGPT
 
-| Asset richiesto | Stato in repo | Impatto |
+| Asset | Stato | Ruolo Cursor |
 |---|---|---|
-| `Albero_template3_con_template_setup_catalogo_sorgenti.pptx` (slide 12–16) | **Assente** | I wireframe/template nel documento funzionale sono ricostruiti da V1.4 + template videate esistenti + Workflow PDF; **non** sono copia fedele delle slide 12–16 |
-| `Workflow_Catalogo_e_Sorgenti_v2.docx` | **Assente** | Usato in sostituzione: `docs/reference/Workflow_Catalogo_Cartella_Condivisa_d6dc.pdf` (workflow correlato, data 18/10/2026; parte del contenuto è **pre-V1.4** e può divergere) |
+| PPTX Albero_template3 (slide 12–16) | Assente / in aggiornamento da Renato+ChatGPT | Non ricostruire; non sostituire |
+| DOCX Workflow_Catalogo_e_Sorgenti_v2 (+ successori) | Riesame da Renato+ChatGPT; versione aggiornata fornita successivamente | Attesa; poi deposito GitHub senza alterare il contenuto |
 
-**Richiesta a Renato:** caricare i due file in `docs/reference/` per allineare i template grafici alle slide ufficiali e chiudere la lacuna.
-
----
-
-## 3. Divergenze note Workflow PDF (storico) vs V1.4
-
-Il Workflow PDF in reference prevede in alcuni punti:
-
-- client SMB in-app per verifiche (escluso dalla Nota / V1.4);  
-- scelta sede come S0 monotipo (V1.4: F1 istanze poi F2 sede);  
-- password in Keystore app (fuori dal modello CIFS Documents Provider attuale).
-
-**Questi punti del Workflow PDF non sono requisiti V1.4.** Restano storico. Prevale Nota + V1.4.
+I template nel documento funzionale V1.4 restano **base preparatoria**, non originali.
 
 ---
 
-## 4. Template ancora da arricchire graficamente (dopo upload PPTX)
+## 3. Workflow PDF storico in `docs/reference/`
 
-Dopo ricezione del PPTX, andranno sostituiti/allineati i wireframe testuali delle pagine:
+`Workflow_Catalogo_Cartella_Condivisa_d6dc.pdf` resta storico. Non sostituisce il workflow che Renato fornirà. Divergenze note (SMB in-app, S0 monotipo, password Keystore) non sono requisiti da reintrodurre.
 
-- F1 multi-istanza + dialogo PC già censito;  
-- exit A/B;  
-- riepilogo stati;  
-- NAS C2;  
-- soft-close «Completa configurazione».
+---
 
-Finché il PPTX manca, nel documento funzionale i template sono **schemi operativi testuali**, non mock grafici delle slide 12–16.
+## 4. Registro messaggi
+
+Preliminare / **non approvato**. Completamento solo dopo workflow + template + condizioni di visualizzazione definite da Renato+ChatGPT.
+
+---
+
+## 5. Prossimi passi documentali (dopo conferma lemma «Archivio»)
+
+1. Aggiornare Nota Integrata (lemma Archivio; rimozione Archivio personale / interno).  
+2. Allineare V1.4, documento funzionale, piano test, registro preliminare, TERMINOLOGIA se necessario.  
+3. Attendere workflow e template definitivi prima del riallineamento completo e dell’approvazione pacchetto.
