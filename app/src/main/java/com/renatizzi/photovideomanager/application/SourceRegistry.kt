@@ -466,6 +466,12 @@ class SourceRegistry(
         require(locationId != PERSONAL_LOCATION_ID) { "La sorgente personale integrata non è rimovibile" }
         val location = catalogStore.getStorageLocation(locationId) ?: return
         if (location.adapterKind == StorageAdapterKind.SAF_TREE) {
+            // Mini-LOCK G1 / D-SEATSRC2: sede attiva (treeUri live) — no release/delete.
+            // Non usare matchesCatalogSeatTree (euristiche etichetta PC).
+            val seatUri = catalogSeatTreeUri()?.trim()?.takeIf { it.isNotEmpty() }
+            if (CatalogSeatSourceGuard.isActiveSeatTree(location.opaqueLocator, seatUri)) {
+                throw SeatProtectedSourceRemoval()
+            }
             runCatching {
                 val uri = Uri.parse(location.opaqueLocator)
                 appContext.contentResolver.releasePersistableUriPermission(

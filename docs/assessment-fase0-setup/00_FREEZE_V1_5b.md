@@ -13,4 +13,4 @@
 
 **Ancora esclusi dal freeze:** Registro messaggi · generatore `.settings` · codice.
 
-**Gate documentali:** Fase 0 chiusa (R1–R2). Fase 1 consolidata in `FASE1_PROGETTO_TECNICO.md` + `MINI_LOCK_G1_SEAT_REMOVE.md` (attende ML1/F1-OK). **Fase 2** Registro + LOCK generale → solo allora T1+. T0 codice solo dopo approvazione mini-LOCK G1.
+**Gate documentali:** Fase 0 chiusa (R1–R2). T0/P0 **formalmente completata** (`T0_P0_CHIUSURA_FORMALE.md`). **Fase 2** Registro + LOCK generale → solo allora T1+ (ancora non autorizzati).
