@@ -33,10 +33,12 @@
 | F7-SRC | sede=Fonte; dedup | MSG-SEATSRC-01, MSG-SRC-* | OK |
 | remove Fonte=sede | blocco funzionale | MSG-SEATSRC-BLOCK-01 (+ T0 guard) | OK |
 | P-SUM / exit A/B | soft-close; clear ≠ wipe | MSG-EXIT-*, MSG-SUM-01, MSG-ACQ-NOAUTO-01 | OK |
-| Acquisisci | solo Fonti usabili; no incomplete; no auto | MSG-SRC-03, MSG-ACQ-FILTER-01 | OK |
+| Acquisisci | solo Fonti usabili; no incomplete; no auto | MSG-SRC-03, MSG-ACQ-FILTER-01, MSG-ACQ-SETUP-01, MSG-ACQ-EMPTY-01 | OK |
+| Fonte permesso revocato / fail register | T22 / errori | MSG-SRC-PERM-01, MSG-SRC-FAIL-01 | OK (§N) |
+| FINALIZZA KO | no falso OK | MSG-F7-FINAL-KO-01 | OK (§N) |
 | Errori CIFS grezzi | mai grezzo | MSG-EXT-01 | OK |
 
-**Esito verifica funzionale:** ogni passo normativo ha ID messaggio o policy esplicita. Nessun requisito nuovo introdotto.
+**Esito verifica funzionale:** ogni passo normativo ha ID messaggio o policy esplicita (incluso §N post-explore). Nessun requisito nuovo introdotto.
 
 ---
 

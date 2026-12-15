@@ -566,25 +566,18 @@
 
 | ID | Tipo | Punto |
 |----|------|-------|
-| MSG-IN-01…03 | info/istruzione | P-IN |
-| MSG-RESUME-01 | istruzione | P-RESUME |
-| MSG-CK-REVAL-01 | avviso | ripresa |
-| MSG-F1-01…03 | errore | P-F1 |
-| MSG-F1-PC-ASK-01 | conferma | PC-ASK |
-| MSG-PC-SLOT-01 | errore | F7 PC |
-| MSG-F2-01 | errore | P-F2 |
-| MSG-CK1-FAIL-01 / MSG-CK2-FAIL-01 | errore | F3 / F6 |
-| MSG-F4-01 / 02 / LABEL-01 | errore/label | P-F4 |
-| MSG-F5-PWD-01 | info | P-F5 |
-| MSG-EXIT-A-01 / B-01 / B-02 | conferma | exit |
-| MSG-SUM-01 | info | P-SUM |
+| MSG-IN-01…04 | info/istruzione | P-IN |
+| MSG-RESUME-01 · CK-REVAL-01/02 | istruzione/avviso/errore | ripresa |
+| MSG-F1-01…03 · PC-ASK-01 · PC-SLOT-01 | errore/conferma | F1 / F7 PC |
+| MSG-F2-01 · CK1/CK2-FAIL · F4-* · F5-PWD/F5-01 | errore/info | F2–F6 |
+| MSG-EXIT-* · SUM-01 | conferma/info | exit / riepilogo |
 | MSG-LOC-01…04 | vari | Locale / Archivio |
 | MSG-SEATSRC-01 / BLOCK-01 | avviso/errore | sede=Fonte |
-| MSG-PC-B1-01/02 · B2-01/02 · B3-REUSE | vari | PC |
-| MSG-NAS-C2-01 · CHECK-01 · D1-01/02 | vari | NAS |
+| MSG-PC-B1-01…03 · B2-01…03 · B3-REUSE | vari | PC |
+| MSG-NAS-C2-01 · CHECK-01 · D1-01…03 | vari | NAS |
 | MSG-CLD-01/02 | avviso/errore | Cloud |
-| MSG-SRC-01…03 · ACQ-* | info/errore | Fonti / Acquisisci |
-| MSG-EXT-01 | policy | esterni |
+| MSG-SRC-01…03 · SRC-PERM/FAIL · ACQ-* | info/errore | Fonti / Acquisisci |
+| MSG-F7-FINAL-KO-01 · MSG-EXT-01 | errore/policy | F7 / esterni |
 
 ---
 
@@ -595,4 +588,134 @@ Fino ad allora: **Stato globale = DA APPROVARE** · **nessuna implementazione co
 
 ---
 
-*Fine Registro Fase 2. Nessun codice.*
+## N. Integrazione post-explore (gap residui)
+
+*Aggiunti dopo conferma explore; stessi vincoli DA APPROVARE. Vedi anche `ADDENDUM_EXPLORE_FASE2.md`.*
+
+### MSG-IN-04
+- **Punto:** P-IN  
+- **Condizione:** Sede già configurata; apertura Setup da Configura  
+- **Tipo:** info  
+- **Testo:** `Il Catalogo ha già una sede. Puoi aggiungere Fonti da Acquisisci, oppure modificare la configurazione con attenzione.`  
+- **Formato:** inline  
+- **Azioni:** `Aggiungi Fonte` · `Continua Setup` (se ammessi rami incompleti)  
+- **Conseguenze:** non avvia F1 da zero se sede done; non cambia sede in automatico  
+- **Tranche:** T2 / T5  
+- **Stato:** DA APPROVARE
+
+### MSG-CK-REVAL-02
+- **Punto:** P-RESUME  
+- **Condizione:** Sede già done ma probeWritable fallisce in ripresa  
+- **Tipo:** errore  
+- **Testo:** `La sede del Catalogo non consente più di salvare. Verifica la connessione o scegli di nuovo la cartella.`  
+- **Formato:** inline  
+- **Azioni:** `Riprova` · `Scegli cartella` · `Esci e riprendi successivamente`  
+- **Conseguenze:** non marca done; non wipe identità  
+- **Tranche:** T6 / T3  
+- **Stato:** DA APPROVARE
+
+### MSG-F5-01
+- **Punto:** P-F5-*  
+- **Condizione:** Campi obbligatori del tipo sede incompleti/invalidi (host/share/utente NAS, ecc.)  
+- **Tipo:** errore  
+- **Testo:** `Completa i campi richiesti prima di continuare.`  
+- **Formato:** inline  
+- **Azioni:** —  
+- **Conseguenze:** blocca Continua verso F6; nessuna password richiesta qui  
+- **Tranche:** T2  
+- **Stato:** DA APPROVARE
+
+### MSG-PC-B1-03
+- **Punto:** P-F7-SEAT-PC-B1  
+- **Condizione:** SAF/grant annullato o negato  
+- **Tipo:** errore  
+- **Testo:** `Non è stata scelta una cartella con accesso consentito. Riprova e concedi l’autorizzazione.`  
+- **Formato:** snackbar / inline  
+- **Azioni:** `Scegli cartella`  
+- **Conseguenze:** sede non done  
+- **Tranche:** T3  
+- **Stato:** DA APPROVARE
+
+### MSG-PC-B2-03
+- **Punto:** P-F7-SEAT-PC-B2  
+- **Condizione:** probeWritable fallisce dopo SAF (share già pronta)  
+- **Tipo:** errore  
+- **Testo:** `La cartella è raggiungibile ma non consente di salvare il Catalogo. Scegli una cartella con permesso di scrittura.`  
+- **Formato:** inline  
+- **Azioni:** `Scegli cartella`  
+- **Conseguenze:** sede non done *(testo allineato a MSG-PC-B1-02; ID dedicato al ramo B2)*  
+- **Tranche:** T4  
+- **Stato:** DA APPROVARE
+
+### MSG-NAS-D1-03
+- **Punto:** P-F7-SEAT-NAS-C1  
+- **Condizione:** SAF/grant annullato su NAS  
+- **Tipo:** errore  
+- **Testo:** `Non è stata scelta una cartella sul NAS. Riprova e concedi l’autorizzazione.`  
+- **Formato:** inline  
+- **Azioni:** `Scegli cartella`  
+- **Conseguenze:** sede non done  
+- **Tranche:** T4  
+- **Stato:** DA APPROVARE
+
+### MSG-SRC-PERM-01
+- **Punto:** P-F7-SRC-* / Acquisisci  
+- **Condizione:** Permesso lettura Fonte assente o revocato (T22)  
+- **Tipo:** errore  
+- **Testo:** `Questa Fonte non è più leggibile. Ripeti l’autorizzazione o togli la Fonte se non serve più.`  
+- **Formato:** inline / snackbar  
+- **Azioni:** `Riprova` · `Togli Fonte` (se ≠ sede)  
+- **Conseguenze:** Fonte non usabile; sede intatta se distinta  
+- **Tranche:** T5  
+- **Stato:** DA APPROVARE
+
+### MSG-SRC-FAIL-01
+- **Punto:** P-F7-SRC-*  
+- **Condizione:** Registrazione Fonte fallita o annullata  
+- **Tipo:** errore  
+- **Testo:** `Non è stato possibile aggiungere la Fonte. Riprova.`  
+- **Formato:** snackbar  
+- **Azioni:** `Riprova`  
+- **Conseguenze:** nessuna nuova StorageLocation  
+- **Tranche:** T5  
+- **Stato:** DA APPROVARE
+
+### MSG-ACQ-SETUP-01
+- **Punto:** Acquisisci  
+- **Condizione:** Acquisisci senza sede Catalogo  
+- **Tipo:** istruzione  
+- **Testo:** `Prima configura il Catalogo, poi potrai acquisire dalle Fonti.`  
+- **Formato:** inline / banner  
+- **Azioni:** `Configura Catalogo` → P-IN  
+- **Conseguenze:** redirect Setup; nessun censimento  
+- **Tranche:** T2 / T5  
+- **Stato:** DA APPROVARE
+
+### MSG-ACQ-EMPTY-01
+- **Punto:** Acquisisci  
+- **Condizione:** Nessuna Fonte usabile (incomplete escluse / elenco vuoto)  
+- **Tipo:** info  
+- **Testo:** `Non ci sono Fonti usabili. Aggiungi una cartella oppure completa la configurazione.`  
+- **Formato:** empty-state  
+- **Azioni:** `Aggiungi Fonte` · `Completa configurazione` (se bozza A)  
+- **Conseguenze:** nessun Importa  
+- **Tranche:** T5 / T6  
+- **Stato:** DA APPROVARE
+
+### MSG-F7-FINAL-KO-01
+- **Punto:** P-F7-SEAT / P-F7-SRC (FINALIZZA)  
+- **Condizione:** Accesso non verificabile o esito KO dopo i controlli previsti  
+- **Tipo:** errore / avviso  
+- **Testo:** `Non è stato possibile verificare l’accesso. Non dichiarare la configurazione completata: riprova o esci e riprendi successivamente.`  
+- **Formato:** inline  
+- **Azioni:** `Riprova` · `Esci e riprendi successivamente`  
+- **Conseguenze:** nessun falso OK; stato non done  
+- **Tranche:** T3–T5  
+- **Stato:** DA APPROVARE
+
+### Nota su MSG-EXIT-B-01
+Il dialogo B può elencare le risorse incomplete come **parametro** dello stesso ID (template), senza nuovo ID. Formato elenco = dettaglio UI, testo base invariato.
+
+---
+
+*Fine Registro Fase 2 (con §N). Nessun codice.*

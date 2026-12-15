@@ -9,6 +9,7 @@
 | `VERIFICA_FUNZIONALE_E_VOCABOLARIO.md` | Copertura F1–F7 + coerenza lessicale |
 | `LOCK_IMPLEMENTATIVO_SETUP_V15b.md` | LOCK generale T1–T8 |
 | `DECISIONI_INDISPENSABILI_FASE2.md` | Solo decisioni ancora bloccanti |
+| `ADDENDUM_EXPLORE_FASE2.md` | Conferma explore + gap §N Registro |
 
 PDF in cartella e in `/opt/cursor/artifacts/`.
 
