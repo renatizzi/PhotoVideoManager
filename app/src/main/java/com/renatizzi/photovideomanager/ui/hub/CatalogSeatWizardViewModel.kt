@@ -5,6 +5,7 @@ import android.content.Intent
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
+import com.renatizzi.photovideomanager.BuildConfig
 import com.renatizzi.photovideomanager.application.CatalogFacade
 import com.renatizzi.photovideomanager.data.hub.PcCatalogSeatGate
 import com.renatizzi.photovideomanager.data.hub.SetupCifsBundle
@@ -18,11 +19,21 @@ import com.renatizzi.photovideomanager.data.hub.WizardDraftStore
 import com.renatizzi.photovideomanager.data.storage.NetworkDriveAssistant
 import com.renatizzi.photovideomanager.data.storage.SafPathLabels
 import com.renatizzi.photovideomanager.domain.device.AcquisisciKnownDevices
+import com.renatizzi.photovideomanager.domain.device.DeviceClassification
+import com.renatizzi.photovideomanager.domain.device.DeviceClassificationReason
 import com.renatizzi.photovideomanager.domain.device.DeviceKind
 import com.renatizzi.photovideomanager.domain.device.DeviceProfile
+import com.renatizzi.photovideomanager.domain.device.PcAskChoice
 import com.renatizzi.photovideomanager.domain.hub.CatalogSeat
 import com.renatizzi.photovideomanager.domain.hub.CatalogSeatKind
 import com.renatizzi.photovideomanager.domain.hub.CatalogSeatKindLabels
+import com.renatizzi.photovideomanager.domain.setup.SetupInstanceKind
+import com.renatizzi.photovideomanager.domain.setup.SetupMessageCatalog
+import com.renatizzi.photovideomanager.domain.setup.SetupPlan
+import com.renatizzi.photovideomanager.domain.setup.SetupPlanCodec
+import com.renatizzi.photovideomanager.domain.setup.SetupPlanInstance
+import com.renatizzi.photovideomanager.domain.setup.SetupPlanValidator
+import com.renatizzi.photovideomanager.domain.setup.SetupResourceStatus
 import java.util.UUID
 import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicReference
@@ -139,6 +150,16 @@ data class CatalogSeatWizardUiState(
      * (null = flusso nuovo / procedura completa).
      */
     val knownDeviceProfile: DeviceProfile? = null,
+    /** Piano F1–F6 (V1.5b). */
+    val setupPlan: com.renatizzi.photovideomanager.domain.setup.SetupPlan =
+        com.renatizzi.photovideomanager.domain.setup.SetupPlan(),
+    /** Dialogo PC-ASK visibile. */
+    val showPcAsk: Boolean = false,
+    /** Dialogo exit A/B. */
+    val showExitA: Boolean = false,
+    val showExitB: Boolean = false,
+    /** Flag BuildConfig.SETUP_V15B attivo in questa sessione. */
+    val setupV15b: Boolean = false,
 )
 
 /**
@@ -147,6 +168,26 @@ data class CatalogSeatWizardUiState(
  */
 enum class WizardStep {
     S0_START,
+    /** V1.5b P-IN — ingresso Setup (flag setup.v15b). */
+    P_IN,
+    /** V1.5b F1 — censimento istanze. */
+    F1_INSTANCES,
+    /** V1.5b P-F1-PC-ASK. */
+    F1_PC_ASK,
+    /** V1.5b F2 — scelta sede. */
+    F2_SEAT,
+    /** V1.5b F3 — checkpoint dopo F1+F2. */
+    F3_CK1,
+    /** V1.5b F4 — dati comuni. */
+    F4_COMMON,
+    /** V1.5b F5 — dettagli sede. */
+    F5_DETAILS,
+    /** V1.5b F6 — checkpoint prima di F7. */
+    F6_CK2,
+    /** V1.5b F7-SRC — registrazione Fonti dopo sede. */
+    F7_SOURCES,
+    /** V1.5b P-SUM / exit. */
+    P_SUM,
     /** Passo 0 — Dove tenere il Catalogo (menu a tendina). */
     INTRO,
     W1_CONFIRM,
@@ -255,21 +296,29 @@ class CatalogSeatWizardViewModel(
         }
         val letterFromPath = draftFolder.trim().take(1).uppercase()
         val diskInternal = letterFromPath.isEmpty() || letterFromPath == "C"
+        val v15b = BuildConfig.SETUP_V15B
+        val plan = SetupPlanCodec.decode(draft?.setupPlanEncoded)
+        val entryStep = when {
+            v15b && canResume && resumeStep != null && isV15bStep(resumeStep) ->
+                WizardStep.P_IN
+            v15b && !seat.isConfigured -> WizardStep.P_IN
+            else -> WizardStep.S0_START
+        }
         _state.update {
             it.copy(
-                step = WizardStep.S0_START,
+                step = entryStep,
                 seatConfigured = seat.isConfigured,
                 seatLabel = seat.displayLabel,
                 catalogName = if (seat.isConfigured) {
                     seat.effectiveCatalogName
                 } else {
-                    CatalogSeat.DEFAULT_CATALOG_NAME
+                    plan.catalogName.ifBlank { CatalogSeat.DEFAULT_CATALOG_NAME }
                 },
                 deviceModel = seat.deviceModel.ifBlank {
                     if (seat.isConfigured) {
                         CatalogSeatKindLabels.shortDevice(seat.kind)
                     } else {
-                        suggestedDeviceModel()
+                        plan.deviceLabel.ifBlank { suggestedDeviceModel() }
                     }
                 },
                 memoryLabel = seat.memoryLabel.ifBlank { CatalogSeat.MEMORY_PRIMARY },
@@ -287,8 +336,25 @@ class CatalogSeatWizardViewModel(
                 usbCopiedDeclared = draft?.usbCopiedDeclared == true,
                 scriptRanDeclared = draft?.scriptRanDeclared == true,
                 knownDeviceProfile = null,
+                setupPlan = plan,
+                setupV15b = v15b,
             )
         }
+    }
+
+    private fun isV15bStep(step: WizardStep): Boolean = when (step) {
+        WizardStep.P_IN,
+        WizardStep.F1_INSTANCES,
+        WizardStep.F1_PC_ASK,
+        WizardStep.F2_SEAT,
+        WizardStep.F3_CK1,
+        WizardStep.F4_COMMON,
+        WizardStep.F5_DETAILS,
+        WizardStep.F6_CK2,
+        WizardStep.F7_SOURCES,
+        WizardStep.P_SUM,
+        -> true
+        else -> false
     }
 
     /** Passi della procedura lunga PC/USB/CIFS (non DEVICE_KNOWN). */
@@ -310,10 +376,11 @@ class CatalogSeatWizardViewModel(
     /** Compat: avvia da landing già su S0 (Avvio procedura). */
     fun startCreate() {
         draftStore.clear()
+        val v15b = BuildConfig.SETUP_V15B
         _state.update {
             it.copy(
                 setupMode = SetupMode.CREATE,
-                step = WizardStep.S0_START,
+                step = if (v15b) WizardStep.P_IN else WizardStep.S0_START,
                 selectedKind = CatalogSeatKind.LOCAL_DEVICE,
                 catalogName = CatalogSeat.DEFAULT_CATALOG_NAME,
                 deviceModel = suggestedDeviceModel(),
@@ -329,6 +396,11 @@ class CatalogSeatWizardViewModel(
                 temporaryPassword = "",
                 folderPath = WindowsCatalogSetupScript.DEFAULT_FOLDER,
                 shareName = WindowsCatalogSetupScript.DEFAULT_SHARE,
+                setupPlan = SetupPlan(deviceLabel = suggestedDeviceModel()),
+                setupV15b = v15b,
+                showPcAsk = false,
+                showExitA = false,
+                showExitB = false,
             )
         }
     }
@@ -1153,10 +1225,12 @@ class CatalogSeatWizardViewModel(
     private fun persistDraft() {
         val s = _state.value
         // D5: flusso corto locale/cloud (Avvio → cartella → Riepilogo) = pending solo in sessione.
+        // P_IN senza piano attivo: non persistere ancora (salvo sospensione A già marcata).
         if (s.step == WizardStep.S0_START ||
             s.step == WizardStep.DONE ||
             s.step == WizardStep.W1_CONFIRM ||
-            s.step == WizardStep.W3_GUIDE
+            s.step == WizardStep.W3_GUIDE ||
+            (s.step == WizardStep.P_IN && !s.setupPlan.suspensionA && s.setupPlan.instances.isEmpty())
         ) {
             if (s.step == WizardStep.DONE ||
                 s.step == WizardStep.W1_CONFIRM ||
@@ -1183,9 +1257,495 @@ class CatalogSeatWizardViewModel(
                 setupToken = s.setupToken,
                 pcHostIp = s.pcHostIp,
                 cifsUserQualified = s.cifsUserQualified,
+                setupPlanEncoded = SetupPlanCodec.encode(s.setupPlan),
             ),
         )
     }
+
+    // region Setup V1.5b (T2–T6)
+
+    fun startV15bFromPin() {
+        _state.update {
+            it.copy(
+                step = WizardStep.F1_INSTANCES,
+                errorMessage = null,
+                setupPlan = it.setupPlan.copy(suspensionA = false),
+            )
+        }
+        persistDraft()
+    }
+
+    fun backToPin() {
+        _state.update { it.copy(step = WizardStep.P_IN, errorMessage = null) }
+    }
+
+    fun resumeV15bFromPin() {
+        val draft = draftStore.load() ?: return
+        val step = runCatching { WizardStep.valueOf(draft.stepName) }.getOrNull() ?: return
+        val plan = SetupPlanCodec.decode(draft.setupPlanEncoded)
+        val target = when {
+            !plan.checkpoint2Saved && plan.checkpoint1Saved -> WizardStep.F4_COMMON
+            !plan.checkpoint1Saved && plan.instances.isNotEmpty() -> WizardStep.F2_SEAT
+            plan.checkpoint2Saved && plan.seatBranch.isNotBlank() ->
+                resumeAfterF6(plan)
+            plan.checkpoint2Saved -> WizardStep.F6_CK2
+            isV15bStep(step) && step != WizardStep.P_IN -> step
+            else -> WizardStep.F1_INSTANCES
+        }
+        _state.update {
+            it.copy(
+                step = target,
+                setupPlan = plan,
+                catalogName = plan.catalogName.ifBlank { it.catalogName },
+                deviceModel = plan.deviceLabel.ifBlank { it.deviceModel },
+                folderPath = plan.pcFolderPath.ifBlank { it.folderPath },
+                shareName = plan.pcShareName.ifBlank { it.shareName },
+                userName = plan.pcUserName.ifBlank { it.userName },
+                pcHostIp = plan.pcHostIp.ifBlank { it.pcHostIp },
+                errorMessage = null,
+                statusMessage = SetupMessageCatalog.MSG_RESUME_01,
+            )
+        }
+    }
+
+    private fun resumeAfterF6(plan: SetupPlan): WizardStep {
+        val seat = plan.seatInstance() ?: return WizardStep.F7_SOURCES
+        return when (seat.kind) {
+            SetupInstanceKind.LOCAL -> WizardStep.W1_CONFIRM
+            SetupInstanceKind.PC -> when (plan.seatBranch) {
+                "B1" -> WizardStep.DEVICE_KNOWN
+                "B2" -> WizardStep.W2_CIFS_INSTALL
+                else -> WizardStep.PC_AVAILABILITY // B3
+            }
+            SetupInstanceKind.NAS -> when (plan.seatBranch) {
+                "C2" -> WizardStep.F5_DETAILS
+                else -> WizardStep.W4_GUIDE
+            }
+            SetupInstanceKind.CLOUD -> WizardStep.W3_GUIDE
+        }
+    }
+
+    fun addSetupInstance(kind: SetupInstanceKind, label: String = "") {
+        val current = _state.value
+        if (kind == SetupInstanceKind.LOCAL &&
+            current.setupPlan.instances.any { it.kind == SetupInstanceKind.LOCAL }
+        ) {
+            _state.update { it.copy(errorMessage = SetupMessageCatalog.MSG_F1_03) }
+            return
+        }
+        if (kind == SetupInstanceKind.PC && current.setupPlan.pcInstances().isNotEmpty()) {
+            _state.update { it.copy(showPcAsk = true, errorMessage = null) }
+            return
+        }
+        materializeAndAddInstance(kind, label.ifBlank { defaultLabel(kind) })
+    }
+
+    fun resolveF1PcAsk(choice: PcAskChoice, existingSlotId: String? = null) {
+        when (choice) {
+            PcAskChoice.CANCEL -> {
+                _state.update { it.copy(showPcAsk = false) }
+            }
+            PcAskChoice.EXISTING_SLOT -> {
+                val id = existingSlotId ?: return
+                val planInst = _state.value.setupPlan.instances.firstOrNull { it.id == id }
+                if (planInst != null) {
+                    _state.update { it.copy(showPcAsk = false, errorMessage = null) }
+                    return
+                }
+                val slot = catalogFacade.listPcSlots().firstOrNull { it.id == id }
+                    ?: catalogFacade.resolvePcAsk(PcAskChoice.EXISTING_SLOT, existingSlotId = id)
+                if (slot != null &&
+                    _state.value.setupPlan.instances.none { it.id == slot.id }
+                ) {
+                    appendInstance(
+                        SetupPlanInstance(
+                            id = slot.id,
+                            kind = SetupInstanceKind.PC,
+                            label = slot.displayName,
+                            deviceProfileId = slot.id,
+                        ),
+                    )
+                }
+                _state.update { it.copy(showPcAsk = false) }
+            }
+            PcAskChoice.DISTINCT_PC -> {
+                materializeAndAddInstance(SetupInstanceKind.PC, "PC")
+                _state.update { it.copy(showPcAsk = false) }
+            }
+        }
+    }
+
+    private fun defaultLabel(kind: SetupInstanceKind): String = when (kind) {
+        SetupInstanceKind.LOCAL -> "Questo dispositivo"
+        SetupInstanceKind.PC -> "PC"
+        SetupInstanceKind.NAS -> "NAS"
+        SetupInstanceKind.CLOUD -> "Cloud"
+    }
+
+    private fun materializeAndAddInstance(kind: SetupInstanceKind, label: String) {
+        val profileId = when (kind) {
+            SetupInstanceKind.PC -> {
+                val created = catalogFacade.createCensusSlot(
+                    displayName = label,
+                    classification = DeviceClassification(
+                        DeviceKind.PC_WINDOWS,
+                        DeviceClassificationReason.CATALOG_SEAT_PC,
+                    ),
+                )
+                created?.id
+            }
+            SetupInstanceKind.NAS -> {
+                catalogFacade.createCensusSlot(
+                    displayName = label,
+                    classification = DeviceClassification(
+                        DeviceKind.NAS,
+                        DeviceClassificationReason.CATALOG_SEAT_NAS,
+                    ),
+                )?.id
+            }
+            else -> null
+        }
+        val id = profileId ?: UUID.randomUUID().toString()
+        appendInstance(
+            SetupPlanInstance(
+                id = id,
+                kind = kind,
+                label = label,
+                deviceProfileId = profileId,
+            ),
+        )
+    }
+
+    private fun appendInstance(inst: SetupPlanInstance) {
+        _state.update {
+            val plan = it.setupPlan.copy(instances = it.setupPlan.instances + inst)
+            it.copy(setupPlan = plan, errorMessage = null)
+        }
+        persistDraft()
+    }
+
+    fun updateInstanceLabel(id: String, label: String) {
+        _state.update { st ->
+            st.copy(
+                setupPlan = st.setupPlan.copy(
+                    instances = st.setupPlan.instances.map {
+                        if (it.id == id) it.copy(label = label) else it
+                    },
+                ),
+                errorMessage = null,
+            )
+        }
+        persistDraft()
+    }
+
+    fun removeSetupInstance(id: String) {
+        _state.update { st ->
+            val next = st.setupPlan.instances.filterNot { it.id == id }
+            st.copy(
+                setupPlan = st.setupPlan.copy(
+                    instances = next,
+                    seatInstanceId = st.setupPlan.seatInstanceId?.takeIf { sid ->
+                        next.any { it.id == sid }
+                    },
+                ),
+            )
+        }
+        persistDraft()
+    }
+
+    fun continueFromF1() {
+        val v = SetupPlanValidator.validateF1(_state.value.setupPlan)
+        if (!v.ok) {
+            _state.update { it.copy(errorMessage = v.message) }
+            return
+        }
+        _state.update { it.copy(step = WizardStep.F2_SEAT, errorMessage = null) }
+        persistDraft()
+    }
+
+    fun selectSeatInstance(id: String) {
+        _state.update {
+            it.copy(
+                setupPlan = it.setupPlan.copy(seatInstanceId = id),
+                errorMessage = null,
+            )
+        }
+        persistDraft()
+    }
+
+    fun continueFromF2() {
+        val v = SetupPlanValidator.validateF2(_state.value.setupPlan)
+        if (!v.ok) {
+            _state.update { it.copy(errorMessage = v.message) }
+            return
+        }
+        _state.update { it.copy(step = WizardStep.F3_CK1, errorMessage = null) }
+        persistDraft()
+        runCheckpoint1()
+    }
+
+    fun runCheckpoint1() {
+        val ok = runCatching {
+            persistDraft()
+            draftStore.load() != null
+        }.getOrDefault(false)
+        if (!ok) {
+            _state.update {
+                it.copy(
+                    errorMessage = SetupMessageCatalog.MSG_CK1_FAIL_01,
+                    step = WizardStep.F3_CK1,
+                )
+            }
+            return
+        }
+        _state.update {
+            it.copy(
+                setupPlan = it.setupPlan.copy(checkpoint1Saved = true),
+                step = WizardStep.F4_COMMON,
+                errorMessage = null,
+            )
+        }
+        persistDraft()
+    }
+
+    fun updateSetupCatalogName(name: String) {
+        _state.update {
+            it.copy(
+                catalogName = name,
+                setupPlan = it.setupPlan.copy(catalogName = name),
+                errorMessage = null,
+            )
+        }
+    }
+
+    fun updateSetupDeviceLabel(label: String) {
+        _state.update {
+            it.copy(
+                deviceModel = label,
+                setupPlan = it.setupPlan.copy(deviceLabel = label),
+                errorMessage = null,
+            )
+        }
+    }
+
+    fun continueFromF4() {
+        val plan = _state.value.setupPlan
+        val seatPc = plan.seatInstance()?.kind == SetupInstanceKind.PC
+        val nameErr = WindowsCatalogSetupScript.validateCatalogNameForPc(
+            plan.catalogName.ifBlank { _state.value.catalogName },
+        )
+        val v = SetupPlanValidator.validateF4(
+            catalogName = plan.catalogName.ifBlank { _state.value.catalogName },
+            deviceLabel = plan.deviceLabel.ifBlank { _state.value.deviceModel },
+            seatIsPc = seatPc,
+            catalogNameErrorFromScript = nameErr,
+        )
+        if (!v.ok) {
+            _state.update { it.copy(errorMessage = v.message) }
+            return
+        }
+        val seat = plan.seatInstance()
+        if (seat != null) {
+            _state.update {
+                it.copy(
+                    selectedKind = when (seat.kind) {
+                        SetupInstanceKind.LOCAL -> CatalogSeatKind.LOCAL_DEVICE
+                        SetupInstanceKind.PC -> CatalogSeatKind.PC_NOTEBOOK
+                        SetupInstanceKind.NAS -> CatalogSeatKind.NETWORK_NAS
+                        SetupInstanceKind.CLOUD -> CatalogSeatKind.CLOUD_DRIVE
+                    },
+                    step = WizardStep.F5_DETAILS,
+                    errorMessage = null,
+                )
+            }
+        } else {
+            _state.update { it.copy(step = WizardStep.F5_DETAILS, errorMessage = null) }
+        }
+        persistDraft()
+    }
+
+    fun updateF5NasHost(v: String) {
+        _state.update { it.copy(setupPlan = it.setupPlan.copy(nasHost = v), errorMessage = null) }
+    }
+
+    fun updateF5NasShare(v: String) {
+        _state.update { it.copy(setupPlan = it.setupPlan.copy(nasShare = v), errorMessage = null) }
+    }
+
+    fun updateF5NasUser(v: String) {
+        _state.update { it.copy(setupPlan = it.setupPlan.copy(nasUser = v), errorMessage = null) }
+    }
+
+    fun updateF5PcFolder(v: String) {
+        _state.update {
+            it.copy(
+                folderPath = v,
+                setupPlan = it.setupPlan.copy(pcFolderPath = v),
+                errorMessage = null,
+            )
+        }
+    }
+
+    fun selectSeatBranch(branch: String) {
+        _state.update {
+            it.copy(setupPlan = it.setupPlan.copy(seatBranch = branch), errorMessage = null)
+        }
+    }
+
+    fun continueFromF5() {
+        val plan = _state.value.setupPlan
+        val seat = plan.seatInstance()
+        if (seat?.kind == SetupInstanceKind.PC && plan.seatBranch.isBlank()) {
+            // Default B3 se non scelto (filiera USB documentata).
+            _state.update { it.copy(setupPlan = it.setupPlan.copy(seatBranch = "B3")) }
+        }
+        if (seat?.kind == SetupInstanceKind.NAS && plan.seatBranch.isBlank()) {
+            _state.update { it.copy(setupPlan = it.setupPlan.copy(seatBranch = "C1")) }
+        }
+        _state.update { it.copy(step = WizardStep.F6_CK2, errorMessage = null) }
+        persistDraft()
+        runCheckpoint2()
+    }
+
+    fun runCheckpoint2() {
+        val ok = runCatching {
+            persistDraft()
+            draftStore.load() != null
+        }.getOrDefault(false)
+        if (!ok) {
+            _state.update {
+                it.copy(
+                    errorMessage = SetupMessageCatalog.MSG_CK2_FAIL_01,
+                    step = WizardStep.F6_CK2,
+                )
+            }
+            return
+        }
+        val plan = _state.value.setupPlan.copy(checkpoint2Saved = true)
+        val next = enterF7Seat(plan)
+        _state.update {
+            it.copy(
+                setupPlan = plan,
+                step = next,
+                catalogName = plan.catalogName.ifBlank { it.catalogName },
+                deviceModel = plan.deviceLabel.ifBlank { it.deviceModel },
+                shareName = plan.catalogName.ifBlank { it.shareName },
+                userName = plan.catalogName.ifBlank { it.userName },
+                folderPath = plan.pcFolderPath.ifBlank { it.folderPath },
+                errorMessage = null,
+            )
+        }
+        persistDraft()
+    }
+
+    private fun enterF7Seat(plan: SetupPlan): WizardStep {
+        val seat = plan.seatInstance() ?: return WizardStep.P_SUM
+        return when (seat.kind) {
+            SetupInstanceKind.LOCAL -> WizardStep.W1_CONFIRM
+            SetupInstanceKind.PC -> when (plan.seatBranch) {
+                "B1" -> WizardStep.DEVICE_KNOWN
+                "B2" -> WizardStep.W2_CIFS_INSTALL
+                "B3" -> WizardStep.PC_AVAILABILITY
+                else -> WizardStep.PC_AVAILABILITY
+            }
+            SetupInstanceKind.NAS -> when (plan.seatBranch) {
+                "C2" -> {
+                    // blocked_external: resta in dettagli con status
+                    WizardStep.F5_DETAILS
+                }
+                else -> WizardStep.W4_GUIDE
+            }
+            SetupInstanceKind.CLOUD -> WizardStep.W3_GUIDE
+        }
+    }
+
+    fun goToF7Sources() {
+        _state.update {
+            it.copy(
+                step = WizardStep.F7_SOURCES,
+                statusMessage = SetupMessageCatalog.MSG_LOC_02,
+                errorMessage = null,
+            )
+        }
+        persistDraft()
+    }
+
+    fun goToSummary() {
+        _state.update {
+            it.copy(
+                step = WizardStep.P_SUM,
+                statusMessage = SetupMessageCatalog.MSG_SUM_01,
+                errorMessage = null,
+            )
+        }
+        persistDraft()
+    }
+
+    fun requestExitA() {
+        _state.update { it.copy(showExitA = true) }
+    }
+
+    fun requestExitB() {
+        _state.update { it.copy(showExitB = true) }
+    }
+
+    fun dismissExitDialogs() {
+        _state.update { it.copy(showExitA = false, showExitB = false) }
+    }
+
+    /** T6 sospensione A: bozza resta; persistenti intatti. */
+    fun confirmExitA() {
+        _state.update {
+            it.copy(
+                showExitA = false,
+                setupPlan = it.setupPlan.copy(suspensionA = true),
+                step = WizardStep.P_IN,
+                canResumeDraft = true,
+                statusMessage = SetupMessageCatalog.MSG_IN_01,
+            )
+        }
+        persistDraft()
+    }
+
+    /**
+     * T6 chiusura B: clear solo bozza/pianificazione incompleta.
+     * DeviceRegistry / sede / Fonti già materializzate restano.
+     */
+    fun confirmExitB() {
+        draftStore.clear()
+        _state.update {
+            it.copy(
+                showExitB = false,
+                setupPlan = SetupPlan(),
+                canResumeDraft = false,
+                step = WizardStep.P_SUM,
+                statusMessage = SetupMessageCatalog.MSG_SUM_01,
+                completedSeat = catalogFacade.catalogSeat().takeIf { s -> s.isConfigured },
+            )
+        }
+    }
+
+    fun markNasC2Blocked() {
+        _state.update { st ->
+            val seatId = st.setupPlan.seatInstanceId
+            st.copy(
+                setupPlan = st.setupPlan.copy(
+                    seatBranch = "C2",
+                    instances = st.setupPlan.instances.map {
+                        if (it.id == seatId) {
+                            it.copy(status = SetupResourceStatus.BLOCKED_EXTERNAL)
+                        } else {
+                            it
+                        }
+                    },
+                ),
+                errorMessage = SetupMessageCatalog.MSG_NAS_C2_BLOCKED,
+            )
+        }
+        persistDraft()
+    }
+
+    // endregion Setup V1.5b
 
     private fun humanStepLabel(step: WizardStep): String =
         WizardStepChrome.subtitle(normalizeLegacyStep(step), CatalogSeatKind.PC_NOTEBOOK).text
@@ -1945,20 +2505,38 @@ class CatalogSeatWizardViewModel(
                 catalogFacade.configureCatalogSeat(seat)
             }
             if (result.isSuccess) {
-                draftStore.clear()
+                val v15b = _state.value.setupV15b
+                if (!v15b) {
+                    draftStore.clear()
+                }
                 _state.update {
+                    val plan = if (v15b) {
+                        it.setupPlan.copy(
+                            instances = it.setupPlan.instances.map { inst ->
+                                if (inst.id == it.setupPlan.seatInstanceId) {
+                                    inst.copy(status = SetupResourceStatus.DONE)
+                                } else {
+                                    inst
+                                }
+                            },
+                        )
+                    } else {
+                        it.setupPlan
+                    }
                     it.copy(
                         busy = false,
                         completedSeat = result.getOrNull(),
-                        step = WizardStep.DONE,
+                        step = if (v15b) WizardStep.F7_SOURCES else WizardStep.DONE,
                         seatConfigured = true,
                         seatLabel = label,
                         verification = SeatVerificationUi.VERIFIED,
                         awaitAccessOutcome = false,
                         errorMessage = null,
-                        statusMessage = null,
+                        statusMessage = if (v15b) SetupMessageCatalog.MSG_LOC_02 else null,
+                        setupPlan = plan,
                     )
                 }
+                if (v15b) persistDraft()
             } else {
                 val raw = result.exceptionOrNull()?.message.orEmpty()
                 val unreachable = isUnreachableSeatError(raw)

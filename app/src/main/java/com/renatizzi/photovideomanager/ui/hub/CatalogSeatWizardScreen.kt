@@ -131,6 +131,36 @@ fun CatalogSeatWizardScreen(
     onCancel: () -> Unit,
     /** Opzione B: azzera checkpoint e torna ad Avvio (non Indietro). */
     onAnnullaProcedura: () -> Unit = {},
+    // Setup V1.5b (T2–T6)
+    onV15bInizia: () -> Unit = {},
+    onV15bCompleta: () -> Unit = {},
+    onV15bAddInstance: (com.renatizzi.photovideomanager.domain.setup.SetupInstanceKind) -> Unit = {},
+    onV15bLabel: (String, String) -> Unit = { _, _ -> },
+    onV15bRemove: (String) -> Unit = {},
+    onV15bContinueF1: () -> Unit = {},
+    onV15bPcAsk: (com.renatizzi.photovideomanager.domain.device.PcAskChoice, String?) -> Unit =
+        { _, _ -> },
+    onV15bSelectSeat: (String) -> Unit = {},
+    onV15bContinueF2: () -> Unit = {},
+    onV15bRetryCk1: () -> Unit = {},
+    onV15bCatalogName: (String) -> Unit = {},
+    onV15bDeviceLabel: (String) -> Unit = {},
+    onV15bContinueF4: () -> Unit = {},
+    onV15bNasHost: (String) -> Unit = {},
+    onV15bNasShare: (String) -> Unit = {},
+    onV15bNasUser: (String) -> Unit = {},
+    onV15bPcFolder: (String) -> Unit = {},
+    onV15bBranch: (String) -> Unit = {},
+    onV15bMarkC2: () -> Unit = {},
+    onV15bContinueF5: () -> Unit = {},
+    onV15bRetryCk2: () -> Unit = {},
+    onV15bSourcesToSum: () -> Unit = {},
+    onV15bRequestExitA: () -> Unit = {},
+    onV15bRequestExitB: () -> Unit = {},
+    onV15bConfirmExitA: () -> Unit = {},
+    onV15bConfirmExitB: () -> Unit = {},
+    onV15bDismissExit: () -> Unit = {},
+    onV15bBackToPin: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     check(WizardUiContract.DEVICE_SELECTION_USES_DROPDOWN) {
@@ -189,6 +219,51 @@ fun CatalogSeatWizardScreen(
             },
         )
     }
+    if (state.showExitA) {
+        AlertDialog(
+            onDismissRequest = onV15bDismissExit,
+            title = { Text(com.renatizzi.photovideomanager.domain.setup.SetupMessageCatalog.ACTION_ESCI_A) },
+            text = { Text(com.renatizzi.photovideomanager.domain.setup.SetupMessageCatalog.MSG_EXIT_A_01) },
+            confirmButton = {
+                TextButton(onClick = onV15bConfirmExitA) {
+                    Text(com.renatizzi.photovideomanager.domain.setup.SetupMessageCatalog.ACTION_ESCI_A)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = onV15bDismissExit) {
+                    Text(com.renatizzi.photovideomanager.domain.setup.SetupMessageCatalog.ACTION_ANNULLA)
+                }
+            },
+        )
+    }
+    if (state.showExitB) {
+        val hasIncomplete = state.setupPlan.instances.any {
+            it.status != com.renatizzi.photovideomanager.domain.setup.SetupResourceStatus.DONE
+        } || state.setupPlan.incompleteSourceIds.isNotEmpty()
+        AlertDialog(
+            onDismissRequest = onV15bDismissExit,
+            title = { Text(com.renatizzi.photovideomanager.domain.setup.SetupMessageCatalog.ACTION_CHIUDI_B) },
+            text = {
+                Text(
+                    if (hasIncomplete) {
+                        com.renatizzi.photovideomanager.domain.setup.SetupMessageCatalog.MSG_EXIT_B_01
+                    } else {
+                        com.renatizzi.photovideomanager.domain.setup.SetupMessageCatalog.MSG_EXIT_B_02
+                    },
+                )
+            },
+            confirmButton = {
+                TextButton(onClick = onV15bConfirmExitB) {
+                    Text(com.renatizzi.photovideomanager.domain.setup.SetupMessageCatalog.ACTION_CHIUDI_B)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = onV15bDismissExit) {
+                    Text(com.renatizzi.photovideomanager.domain.setup.SetupMessageCatalog.ACTION_ANNULLA)
+                }
+            },
+        )
+    }
 
     Column(
         modifier = modifier
@@ -233,6 +308,71 @@ fun CatalogSeatWizardScreen(
         }
 
         when (state.step) {
+            WizardStep.P_IN -> SetupPinStep(
+                state = state,
+                onInizia = onV15bInizia,
+                onCompleta = onV15bCompleta,
+                onCancel = onCancel,
+            )
+            WizardStep.F1_INSTANCES, WizardStep.F1_PC_ASK -> SetupF1Step(
+                state = state,
+                onAdd = onV15bAddInstance,
+                onLabel = onV15bLabel,
+                onRemove = onV15bRemove,
+                onContinue = onV15bContinueF1,
+                onBack = onV15bBackToPin,
+                onPcAsk = onV15bPcAsk,
+            )
+            WizardStep.F2_SEAT -> SetupF2Step(
+                state = state,
+                onSelect = onV15bSelectSeat,
+                onContinue = onV15bContinueF2,
+                onBack = { onGoStep(WizardStep.F1_INSTANCES) },
+            )
+            WizardStep.F3_CK1 -> SetupCheckpointStep(
+                title = "Salvataggio pianificazione (F3)",
+                busy = state.busy,
+                error = state.errorMessage,
+                onRetry = onV15bRetryCk1,
+                onCancel = { onGoStep(WizardStep.F2_SEAT) },
+            )
+            WizardStep.F4_COMMON -> SetupF4Step(
+                state = state,
+                onCatalogName = onV15bCatalogName,
+                onDeviceLabel = onV15bDeviceLabel,
+                onContinue = onV15bContinueF4,
+                onBack = { onGoStep(WizardStep.F2_SEAT) },
+            )
+            WizardStep.F5_DETAILS -> SetupF5Step(
+                state = state,
+                onNasHost = onV15bNasHost,
+                onNasShare = onV15bNasShare,
+                onNasUser = onV15bNasUser,
+                onPcFolder = onV15bPcFolder,
+                onBranch = onV15bBranch,
+                onMarkC2 = onV15bMarkC2,
+                onContinue = onV15bContinueF5,
+                onBack = { onGoStep(WizardStep.F4_COMMON) },
+            )
+            WizardStep.F6_CK2 -> SetupCheckpointStep(
+                title = "Salvataggio dati sede (F6)",
+                busy = state.busy,
+                error = state.errorMessage,
+                onRetry = onV15bRetryCk2,
+                onCancel = { onGoStep(WizardStep.F5_DETAILS) },
+            )
+            WizardStep.F7_SOURCES -> SetupF7SourcesStep(
+                state = state,
+                onSkipToSum = onV15bSourcesToSum,
+                onExitA = onV15bRequestExitA,
+            )
+            WizardStep.P_SUM -> SetupSummaryStep(
+                state = state,
+                onExitA = onV15bRequestExitA,
+                onExitB = onV15bRequestExitB,
+                onDone = onDone,
+                onGoAcquire = onGoToAcquire,
+            )
             WizardStep.S0_START -> AvvioProceduraStep(
                 state = state,
                 onCatalogNameChange = onCatalogNameChange,
