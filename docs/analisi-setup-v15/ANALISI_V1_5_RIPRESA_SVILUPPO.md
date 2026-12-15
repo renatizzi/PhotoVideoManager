@@ -2,7 +2,7 @@
 
 **Tipo:** rapporto di analisi (nessun codice modificato)  
 **Data:** 15 dicembre 2026 (Europe/Rome)  
-**PDF (lettura tablet):** `docs/analisi-setup-v15/ANALISI_V1_5_RIPRESA_SVILUPPO.pdf`  
+**PDF (lettura tablet):** `docs/analisi-setup-v15/ANALISI_V1_5_RIPRESA_SVILUPPO.pdf` · `/opt/cursor/artifacts/Analisi_Setup_V1_5_tablet.pdf`  
 **Fonti esaminate:**  
 - `docs/reference/Richiesta_analisi_Cursor_ripresa_sviluppo_Setup_V1.5_1949.docx`  
 - `docs/reference/Revisione_Setup_Iniziale_integrata_V1.5_336c.pptx` (21 slide)  
