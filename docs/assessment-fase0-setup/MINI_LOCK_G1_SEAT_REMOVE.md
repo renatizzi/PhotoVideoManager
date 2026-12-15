@@ -1,7 +1,8 @@
 # MINI-LOCK G1 — Protezione sede su `removeSource`
 
-**Stato:** **APPROVATO (ML1)** — implementazione T0 eseguita su `cursor/t0-g1-seat-remove-dbff` (`0.16.112-preview` / 153); esito in `T0_G1_ESITO_IMPLEMENTAZIONE.md`  
+**Stato:** **T0/P0 FORMALMENTE COMPLETATO** (Renato 15/12/2026) — branch `cursor/t0-g1-seat-remove-dbff` / commit codice `7f7abee` (`0.16.112-preview` / 153)  
 **ML2:** scelta **B** (fallback UI generico; MSG-SEATSRC-BLOCK-01 non anticipato)  
+**Chiusura:** `T0_P0_CHIUSURA_FORMALE.md` · esito `T0_G1_ESITO_IMPLEMENTAZIONE.md` · prova grant `T0_G1_PROVA_GRANT_SAF.md`  
 **Data:** 15 dicembre 2026 (Europe/Rome)  
 **Decisione abilitante:** R4 · ML1 · ML2-B  
 **PDF (lettura tablet):** `docs/assessment-fase0-setup/MINI_LOCK_G1_SEAT_REMOVE.pdf` · `/opt/cursor/artifacts/MINI_LOCK_G1_SEAT_REMOVE.pdf`  
@@ -187,7 +188,7 @@ Approvazione roadmap (R2)             →  riferimento operativo; NON è LOCK co
 | **ML1** | Approvi questo mini-LOCK G1 come scritto? | **APPROVATO CON PRECISAZIONE** (15/12) |
 | **ML2** | Copy UI T0: A o B? | **B** — fallback `Impossibile rimuovere la sorgente` |
 
-Chiusura formale T0: attende valutazione Renato su `T0_G1_ESITO_IMPLEMENTAZIONE.md`.
+Chiusura formale T0/P0: **registrata** (`T0_P0_CHIUSURA_FORMALE.md`). Limitazione grant OS device/emulator: registrata, non bloccante.
 
 ---
 

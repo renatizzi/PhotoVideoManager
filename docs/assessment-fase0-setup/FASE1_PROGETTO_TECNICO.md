@@ -97,16 +97,16 @@ Unica sequenza operativa. **P** = priorità roadmap; **T** = tranche implementat
 
 Vietato riportare come completata un’attività solo documentata o parzialmente implementata.
 
-Stato attuale (15/12, pre-codice Setup V1.5b):
+Stato attuale (15/12, Europe/Rome):
 
 | Elemento | Documentato | Implementato | Testato | Formalmente completato |
 |----------|:-----------:|:------------:|:-------:|:----------------------:|
 | Assessment Fase 0 | sì | n/a | n/a | sì (R1) |
 | Roadmap operativa | sì | n/a | n/a | sì come riferimento (R2); Nota §7 **non** ancora sostituita |
 | Freeze V1.5b | sì | n/a | n/a | sì |
-| Mini-LOCK G1 | sì (questo pacchetto) | no | no | no (attende ML1) |
-| T0…T8 codice | piano sì | no | no | no |
-| Registro messaggi Fase 2 | preliminare V1.4 | — | — | no |
+| Mini-LOCK G1 / **T0≡P0** | sì | sì (`7f7abee`) | sì (unit + harness; OS device no) | **sì** (Renato 15/12) |
+| T1…T8 codice | piano sì | no | no | no — **non autorizzati** |
+| Registro messaggi Fase 2 | preliminare V1.4 | — | — | no (prerequisito T1+) |
 
 ---
 
@@ -179,18 +179,17 @@ Nessun testo nuovo inventato qui. Elenco da portare in Fase 2 (Registro):
 
 ---
 
-## 9. Gate successivi (fermo qui)
+## 9. Gate successivi
 
 | Gate | Contenuto | Stato |
 |------|-----------|-------|
 | Fase 0 | Assessment + proposta roadmap | **Chiusa** (R1–R2) |
-| Fase 1 | Questo progetto + mini-LOCK G1 | **In consegna** — attende valutazione |
-| ML1 | Approvazione mini-LOCK G1 | Aperto |
-| Fase 2 | Registro + LOCK Setup | Non avviata (attende conferma post–Fase 1) |
-| T0 codice | Solo dopo ML1 | Bloccato |
-| T1+ codice | Solo dopo R3 percorso (Registro+LOCK) | Bloccato |
-| Nota §7 | Sostituzione roadmap ufficiale | Commit dedicato **su autorizzazione** |
-| APK telefono | Dopo collaudo lab | Bloccato |
+| Fase 1 doc + mini-LOCK | Progetto tecnico + ML1/ML2 | **Chiusa** (ML1/ML2 + T0) |
+| **T0 / P0** | Guard G1 sede | **FORMALMENTE COMPLETATO** (15/12) |
+| Fase 2 | Registro messaggi + LOCK Setup | **Non avviata** — prerequisito T1+ |
+| T1+ codice | Solo dopo Registro approvato + LOCK | **Non autorizzato** |
+| Nota §7 | Sostituzione roadmap ufficiale | Commit dedicato **su autorizzazione N7** |
+| APK telefono Setup | Dopo collaudo lab post-LOCK | Bloccato |
 
 ---
 
@@ -198,11 +197,10 @@ Nessun testo nuovo inventato qui. Elenco da portare in Fase 2 (Registro):
 
 | # | Decisione | Blocca |
 |---|-----------|--------|
-| **ML1** | Approvare mini-LOCK G1? | T0 codice |
-| **ML2** | Copy MSG-SEATSRC-BLOCK-01 in T0 (A) o placeholder (B)? | UX T0 |
-| **F1-OK** | Confermare chiusura documentale Fase 1 / avvio Fase 2 Registro? | Registro + LOCK generale |
+| **ML1 / ML2** | — | **Chiuse** (T0 chiusa) |
+| **F1-OK / Fase 2** | Avviare completamento Registro messaggi + LOCK generale? | T1+ |
 | **N7** | Quando autorizzare commit aggiornamento Nota §7 da roadmap operativa? | Allineamento doc ufficiale |
 
 ---
 
-*Fine Fase 1 consolidata. Nessuna modifica codice in questo passo.*
+*T0/P0 chiusa. T1–T8 non autorizzate. Nessuna modifica a Nota Integrata in questo passo.*

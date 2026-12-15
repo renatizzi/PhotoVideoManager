@@ -68,10 +68,10 @@ Log Gradle: `/opt/cursor/artifacts/t0_grant_saf_practical.log`
 | Implementazione G1 (ML1) | Implementata + CI verde (sessione precedente) |
 | ML2-B UI generica | Documentata / invariata |
 | Prova applicativa release non chiamata su blocco | **Eseguita OK** (questo report) |
-| Prova grant OS su device/emulator | **Non eseguita** |
-| Chiusura formale T0/P0 | **Attende conferma Renato** |
+| Prova grant OS su device/emulator | **Non eseguita** (registrata; non bloccante per chiusura) |
+| Chiusura formale T0/P0 | **Sì** — Renato 15/12 (`T0_P0_CHIUSURA_FORMALE.md`) |
 | T1–T8 | Non autorizzati |
 
 ---
 
-*Fine report prova grant. Stop.*
+*Fine report prova grant. T0/P0 chiusa formalmente.*

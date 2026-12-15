@@ -85,11 +85,11 @@ Log: `/opt/cursor/artifacts/t0_unit_tests.log`
 
 | Elemento | Documentato | Implementato | Testato | Formalmente completato |
 |----------|:-----------:|:------------:|:-------:|:----------------------:|
-| T0 / G1 guard | sì | sì | sì (unit + assemble) | **attende conferma Renato** |
+| T0 / G1 guard | sì | sì | sì (unit + assemble + harness grant) | **sì** (Renato 15/12 — vedi `T0_P0_CHIUSURA_FORMALE.md`) |
 | T1–T8 | no auth | no | no | no |
 
 ---
 
-## 7. Stop
+## 7. Chiusura
 
-T0 conclusa a livello sviluppo. **Nessun** avvio T1–T8. Attendo valutazione Renato.
+T0/P0 **formalmente completata**. Codice branch invariato. **Nessun** avvio T1–T8 senza Registro + LOCK generale.

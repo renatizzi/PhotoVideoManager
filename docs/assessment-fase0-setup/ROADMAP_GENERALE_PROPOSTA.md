@@ -72,29 +72,30 @@ Distinzione obbligatoria in reportistica: **documentato** ≠ **implementato** �
 | W3 Cloud / W4 NAS | **PARZIALE** | Honesty o completamento dopo sede PC/Locale |
 | H1 Aggiorna Catalogo multi-device | **IN VERIFICA** | Motore presente; stress test aperto |
 | BT setup | **SUPERATO** come primario | USB-Only ufficiale |
-| G1 removeSource vs sede | **IN CORSO DOC** | Mini-LOCK predisposto; codice dopo ML1 |
+| G1 removeSource vs sede | **COMPLETATO** (T0/P0 formale 15/12) | Branch `cursor/t0-g1-seat-remove-dbff` @ `7f7abee`; grant OS device non eseguito (registrato) |
 
 ### Sequenza P0–P5 ↔ tranche T0–T8 (obbligatoria)
 
-Dettaglio gate/test: `FASE1_PROGETTO_TECNICO.md` §3.
+Dettaglio gate/test: `FASE1_PROGETTO_TECNICO.md` §3.  
+**Nota:** questo è il riferimento **operativo** (R2). La roadmap in Nota Integrata §7 **non** è stata sostituita (serve N7).
 
-| P | T | Obiettivo | Gate | Test V1.4 di accettazione |
-|---|---|-----------|------|---------------------------|
-| **P0** | **T0** | Guard G1 sede | Mini-LOCK G1 (ML1) | **T04c, T04d** |
-| **P1** | **T1** | L0 + PC-ASK | Registro + LOCK generale (R3) | **T08a–e, T02c–d** |
-| **P1** | **T2** | F1–F6 + checkpoint | LOCK | **T02b** |
-| **P1** | **T3** | F7-SEAT Locale/B1/B3 | LOCK | Probe sede; regressione B3 |
-| **P1** | **T4** | F7-SEAT B2 + NAS C* | LOCK | Rami D5 |
-| **P1** | **T5** | F7-SRC + Acquisisci + G1 completo | LOCK | **T04a–f, T20–22** |
-| **P1** | **T6** | Sospensione A / chiusura B | LOCK | **T15, T16a–f** |
-| **P1** opz. | **T7** | `.settings` | Auth D7 | Lab |
-| **P1**/**P3** | **T8** | W3 honesty | LOCK | Honesty |
-| **P2** | — | H1 multi-dispositivo | Dopo Setup stabile | Regressione H1 |
-| **P3** | (T8) | W3/W4 minimo | — | — |
-| **P4** | — | Organizza M05–M07 | — | Regressione |
-| **P5** | — | Macro successive | Specifica | Per specifica |
+| P | T | Obiettivo | Gate | Test V1.4 di accettazione | Stato |
+|---|---|-----------|------|---------------------------|-------|
+| **P0** | **T0** | Guard G1 sede | Mini-LOCK G1 (ML1) | **T04c, T04d** | **FORMALMENTE COMPLETATO** |
+| **P1** | **T1** | L0 + PC-ASK | Registro + LOCK generale (R3) | **T08a–e, T02c–d** | Non autorizzato |
+| **P1** | **T2** | F1–F6 + checkpoint | LOCK | **T02b** | Non autorizzato |
+| **P1** | **T3** | F7-SEAT Locale/B1/B3 | LOCK | Probe sede; regressione B3 | Non autorizzato |
+| **P1** | **T4** | F7-SEAT B2 + NAS C* | LOCK | Rami D5 | Non autorizzato |
+| **P1** | **T5** | F7-SRC + Acquisisci + G1 completo | LOCK | **T04a–f, T20–22** | Non autorizzato |
+| **P1** | **T6** | Sospensione A / chiusura B | LOCK | **T15, T16a–f** | Non autorizzato |
+| **P1** opz. | **T7** | `.settings` | Auth D7 | Lab | Non autorizzato |
+| **P1**/**P3** | **T8** | W3 honesty | LOCK | Honesty | Non autorizzato |
+| **P2** | — | H1 multi-dispositivo | Dopo Setup stabile | Regressione H1 | Dopo P1 |
+| **P3** | (T8) | W3/W4 minimo | — | — | Dopo P1 |
+| **P4** | — | Organizza M05–M07 | — | Regressione | Dopo P1 |
+| **P5** | — | Macro successive | Specifica | Per specifica | Dopo Setup |
 
-**G1 / Registro / LOCK:** P0/T0 può procedere dopo ML1 **senza** LOCK generale. T1+ **solo** dopo Registro approvato + LOCK Setup (R3). R2 non autorizza codice.
+**G1 / Registro / LOCK:** P0/T0 **chiusa**. T1+ **solo** dopo Registro approvato + LOCK Setup (R3).
 
 ---
 
