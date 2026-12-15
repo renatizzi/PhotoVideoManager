@@ -13,4 +13,4 @@
 
 **Ancora esclusi dal freeze:** Registro messaggi · generatore `.settings` · codice.
 
-**Prossimo gate documentale:** Fase 1 progetto tecnico (questo pacchetto assessment) → approvazione Renato → Fase 2 Registro + LOCK → solo allora codice.
+**Gate documentali:** Fase 0 chiusa (R1–R2). Fase 1 consolidata in `FASE1_PROGETTO_TECNICO.md` + `MINI_LOCK_G1_SEAT_REMOVE.md` (attende ML1/F1-OK). **Fase 2** Registro + LOCK generale → solo allora T1+. T0 codice solo dopo approvazione mini-LOCK G1.

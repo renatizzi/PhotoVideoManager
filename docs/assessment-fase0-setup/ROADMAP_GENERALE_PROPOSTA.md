@@ -1,11 +1,12 @@
-# PROPOSTA — Roadmap generale MediaManager (aggiornamento organico)
+# Roadmap generale MediaManager — riferimento operativo (ex proposta)
 
-**Stato:** **PROPOSTA da approvare** — non sostituisce la roadmap ufficiale finché Renato non autorizza  
-**Data proposta:** 15 dicembre 2026 (Europe/Rome)  
-**PDF tablet:** `/opt/cursor/artifacts/ROADMAP_GENERALE_PROPOSTA.pdf`  
-**Roadmap ufficiale vigente oggi:** Nota Integrata §7 / TABLE 1 + stato §7.2 al **28/11/2026** (assessment `0.16.101`, versionCode 142)  
+**Stato:** **RIFERIMENTO OPERATIVO** — approvato Renato **R2** il 15/12/2026 (Europe/Rome)  
+**Attenzione:** **non** sostituisce ancora il testo in Nota Integrata §7 / TABLE 1 finché non arriva un commit documentale **separato e autorizzato** (N7). Fino ad allora Nota §7 resta storicamente vigente in repo; **questo file** guida priorità e sequenza operative.  
+**Data proposta:** 15 dicembre 2026 · **Aggiornamento allineamento P↔T:** 15 dicembre 2026  
+**PDF (lettura tablet):** `docs/assessment-fase0-setup/ROADMAP_GENERALE_PROPOSTA.pdf` · `/opt/cursor/artifacts/ROADMAP_GENERALE_PROPOSTA.pdf`  
+**Roadmap in Nota §7 (ancora non aggiornata):** stato §7.2 al **28/11/2026** (assessment `0.16.101`, versionCode 142)  
 **Realtà codice attuale:** `0.16.111-preview` (versionCode **152**) + pacchetto V1.4/V1.5b documentale  
-**Fonti:** Nota v5.5 · V1.4 · V1.5b freeze · `ASSESSMENT_CODICE_0.16.101.md` · `ASSESSMENT_FASE0_COMPLETO.md` · LOCK Device Registry F0–F3
+**Fonti:** Nota v5.5 · V1.4 · V1.5b freeze · `ASSESSMENT_FASE0_COMPLETO.md` · `FASE1_PROGETTO_TECNICO.md` · LOCK Device Registry F0–F3
 
 ---
 
@@ -16,25 +17,27 @@ Non basta spostare date: serve riallineare **stato reale**, **priorità** (Setup
 
 ---
 
-## 2. Legenda stati (proposta)
+## 2. Legenda stati
 
 | Stato | Significato |
 |-------|-------------|
-| **COMPLETATO** | In codice + prove ragionevoli; non solo documentazione |
-| **IN VERIFICA** | In codice; prove campo/LOCK aperti o parziali |
-| **IN CORSO DOC** | Specifica/freeze OK; codice non autorizzato o non partito |
+| **COMPLETATO** | **Formalmente completato:** in codice + test eseguiti + conferma; non solo documentazione |
+| **IN VERIFICA** | Implementato; prove campo/LOCK aperti o parziali (**testato** incompleto) |
+| **IN CORSO DOC** | Specifica/freeze OK; codice non autorizzato o non partito (**documentato**) |
 | **PARZIALE** | Slice v1 utile; perimetro Nota non chiuso |
 | **SOSPESO** | Volutamente non avanzato |
 | **DA AVVIARE** | Non iniziato |
 | **SUPERATO** | Assorbito da altro filo; non pianificare di nuovo |
 
+Distinzione obbligatoria in reportistica: **documentato** ≠ **implementato** ≠ **testato** ≠ **formalmente completato** (`FASE1_PROGETTO_TECNICO.md` §4).
+
 ---
 
-## 3. Macro M01–M20 — stato proposto (vs ufficiale 28/11)
+## 3. Macro M01–M20 — stato operativo (vs ufficiale 28/11)
 
-| Macro | Ufficiale 28/11 | Proposta 15/12 | Evidenza / nota |
-|-------|-----------------|----------------|-----------------|
-| M01 Pianificazione | SPEC consol. | **IN CORSO DOC** | Freeze V1.5b + assessment Fase 0; roadmap da approvare |
+| Macro | Ufficiale 28/11 | Operativo 15/12 | Evidenza / nota |
+|-------|-----------------|-----------------|-----------------|
+| M01 Pianificazione | SPEC consol. | **IN CORSO DOC** | Freeze V1.5b + assessment; roadmap operativa R2; Nota §7 da aggiornare (N7) |
 | M02 Architettura | SPEC + struttura | **COMPLETATO** (struttura) | Layer stabili; manutenzione continua |
 | M03 Catalogo | SVILUPPO/VERIFICA | **PARZIALE** | Room + hub; FAMILY non chiuso |
 | M04 Storage | SPEC + adapter | **PARZIALE** | SAF OK; CIFS esterno; Archivio Condiviso pieno no |
@@ -56,35 +59,49 @@ Non basta spostare date: serve riallineare **stato reale**, **priorità** (Setup
 
 ---
 
-## 4. Filo Setup / H1 / Device Registry (priorità proposta)
+## 4. Filo Setup / H1 / Device Registry (priorità)
 
-| Filo | Stato proposto | Note |
-|------|----------------|------|
+| Filo | Stato operativo | Note |
+|------|-----------------|------|
 | BL-17 W2 USB-Only + CIFS pin | **IN VERIFICA** | Maturo in 0.16.75–111; non «COMPLETATO» senza chiusura multi-dispositivo formale |
 | Device Registry F0–F3 | **PARZIALE** | In codice 0.16.106–111; **non** L0/PC-ASK V1.4 |
 | Processo V1.4 + template F1–F7 | **IN CORSO DOC** | Congelati a livello processo; codice no |
 | Workflow **V1.5b** | **IN CORSO DOC** | **Freeze autorizzato 15/12** |
-| Implementazione F1–F7 + Fonti | **DA AVVIARE** | Priorità #1 post Registro+LOCK |
+| Implementazione F1–F7 + Fonti | **DA AVVIARE** | Priorità #1 post Registro+LOCK (T1+) |
 | Lab `.settings` | **EVIDENZA TECNICA** | D7 — non in freeze; tranche T7 |
 | W3 Cloud / W4 NAS | **PARZIALE** | Honesty o completamento dopo sede PC/Locale |
 | H1 Aggiorna Catalogo multi-device | **IN VERIFICA** | Motore presente; stress test aperto |
 | BT setup | **SUPERATO** come primario | USB-Only ufficiale |
+| G1 removeSource vs sede | **IN CORSO DOC** | Mini-LOCK predisposto; codice dopo ML1 |
 
-### Sequenza proposta (allineata assessment T0–T8)
+### Sequenza P0–P5 ↔ tranche T0–T8 (obbligatoria)
 
-1. **P0 — Sicurezza sede:** guard removeSource (G1)  
-2. **P1 — Setup V1.5b codice:** L0/PC-ASK → F1–F6 → F7 sede (B1/B3) → Fonti/Acquisisci → A/B → B2/C*  
-3. **P2 — Chiudere H1 verifica** multi-dispositivo  
-4. **P3 — W3/W4** minimo onesto  
-5. **P4 — Organizza stabilizzazione** (M05–M07 regressione)  
-6. **P5 — Macro successive** solo con specifica: M11 → M08/M09 → M15/M16 → M13/M14 → M12 → M19/M20  
+Dettaglio gate/test: `FASE1_PROGETTO_TECNICO.md` §3.
+
+| P | T | Obiettivo | Gate | Test V1.4 di accettazione |
+|---|---|-----------|------|---------------------------|
+| **P0** | **T0** | Guard G1 sede | Mini-LOCK G1 (ML1) | **T04c, T04d** |
+| **P1** | **T1** | L0 + PC-ASK | Registro + LOCK generale (R3) | **T08a–e, T02c–d** |
+| **P1** | **T2** | F1–F6 + checkpoint | LOCK | **T02b** |
+| **P1** | **T3** | F7-SEAT Locale/B1/B3 | LOCK | Probe sede; regressione B3 |
+| **P1** | **T4** | F7-SEAT B2 + NAS C* | LOCK | Rami D5 |
+| **P1** | **T5** | F7-SRC + Acquisisci + G1 completo | LOCK | **T04a–f, T20–22** |
+| **P1** | **T6** | Sospensione A / chiusura B | LOCK | **T15, T16a–f** |
+| **P1** opz. | **T7** | `.settings` | Auth D7 | Lab |
+| **P1**/**P3** | **T8** | W3 honesty | LOCK | Honesty |
+| **P2** | — | H1 multi-dispositivo | Dopo Setup stabile | Regressione H1 |
+| **P3** | (T8) | W3/W4 minimo | — | — |
+| **P4** | — | Organizza M05–M07 | — | Regressione |
+| **P5** | — | Macro successive | Specifica | Per specifica |
+
+**G1 / Registro / LOCK:** P0/T0 può procedere dopo ML1 **senza** LOCK generale. T1+ **solo** dopo Registro approvato + LOCK Setup (R3). R2 non autorizza codice.
 
 ---
 
 ## 5. Backlog BL — riallineamento sintetico
 
-| BL | Proposta stato |
-|----|----------------|
+| BL | Stato operativo |
+|----|-----------------|
 | BL-01…06, 08, 10, 12, 14, 15 | Trattare come **COMPLETATO** o chiuso (come Nota) salvo regressione |
 | BL-07, 11 | **CHIUSA** decisione A |
 | BL-09 | **SUPERATO** → BL-17 |
@@ -96,33 +113,38 @@ Non basta spostare date: serve riallineare **stato reale**, **priorità** (Setup
 
 ## 6. Criteri di completamento (Setup iniziale)
 
-Il Setup iniziale si considera **chiuso** solo se:
+Il Setup iniziale si considera **formalmente completato** solo se:
 
 1. Primo avvio esegue F1–F7 (V1.5b).  
-2. L0/PC-ASK e T08* verdi.  
-3. Sede attivata con probe; Fonti registrate; Acquisisci senza incomplete.  
-4. G1 rispettato (no remove Fonte=sede).  
-5. A/B sospensione/chiusura con T16*.  
-6. Nessuna regressione su Acquisisci/Importa/Pulisci/Cestino/H1 Aggiorna.  
-7. APK telefono solo dopo gate REGOLE §9.
+2. L0/PC-ASK e **T08*** verdi (eseguiti).  
+3. Sede attivata con probe; Fonti registrate; Acquisisci senza incomplete (**T15**).  
+4. G1 rispettato (**T04c** e suite T04*).  
+5. A/B sospensione/chiusura con **T16*** verdi.  
+6. Locale/Fonti: **T20–22** verdi.  
+7. Nessuna regressione su Acquisisci/Importa/Pulisci/Cestino/H1 Aggiorna.  
+8. APK telefono solo dopo gate REGOLE §9.
 
 ---
 
-## 7. Decisioni ancora necessarie (roadmap)
+## 7. Decisioni roadmap ancora aperte
 
-- Approvazione di **questa proposta** come roadmap ufficiale (o controproposta).  
-- Se approvare: aggiornare Nota §7.2 / TABLE 1 stato operativo in commit dedicato **autorizzato**.  
-- Timing Fase 2 messaggi vs mini-LOCK G1 (vedi assessment R4).
+| # | Decisione | Stato |
+|---|-----------|-------|
+| R2 | Roadmap operativa | **Chiusa** — questo file |
+| **N7** | Commit aggiornamento Nota §7 / TABLE 1 da questo riferimento | **Aperta** — richiede autorizzazione dedicata |
+| ML1 / ML2 | Mini-LOCK G1 + copy T0 | Aperta |
+| F1-OK → Fase 2 | Registro + LOCK generale | Aperta |
 
 ---
 
-## 8. Cosa questa proposta **non** fa
+## 8. Cosa questo riferimento **non** fa
 
-- Non modifica `docs/PVM_Nota_Integrata.md` senza OK.  
+- Non modifica `docs/PVM_Nota_Integrata.md` senza autorizzazione **N7**.  
 - Non dichiara COMPLETATO il Setup.  
 - Non accelera M10–M15 saltando Setup.  
-- Non integra `.settings` nel percorso ufficiale ora.
+- Non integra `.settings` nel percorso ufficiale ora.  
+- Non autorizza codice (restano ML1 e percorso R3).
 
 ---
 
-*Fine proposta roadmap. Attende approvazione Renato (decisione R2 dell’assessment).*
+*Roadmap operativa R2. Allineamento P↔T in Fase 1. Attende N7 per Nota §7.*

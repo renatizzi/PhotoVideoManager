@@ -233,14 +233,14 @@ Fasi 1–4: multi-agent solo se tranche indipendenti su file disgiunti; altrimen
 
 ## Deliverable 10 — Decisioni richieste a Renato (solo indispensabili)
 
-| # | Decisione | Perché blocca |
-|---|-----------|---------------|
-| **R1** | Approvare questo assessment Fase 0 e il piano tranche T0–T8? | Apre Fase 1 chiusura formale |
-| **R2** | Approvare la **proposta roadmap** (`ROADMAP_GENERALE_PROPOSTA.md`) come nuova roadmap ufficiale? | Divieto di sostituzione autonoma |
-| **R3** | Dopo R1–R2: autorizzare avvio Fase 2 (Registro messaggi) oppure chiedere prima raffinamento progetto tecnico? | Gate |
-| **R4** | Tranche T0 (guard removeSource) anticipabile in un mini-LOCK di sicurezza prima del Registro? | Riduce rischio G1 in produzione preview |
+| # | Decisione | Perché blocca | Esito 15/12 |
+|---|-----------|---------------|-------------|
+| **R1** | Approvare questo assessment Fase 0 e il piano tranche T0–T8? | Apre Fase 1 chiusura formale | **APPROVATO** (piano ≠ auth codice) |
+| **R2** | Approvare la **proposta roadmap** come riferimento operativo? | Divieto di sostituzione autonoma Nota | **APPROVATO** (Nota §7 → N7 separato) |
+| **R3** | Avvio Fase 2 Registro + LOCK generale? | Gate T1+ | **APPROVATO CON CONDIZIONE** (no codice da R3) |
+| **R4** | Mini-LOCK G1 prima del Registro? | Riduce rischio G1 | **APPROVATO CON PERIMETRO** (solo doc; codice dopo ML1) |
 
-Nessuna altra decisione necessaria per chiudere Fase 0.
+Registro decisioni: `DECISIONI_R1_R4_15_12_2026.md`. Prossime: **ML1/ML2**, **F1-OK**, **N7** (`FASE1_PROGETTO_TECNICO.md`).
 
 ---
 
