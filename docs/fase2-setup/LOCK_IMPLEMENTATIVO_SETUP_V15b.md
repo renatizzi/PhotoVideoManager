@@ -1,6 +1,6 @@
 # LOCK implementativo generale — Setup iniziale V1.5b (T1–T8)
 
-**Stato:** **DA APPROVARE** — nessuna implementazione T1–T8 finché Renato non approva esplicitamente questo LOCK **e** il Registro messaggi (o il sottoinsieme di ID necessario alla tranche)  
+**Stato:** **APPROVATO** (Renato, 15/12/2026 Europe/Rome) — Blocco 1 T1–T6 autorizzato; T7–T8 non anticipati. Vedi `00_APPROVAZIONE_F2_R_L.md`.  
 **Data:** 15 dicembre 2026 (Europe/Rome)  
 **PDF (lettura tablet):** `docs/fase2-setup/LOCK_IMPLEMENTATIVO_SETUP_V15b.pdf` · `/opt/cursor/artifacts/LOCK_IMPLEMENTATIVO_SETUP_V15b.pdf`  
 **Prerequisiti già chiusi:** Freeze V1.5b · Assessment Fase 0 (R1) · Roadmap operativa (R2) · Fase 1 · **T0/P0 G1 formalmente completata**  
