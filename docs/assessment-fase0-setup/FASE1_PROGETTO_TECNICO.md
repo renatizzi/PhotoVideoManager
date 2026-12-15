@@ -106,7 +106,8 @@ Stato attuale (15/12, Europe/Rome):
 | Freeze V1.5b | sì | n/a | n/a | sì |
 | Mini-LOCK G1 / **T0≡P0** | sì | sì (`7f7abee`) | sì (unit + harness; OS device no) | **sì** (Renato 15/12) |
 | T1…T8 codice | piano sì | no | no | no — **non autorizzati** |
-| Registro messaggi Fase 2 | preliminare V1.4 | — | — | no (prerequisito T1+) |
+| Registro messaggi Fase 2 | sì (`docs/fase2-setup/`) | — | — | **attende F2-R** |
+| LOCK Setup generale | sì (`LOCK_IMPLEMENTATIVO_SETUP_V15b.md`) | — | — | **attende F2-L** |
 
 ---
 
@@ -186,7 +187,7 @@ Nessun testo nuovo inventato qui. Elenco da portare in Fase 2 (Registro):
 | Fase 0 | Assessment + proposta roadmap | **Chiusa** (R1–R2) |
 | Fase 1 doc + mini-LOCK | Progetto tecnico + ML1/ML2 | **Chiusa** (ML1/ML2 + T0) |
 | **T0 / P0** | Guard G1 sede | **FORMALMENTE COMPLETATO** (15/12) |
-| Fase 2 | Registro messaggi + LOCK Setup | **Non avviata** — prerequisito T1+ |
+| Fase 2 | Registro messaggi + LOCK Setup | **Consegnata / DA APPROVARE** (`docs/fase2-setup/`) |
 | T1+ codice | Solo dopo Registro approvato + LOCK | **Non autorizzato** |
 | Nota §7 | Sostituzione roadmap ufficiale | Commit dedicato **su autorizzazione N7** |
 | APK telefono Setup | Dopo collaudo lab post-LOCK | Bloccato |

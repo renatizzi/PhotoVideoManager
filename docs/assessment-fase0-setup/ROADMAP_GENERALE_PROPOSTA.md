@@ -67,7 +67,9 @@ Distinzione obbligatoria in reportistica: **documentato** ≠ **implementato** �
 | Device Registry F0–F3 | **PARZIALE** | In codice 0.16.106–111; **non** L0/PC-ASK V1.4 |
 | Processo V1.4 + template F1–F7 | **IN CORSO DOC** | Congelati a livello processo; codice no |
 | Workflow **V1.5b** | **IN CORSO DOC** | **Freeze autorizzato 15/12** |
-| Implementazione F1–F7 + Fonti | **DA AVVIARE** | Priorità #1 post Registro+LOCK (T1+) |
+| Registro messaggi Setup | **IN CORSO DOC** | Pacchetto Fase 2 DA APPROVARE (`docs/fase2-setup/`) |
+| LOCK Setup T1–T8 | **IN CORSO DOC** | LOCK generale DA APPROVARE |
+| Implementazione F1–F7 + Fonti | **DA AVVIARE** | Priorità #1 post approvazione Registro+LOCK (T1+) |
 | Lab `.settings` | **EVIDENZA TECNICA** | D7 — non in freeze; tranche T7 |
 | W3 Cloud / W4 NAS | **PARZIALE** | Honesty o completamento dopo sede PC/Locale |
 | H1 Aggiorna Catalogo multi-device | **IN VERIFICA** | Motore presente; stress test aperto |

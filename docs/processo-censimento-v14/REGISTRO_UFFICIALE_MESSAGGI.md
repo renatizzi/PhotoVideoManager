@@ -1,9 +1,9 @@
 # Registro ufficiale dei messaggi MediaManager — Processo censimento V1.4
 
 **Stato del Registro:** **DA APPROVARE** — nessun messaggio di questo elenco è autorizzato in implementazione finché Renato non approva esplicitamente.  
-**Data proposta:** 12/12/2026  
+**Data proposta:** 12/12/2026 · **Aggiornamento 15/12:** il candidato completo Setup V1.5b (Fase 2) è in `docs/fase2-setup/REGISTRO_MESSAGGI_SETUP_V15b_DA_APPROVARE.md` (include e completa questo elenco).  
 **Ambito:** sole comunicazioni del processo F1–F7 / ripresa / exit / protezione sede (più riferimenti a messaggi già in `docs/MESSAGGI_UI.md` riusabili).  
-**Regola:** Cursor non implementa, non altera e non aggiunge messaggi fuori da questo Registro approvato.
+**Regola:** Cursor non implementa, non altera e non aggiunge messaggi fuori da un Registro **approvato**.
 
 ### Legenda colonne
 
