@@ -1,7 +1,7 @@
 # Blocco 1 — avanzamento interno (T1–T6)
 
 **Branch:** `cursor/setup-blocco1-t1-t6-dbff`  
-**Versione tree:** `0.16.114-preview` / 155 (post T2–T6)  
+**Versione tree:** `0.16.115-preview` / 156 (post T2–T6)  
 **Flag:** `BuildConfig.SETUP_V15B` = true  
 
 | Tranche | Stato codice | Test accettazione |

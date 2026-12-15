@@ -2,7 +2,6 @@ package com.renatizzi.photovideomanager.application
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
@@ -48,12 +47,13 @@ class CatalogSeatSourceGuardTest {
     }
 
     @Test
-    fun ml2b_seatProtectedException_hasNullMessage_forGenericUiFallback() {
+    fun t5_seatProtectedException_usesRegistroMsgSeatSrcBlock01() {
         val error: Throwable = SeatProtectedSourceRemoval()
-        assertNull(error.message)
+        val expected =
+            com.renatizzi.photovideomanager.domain.setup.SetupMessageCatalog.MSG_SEATSRC_BLOCK_01
+        assertEquals(expected, error.message)
         val uiMessage = error.message ?: "Impossibile rimuovere la sorgente"
-        assertEquals("Impossibile rimuovere la sorgente", uiMessage)
-        assertFalse(uiMessage.contains("MSG-", ignoreCase = true))
+        assertEquals(expected, uiMessage)
         assertFalse(uiMessage.contains("SeatProtected", ignoreCase = true))
         assertFalse(uiMessage.contains("G1", ignoreCase = true))
     }

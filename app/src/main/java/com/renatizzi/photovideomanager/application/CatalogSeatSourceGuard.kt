@@ -20,7 +20,9 @@ object CatalogSeatSourceGuard {
 
 /**
  * Rimozione Fonte bloccata perché coincide con la sede attiva.
- * [message] resta null così i call site UI usano il fallback generico già presente
- * («Impossibile rimuovere la sorgente») — ML2 scelta B.
+ * T5: copy MSG-SEATSRC-BLOCK-01 (Registro approvato F2-R); supersede ML2-B generico.
  */
-class SeatProtectedSourceRemoval : IllegalStateException()
+class SeatProtectedSourceRemoval :
+    IllegalStateException(
+        com.renatizzi.photovideomanager.domain.setup.SetupMessageCatalog.MSG_SEATSRC_BLOCK_01,
+    )

@@ -107,7 +107,15 @@ class SourceRegistry(
                 val key = SafTreeIdentity.canonicalKeyFromUriString(location.opaqueLocator)
                 seenSafKeys.add(key)
             }
+        // T15: incomplete della bozza Setup non compaiono come Fonti usabili.
+        val incompleteIds = runCatching {
+            com.renatizzi.photovideomanager.data.hub.WizardDraftStore(appContext)
+                .loadPlan()
+                .incompleteSourceIds
+                .toSet()
+        }.getOrDefault(emptySet())
         return locations.mapNotNull { location ->
+            if (location.id in incompleteIds) return@mapNotNull null
             // Una sola location malformata non deve far fallire tutto Acquisisci.
             runCatching {
                 val availability = if (refreshAvailability) {
