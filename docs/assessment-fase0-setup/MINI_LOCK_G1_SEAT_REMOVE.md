@@ -1,8 +1,9 @@
 # MINI-LOCK G1 — Protezione sede su `removeSource`
 
-**Stato:** **DA APPROVARE** — nessuna implementazione autorizzata finché Renato non approva esplicitamente questo mini-LOCK  
+**Stato:** **APPROVATO (ML1)** — implementazione T0 eseguita su `cursor/t0-g1-seat-remove-dbff` (`0.16.112-preview` / 153); esito in `T0_G1_ESITO_IMPLEMENTAZIONE.md`  
+**ML2:** scelta **B** (fallback UI generico; MSG-SEATSRC-BLOCK-01 non anticipato)  
 **Data:** 15 dicembre 2026 (Europe/Rome)  
-**Decisione abilitante:** R4 (approvato con perimetro limitato)  
+**Decisione abilitante:** R4 · ML1 · ML2-B  
 **PDF (lettura tablet):** `docs/assessment-fase0-setup/MINI_LOCK_G1_SEAT_REMOVE.pdf` · `/opt/cursor/artifacts/MINI_LOCK_G1_SEAT_REMOVE.pdf`  
 **Requisiti:** Nota Integrata v5.5 · V1.4 D-SEATSRC / **D-SEATSRC2** · V1.5b · assessment G1  
 **Tranche:** **T0** ≡ roadmap **P0** (sicurezza sede)
@@ -183,10 +184,10 @@ Approvazione roadmap (R2)             →  riferimento operativo; NON è LOCK co
 
 | # | Domanda | Default consigliato |
 |---|---------|---------------------|
-| **ML1** | Approvi questo mini-LOCK G1 come scritto? | — (bloccante) |
-| **ML2** | Per il copy UI in T0: opzione **A** (approva MSG-SEATSRC-BLOCK-01 ora) o **B** (placeholder/codice fino a Fase 2)? | **B** se si vuole non anticipare il Registro; **A** se si vuole UX chiara subito |
+| **ML1** | Approvi questo mini-LOCK G1 come scritto? | **APPROVATO CON PRECISAZIONE** (15/12) |
+| **ML2** | Copy UI T0: A o B? | **B** — fallback `Impossibile rimuovere la sorgente` |
 
-Nessun’altra decisione necessaria per redigere il codice **dopo** ML1.
+Chiusura formale T0: attende valutazione Renato su `T0_G1_ESITO_IMPLEMENTAZIONE.md`.
 
 ---
 
