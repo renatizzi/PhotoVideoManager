@@ -44,3 +44,11 @@
 | 3 | | |
 | 4 | | |
 | 5 | | |
+
+## Addendum anteprima A3 (16/12/2026, sera)
+
+Renato **non approva** «Gestisci permesso file» / formulazioni di accesso memoria generalizzato.
+**Vincolo:** sede Locale = selettore cartelle Android (SAF) → grant persistente sulla sola cartella scelta → verifica → Attiva Catalogo.
+**Vietato:** MANAGE_EXTERNAL_STORAGE / «tutti i file» non necessari.
+Struttura Catalogo = la cartella scelta (default nome `MyMedia`, criteri già in UI).
+Anteprima aggiornata: solo sezione A3 del PDF.

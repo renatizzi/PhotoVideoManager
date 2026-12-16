@@ -154,24 +154,73 @@
     </div>
   </div>
 
-  <h3>A3 — Configura sede Locale · Attiva Catalogo</h3>
-  <p class="cap">F7 sede · permesso file · non registra ancora una Fonte</p>
+  <h3>A3 — Sede Locale via selettore cartelle Android (SAF)</h3>
+  <p class="cap">Stesso meccanismo già usato in app per «Scegli cartella» / «Attiva Catalogo» · <strong>niente</strong> MANAGE_EXTERNAL_STORAGE · non è un accesso generalizzato alla memoria</p>
+  <div class="card ok" style="background:#fff;border-left:4px solid #1b5e20;padding:8px 10px;font-size:.78rem;margin:6px 0">
+    <strong>Meccanismo (vincolante in anteprima):</strong>
+    (1) l&apos;utente apre il selettore Android e sceglie <em>esplicitamente</em> la cartella del Catalogo
+    (es. crea/seleziona <code>MyMedia</code> sulla memoria principale);
+    (2) MediaManager acquisisce e conserva il <em>grant SAF persistente</em> solo su quella cartella;
+    (3) verifica accessibilità/scrittura;
+    (4) solo con esito positivo attiva la sede («Attiva Catalogo» / conferma).
+    <br/><strong>Struttura:</strong> la cartella scelta <em>è</em> la sede del Catalogo (nome default <code>MyMedia</code>, criteri nome già in UI: 3–20 caratteri, lettera iniziale, solo lettere/numeri/_/-).
+    MediaManager vi conserva i contenuti del Catalogo personale. Non crea un albero fuori dal grant; non chiede «tutti i file».
+    <br/><strong>Nota di layout:</strong> non è una pagina di «permessi memoria» a sé — è il passo breve Attiva + SAF (come nelle videate già implementate). Non registra ancora una Fonte Acquisisci (quella resta in A4).
+  </div>
   <div class="phones">
     <div>
+      <p class="cap">1 · MediaManager</p>
       <div class="phone">
-        <div class="bar">MediaManager<div class="nav">Setup · F7 sede Locale</div></div>
+        <div class="bar">MediaManager<div class="nav">Setup · sede Locale</div></div>
         <div class="body">
-          <div class="title">Configura sede: Questo dispositivo</div>
-          <div class="sub">Catalogo «MyMedia» su questo telefono</div>
-          <p style="font-size:.74rem;margin:0">Concedi l&apos;accesso alla memoria dove terrà il Catalogo. Questo attiva la sede: <strong>non</strong> aggiunge ancora una cartella Foto in Acquisisci.</p>
-          <div class="btn outline">Gestisci permesso file</div>
-          <div class="ok">Permesso OK · memoria disponibile</div>
+          <div class="title">Attivazione Catalogo</div>
+          <div class="sub">Questo dispositivo · nome «MyMedia»</div>
+          <p style="font-size:.72rem;margin:0">Tocca «Attiva Catalogo»: si apre il selettore cartelle Android. Scegli (o crea) la cartella del Catalogo, poi «Usa questa cartella». MediaManager ottiene l&apos;autorizzazione <em>solo</em> su quella cartella.</p>
+          <input class="fake" value="MyMedia" readonly/>
+          <div class="kpi">Nome Catalogo · 3–20 caratteri (criteri già in app)</div>
           <div class="btn primary">Attiva Catalogo</div>
           <div class="btn outline">Indietro</div>
         </div>
       </div>
     </div>
+    <div>
+      <p class="cap">2 · Selettore Android (SAF)</p>
+      <div class="phone">
+        <div class="bar" style="background:#424242">File / Archiviazione<div class="nav">Seleziona una cartella</div></div>
+        <div class="body">
+          <div class="title" style="font-size:.82rem">Memoria interna</div>
+          <div class="list">
+            <div class="row">DCIM</div>
+            <div class="row">Download</div>
+            <div class="row"><strong>MyMedia</strong> ← selezionata</div>
+            <div class="row">Pictures</div>
+          </div>
+          <div class="kpi">Crea nuova cartella «MyMedia» se non esiste</div>
+          <div class="btn primary">Usa questa cartella</div>
+          <div class="btn outline">Annulla</div>
+        </div>
+      </div>
+    </div>
+    <div>
+      <p class="cap">3 · Grant + verifica</p>
+      <div class="phone">
+        <div class="bar" style="background:#424242">Android<div class="nav">Autorizzazione cartella</div></div>
+        <div class="body">
+          <div class="title" style="font-size:.82rem">Consentire l&apos;accesso a MyMedia?</div>
+          <p style="font-size:.72rem;margin:0">MediaManager potrà accedere a questa cartella e al suo contenuto. Non è un permesso su tutta la memoria del telefono.</p>
+          <div class="btn primary">Consenti</div>
+          <div class="btn outline">Nega</div>
+          <div class="block" style="margin-top:10px">
+            <div class="lab">Di ritorno in MediaManager</div>
+            <div class="ok">Cartella accessibile · grant persistente salvato</div>
+            <div style="font-size:.72rem;margin-top:4px">Percorso sede: MyMedia (memoria principale)</div>
+          </div>
+          <div class="btn primary">Attiva Catalogo</div>
+        </div>
+      </div>
+    </div>
   </div>
+  <p class="muted" style="max-width:860px">Se il selettore e il grant sono già risolti nel gesto «Attiva Catalogo → Usa questa cartella», l&apos;UI MediaManager resta su <em>una sola schermata breve</em> (non una pagina dedicata ai permessi). Le tre cornici sopra mostrano la sequenza reale Android↔app, non tre pagine prodotto distinte.</p>
 
   <h3>A4 — Registra Fonte Locale (esplicita)</h3>
   <p class="cap">F7 Fonti · selezione cartella foto/video</p>
