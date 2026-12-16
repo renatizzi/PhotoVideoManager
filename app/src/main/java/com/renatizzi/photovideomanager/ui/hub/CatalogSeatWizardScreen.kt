@@ -124,6 +124,8 @@ fun CatalogSeatWizardScreen(
     onRefreshCifs: () -> Unit,
     onRetryVerify: () -> Unit,
     onFolderPicked: (uri: String, label: String) -> Unit,
+    /** Gate CIFS→SAF: chiama [onAllowed] con URI iniziale solo se il picker è consentito. */
+    onRequestOpenSaf: (onAllowed: (Uri?) -> Unit) -> Unit = { onAllowed -> onAllowed(null) },
     onAccessYes: () -> Unit,
     onAccessNo: () -> Unit,
     onDone: () -> Unit,
@@ -429,10 +431,7 @@ fun CatalogSeatWizardScreen(
                 busy = state.busy,
                 onChooseFolder = {
                     if (state.busy) return@DeviceKnownStep
-                    val initial = state.knownDeviceProfile?.lastTreeUri
-                        ?.takeIf { it.isNotBlank() }
-                        ?.let { runCatching { Uri.parse(it) }.getOrNull() }
-                    openTree.launch(initial)
+                    onRequestOpenSaf { initial -> openTree.launch(initial) }
                 },
                 onNewProcedure = onKnownDeviceNewProcedure,
                 onSalva = onConfirmLocal,
@@ -528,7 +527,9 @@ fun CatalogSeatWizardScreen(
                     NetworkDriveAssistant.openHelperOrStore(context)
                     onRefreshCifs()
                 },
-                onChooseFolder = { if (!state.busy) openTree.launch(null) },
+                onChooseFolder = {
+                    if (!state.busy) onRequestOpenSaf { initial -> openTree.launch(initial) }
+                },
                 onRetry = onRetryVerify,
                 onAccessYes = {
                     onAccessYes()
@@ -545,7 +546,9 @@ fun CatalogSeatWizardScreen(
                 showCifsButton = false,
                 cifsInstalled = state.cifsInstalled,
                 onOpenCifs = {},
-                onChooseFolder = { if (!state.busy) openTree.launch(null) },
+                onChooseFolder = {
+                    if (!state.busy) onRequestOpenSaf { initial -> openTree.launch(initial) }
+                },
                 onSalva = onConfirmLocal,
                 onBack = onBackS0,
             )
@@ -559,7 +562,9 @@ fun CatalogSeatWizardScreen(
                     NetworkDriveAssistant.openHelperOrStore(context)
                     onRefreshCifs()
                 },
-                onChooseFolder = { if (!state.busy) openTree.launch(null) },
+                onChooseFolder = {
+                    if (!state.busy) onRequestOpenSaf { initial -> openTree.launch(initial) }
+                },
                 onSalva = onConfirmLocal,
                 onBack = onBackS0,
             )

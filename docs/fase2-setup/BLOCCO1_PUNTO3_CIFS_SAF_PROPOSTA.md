@@ -1,7 +1,7 @@
-# Punto 3 — Verifica CIFS prima di SAF (proposta definitiva, post-circolarità)
+# Punto 3 — Verifica CIFS prima di SAF (proposta definitiva + recupero grant)
 
-**Stato:** in attesa di OK — **nessun codice applicato**  
-**Versione contesto:** 0.16.117-preview / 158  
+**Stato:** APPROVATA (con percorso recupero) — implementazione in corso  
+**Versione contesto:** 0.16.118-preview / 159  
 **Data:** 16 dicembre 2026 (Europe/Rome)
 
 ---
@@ -11,57 +11,57 @@
 La proposta precedente bloccava SAF finché non esisteva un URI verificabile.  
 Al **primo** collegamento l’URI non esiste ancora → blocco circolare.
 
-La soluzione distingue tre stati e consente il primo SAF come atto di primo collegamento, non come aggiramento.
+La soluzione distingue gli stati e consente il primo SAF come atto di primo collegamento.  
+Il caso «grant revocato» **non** blocca SAF: altrimenti non potremmo mai riottenere AVAILABLE.
 
 ---
 
-## Tre stati
+## Stati e comportamento
 
-| Stato | Condizione | Comportamento |
-|-------|------------|---------------|
-| **A — Prima connessione** | Nessun `treeUri` / L2 persistito per lo slot o `rootKey` in gioco | SAF **consentito** (è il primo collegamento). Nessuna verifica tecnica possibile prima del grant. |
-| **B — Già configurata** | Esiste `lastTreeUri` (o tree URI di sede/profilo) per quella connessione | Prima di (ri)aprire SAF o riusare la connessione: probe `availability()`. Se ≠ AVAILABLE → SAF **bloccato**, messaggio Registro, CTA CIFS Documents Provider. |
-| **C — Non raggiungibile / grant revocato** | URI presente ma `availability()` ≠ AVAILABLE (o probe fallisce) | Come B: blocco SAF + MSG (es. MSG-PC-B1-01 / MSG-NAS-CHECK-01 / MSG-PC-B2-02) + CTA provider. Nessuna conferma utente come “verifica”. |
+| Stato | Condizione tecnica | SAF | Azione |
+|-------|--------------------|-----|--------|
+| **A — Prima connessione** | Nessun `treeUri` L2 | Consentito | Primo grant |
+| **B — Già configurata OK** | URI + permesso persistente + `availability()==AVAILABLE` | Consentito | Riuso / (ri)scelta |
+| **C1 — CIFS non raggiungibile** | URI + permesso **ancora presente** + availability ≠ AVAILABLE | **Bloccato** | MSG + CTA CIFS provider; riprobe stesso URI |
+| **C2 — Grant SAF revocato** | URI memorizzato ma **assente** da `persistedUriPermissions` | **Consentito** (ri-autorizzazione) | MSG + apri SAF; poi takePersistable + probe |
+
+### Percorso minimo di recupero (caso C)
+
+1. **CIFS non raggiungibile (C1)**  
+   Discriminante: `hasPersistableAccess(uri)==true` e `availability()!=AVAILABLE`.  
+   Non serve un nuovo grant: il permesso Android c’è ancora.  
+   Percorso: messaggio (MSG-PC-B1-01 / MSG-NAS-CHECK-01) → apri CIFS Documents Provider → ripristina share/rete → riprobe sullo **stesso** URI → AVAILABLE senza nuovo SAF.
+
+2. **Grant SAF revocato (C2)**  
+   Discriminante: URI in registry/sede ma `hasPersistableAccess(uri)==false`.  
+   Aprire solo il provider CIFS **non** ripristina il permesso Android.  
+   Percorso: messaggio (MSG-PC-B1-03 / MSG-NAS-D1-03) → **consentire** `OpenDocumentTree` → utente riseleziona cartella → `takePersistableUriPermission` → probe `availability()`.
+
+3. **Nuova autorizzazione riuscita**  
+   Dopo SAF: grant persistito + `availability()==AVAILABLE` → aggiorna L2 (`lastTreeUri`) e prosegui.  
+   Se post-grant availability fallisce → tratta come C1 (rete/share), non come nuovo blocco circolare.
 
 ---
 
 ## Cosa si può verificare (e cosa no)
 
 ### Prima connessione (stato A)
-- **Verifica automatica della connessione CIFS del provider: impossibile.**  
-  MediaManager non ha client SMB; CIFS Documents Provider non espone API pubblica di “connessione verificata” sulla sua lista.
-- **Controllo reale dopo il primo grant:** appena SAF restituisce il `treeUri`, eseguire `DocumentFile.fromTreeUri` / `SafTreeStorageAdapter.availability()` (+ opz. probeWritable).  
-  - AVAILABLE → materializzare L2 / proseguire.  
-  - altrimenti → non trattare la connessione come verificata; messaggio Registro; non aprire ulteriori picker finché non torna AVAILABLE (stato C).
+- Verifica automatica pre-SAF del provider: **impossibile**.  
+- Dopo il grant: `SafTreeStorageAdapter.availability()`; L2 solo se AVAILABLE.
 
-### Connessione già configurata (stati B/C)
-- **Controllo:** `SafTreeStorageAdapter.availability()` sul URI persistito.  
-- **Componente:** ViewModel F7 B2/C1 (`CatalogSeatWizardViewModel`) prima di lanciare `OpenDocumentTree`.  
-- **Blocco:** se esito negativo o non verificabile → non lanciare il picker.
+### Discriminante C1 vs C2
+- `ContentResolver.persistedUriPermissions` (stesso criterio di `SourceRegistry.hasPersistableAccess`) + `availability()` sul tree.
 
 ### Non proposto
-- Checkbox / «confermo di aver verificato» come garanzia tecnica.  
-- Fidarsi della sola presenza della voce nell’elenco del provider esterno.
+- Checkbox / conferma utente come verifica tecnica.  
+- Fidarsi della sola voce nell’elenco del provider esterno.
 
 ---
 
-## Flusso minimo (dopo OK)
+## File / test
 
-1. B2/C1: se **nessun** URI per lo slot → consentire SAF (stato A); helper CIFS resta passo di preparazione UX già previsto, **non** esito verificabile.  
-2. Dopo grant → probe immediato → salva L2 solo se AVAILABLE.  
-3. Se URI già presente → probe prima di ogni nuovo SAF; fallimento → blocco (B/C).
+- `SafCifsConnectionGate` (decisioni pure)  
+- `CatalogSeatWizardViewModel.requestOpenSaf` (gate prima del picker)  
+- Messaggi Registro già in catalogo  
 
-**File previsti (solo dopo OK):** `CatalogSeatWizardViewModel` (gate), riuso `SafTreeStorageAdapter.availability`, messaggi già in catalogo.
-
-**Test accettazione (dopo OK):**  
-- senza URI → SAF si apre (primo collegamento);  
-- post-grant AVAILABLE → L2 salvato;  
-- URI revocato → SAF bloccato + MSG;  
-- URI leggibile → SAF consentito.
-
----
-
-## Limiti del provider esterno
-
-Nessuna lettura dello stato interno «connected» della lista CIFS Documents Provider.  
-L’unico segnale tecnico disponibile lato app è l’accessibilità del tree URI già concesso (DocumentFile / availability).
+**Test:** primo URI assente → allow; AVAILABLE → allow; grant+UNAVAILABLE → block; grant assente → allow reauth.

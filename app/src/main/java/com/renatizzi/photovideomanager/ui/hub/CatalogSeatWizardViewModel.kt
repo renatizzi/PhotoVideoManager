@@ -18,6 +18,8 @@ import com.renatizzi.photovideomanager.data.hub.WindowsSetupScriptExporter
 import com.renatizzi.photovideomanager.data.hub.WizardDraftStore
 import com.renatizzi.photovideomanager.data.storage.NetworkDriveAssistant
 import com.renatizzi.photovideomanager.data.storage.SafPathLabels
+import com.renatizzi.photovideomanager.data.storage.SafTreeIdentity
+import com.renatizzi.photovideomanager.data.storage.SafTreeStorageAdapter
 import com.renatizzi.photovideomanager.domain.device.AcquisisciKnownDevices
 import com.renatizzi.photovideomanager.domain.device.DeviceClassification
 import com.renatizzi.photovideomanager.domain.device.DeviceClassificationReason
@@ -27,6 +29,7 @@ import com.renatizzi.photovideomanager.domain.device.PcAskChoice
 import com.renatizzi.photovideomanager.domain.hub.CatalogSeat
 import com.renatizzi.photovideomanager.domain.hub.CatalogSeatKind
 import com.renatizzi.photovideomanager.domain.hub.CatalogSeatKindLabels
+import com.renatizzi.photovideomanager.domain.model.Availability
 import com.renatizzi.photovideomanager.domain.setup.SetupInstanceKind
 import com.renatizzi.photovideomanager.domain.setup.SetupMessageCatalog
 import com.renatizzi.photovideomanager.domain.setup.SetupPlan
@@ -34,6 +37,9 @@ import com.renatizzi.photovideomanager.domain.setup.SetupPlanCodec
 import com.renatizzi.photovideomanager.domain.setup.SetupPlanInstance
 import com.renatizzi.photovideomanager.domain.setup.SetupPlanValidator
 import com.renatizzi.photovideomanager.domain.setup.SetupResourceStatus
+import com.renatizzi.photovideomanager.domain.storage.SafCifsConnectionGate
+import com.renatizzi.photovideomanager.domain.storage.SafCifsGateDecision
+import android.net.Uri
 import java.util.UUID
 import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicReference
@@ -2333,17 +2339,130 @@ class CatalogSeatWizardViewModel(
         }
     }
 
-    /** Solo memorizza la cartella scelta; il salvataggio avviene con [confirmPendingSeat] (Salva). */
-    fun onFolderPicked(uri: String, label: String) {
-        _state.update {
-            it.copy(
-                pendingTreeUri = uri,
-                pendingLabel = label,
-                errorMessage = null,
-                statusMessage = null,
-                verification = SeatVerificationUi.NONE,
-                awaitAccessOutcome = false,
+    /**
+     * Gate CIFS→SAF (punto 3) prima di [OpenDocumentTree].
+     * [onAllowed] riceve l’URI iniziale (o null) solo se il picker è consentito.
+     */
+    fun requestOpenSaf(onAllowed: (Uri?) -> Unit) {
+        viewModelScope.launch {
+            val s = _state.value
+            val isNas = s.selectedKind == CatalogSeatKind.NETWORK_NAS
+            val configured = configuredTreeUriString()
+            if (configured.isNullOrBlank()) {
+                onAllowed(null)
+                return@launch
+            }
+            val treeUri = runCatching { Uri.parse(configured) }.getOrNull()
+            if (treeUri == null) {
+                onAllowed(null)
+                return@launch
+            }
+            val hasPerm = withContext(Dispatchers.IO) { hasPersistableAccess(treeUri) }
+            val avail = if (hasPerm) {
+                withContext(Dispatchers.IO) {
+                    SafTreeStorageAdapter(appContext, treeUri).availability()
+                }
+            } else {
+                null
+            }
+            val decision = SafCifsConnectionGate.decide(
+                persistedTreeUri = configured,
+                hasPersistablePermission = hasPerm,
+                availability = avail,
             )
+            val msg = SafCifsConnectionGate.messageId(decision, isNas = isNas)
+            when (decision) {
+                SafCifsGateDecision.BLOCK_UNREACHABLE -> {
+                    _state.update {
+                        it.copy(
+                            errorMessage = msg,
+                            statusMessage = null,
+                        )
+                    }
+                }
+                SafCifsGateDecision.ALLOW_REAUTH_GRANT_REVOKED -> {
+                    _state.update {
+                        it.copy(errorMessage = msg, statusMessage = null)
+                    }
+                    onAllowed(null)
+                }
+                SafCifsGateDecision.ALLOW_CONFIGURED_OK -> {
+                    _state.update { it.copy(errorMessage = null) }
+                    onAllowed(treeUri)
+                }
+                SafCifsGateDecision.ALLOW_FIRST_CONNECTION -> {
+                    onAllowed(null)
+                }
+            }
+        }
+    }
+
+    /**
+     * Memorizza la cartella scelta; su URI CIFS verifica availability subito dopo il grant.
+     * Il salvataggio L2 avviene con [confirmPendingSeat] (Salva) solo se ancora AVAILABLE.
+     */
+    fun onFolderPicked(uri: String, label: String) {
+        viewModelScope.launch {
+            _state.update {
+                it.copy(
+                    busy = true,
+                    pendingTreeUri = uri,
+                    pendingLabel = label,
+                    errorMessage = null,
+                    statusMessage = null,
+                    verification = SeatVerificationUi.IN_PROGRESS,
+                    awaitAccessOutcome = false,
+                )
+            }
+            val parsed = runCatching { Uri.parse(uri) }.getOrNull()
+            if (parsed != null && SafPathLabels.isCifsDocumentsProviderUri(uri)) {
+                val avail = withContext(Dispatchers.IO) {
+                    SafTreeStorageAdapter(appContext, parsed).availability()
+                }
+                if (avail != Availability.AVAILABLE) {
+                    val isNas = _state.value.selectedKind == CatalogSeatKind.NETWORK_NAS
+                    _state.update {
+                        it.copy(
+                            busy = false,
+                            pendingTreeUri = null,
+                            pendingLabel = "",
+                            verification = SeatVerificationUi.UNREACHABLE,
+                            errorMessage = if (isNas) {
+                                SetupMessageCatalog.MSG_NAS_CHECK_01
+                            } else {
+                                SetupMessageCatalog.MSG_PC_B1_01
+                            },
+                        )
+                    }
+                    return@launch
+                }
+            }
+            _state.update {
+                it.copy(
+                    busy = false,
+                    pendingTreeUri = uri,
+                    pendingLabel = label,
+                    verification = SeatVerificationUi.NONE,
+                    errorMessage = null,
+                )
+            }
+        }
+    }
+
+    private fun configuredTreeUriString(): String? {
+        val fromProfile = _state.value.knownDeviceProfile?.lastTreeUri?.takeIf { it.isNotBlank() }
+        if (!fromProfile.isNullOrBlank()) return fromProfile
+        val seatUri = runCatching { catalogFacade.catalogSeat().treeUri }
+            .getOrNull()
+            ?.takeIf { it.isNotBlank() }
+        return seatUri
+    }
+
+    private fun hasPersistableAccess(treeUri: Uri): Boolean {
+        val wanted = SafTreeIdentity.canonicalKey(treeUri)
+        return appContext.contentResolver.persistedUriPermissions.any { perm ->
+            perm.isReadPermission &&
+                SafTreeIdentity.canonicalKey(perm.uri) == wanted
         }
     }
 

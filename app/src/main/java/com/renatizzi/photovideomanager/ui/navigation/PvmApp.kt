@@ -360,6 +360,7 @@ fun PvmApp(
                         onRefreshCifs = wizardVm::refreshCifsInstalled,
                         onRetryVerify = wizardVm::retryPendingFolderVerification,
                         onFolderPicked = wizardVm::onFolderPicked,
+                        onRequestOpenSaf = { onAllowed -> wizardVm.requestOpenSaf(onAllowed) },
                         onAccessYes = wizardVm::acceptAccessYes,
                         onAccessNo = wizardVm::acceptAccessNo,
                         onDone = {
