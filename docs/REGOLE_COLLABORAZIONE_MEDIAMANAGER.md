@@ -1,7 +1,7 @@
 # Regole vincolanti di collaborazione e sviluppo — MediaManager
 
 **Stato:** vincolanti e permanenti  
-**Data adozione:** 23/10/2026 (aggiornamento §11 Protocollo LOCK: 3/11/2026)  
+**Data adozione:** 23/10/2026 (aggiornamento §11 Protocollo LOCK: 3/11/2026; §4bis anteprima PDF pagine: 16/12/2026)  
 **Applicazione:** tutte le sessioni presenti e future (Cursor Cloud / Composer / agenti).  
 **Riferimento di avvio sessione:** anche `AGENTS.md` (radice del repository).
 
@@ -48,7 +48,16 @@ Se la richiesta è chiara e coerente: procedere senza conferme superflue.
 Verifica interna (non una lunga conversazione) su: richiesta e risultato atteso; requisiti e decisioni; piano e posizione dell’attività; documentazione ufficiale e piattaforme/librerie; codice esistente e ciò che deve restare invariato; istruzioni contingenti; rischi di regressione.
 
 Evidenziare a Renato solo i punti che richiedono una sua decisione. Altrimenti procedere.  
-A fine implementazione: verifica in ambiente di sviluppo (coerenza requisiti, no regressioni ragionevoli).
+A fine implementazione: verifica in ambiente di sviluppo (coerenza requisiti, no regressioni ragionevoli) **e** analisi di conformità ai requisiti/vincoli forniti (anti-reinterpretazione).
+
+## 4bis. Anteprima PDF delle pagine (obbligatoria prima del codice UI/flusso) — 16/12/2026
+
+Per evitare ricicli e disallineamenti UI, **ogni implementazione** che cambia schermate o sequenza operativa (Setup, Acquisisci ingresso, wizard, Home post-setup, ecc.) deve essere **preceduta** da un documento PDF che mostri, in modo più verosimile possibile, le **singole pagine del flusso** dal punto di ingresso fino all’esito (es. primo Acquisisci → Setup → ritorno Home con Catalogo definito e Acquisisci operativo).
+
+1. PDF in `docs/` **e** copia in `/opt/cursor/artifacts/` (come §10bis).  
+2. Il PDF è il contratto visivo della tranche: niente codice finché Renato non conferma le pagine (o corregge testi/ordine).  
+3. Dopo OK: implementazione fedele al PDF + requisiti già approvati; niente reinterpretazioni.  
+4. Scope ristretto ai casi esplicitamente autorizzati per quella tranche (es. Setup casi A/B); gli altri casi restano fuori finché Renato non li condivide.
 
 ## 5. Sviluppo unitario — senza frammentare i test sul telefono
 

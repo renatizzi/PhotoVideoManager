@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8"/>
+<title>MediaManager — Anteprima flusso Setup casi A/B (pre-codice)</title>
+<style>
+  :root{--ink:#1a1a1a;--muted:#555;--line:#d0cbc0;--bg:#f4f2ec;--ok:#1b5e20;--accent:#1565c0;--bar:#0d47a1}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Segoe UI",Calibri,system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.35}
+  header,footer,.banner,.sec{max-width:980px;margin:0 auto;padding:0 20px}
+  header{padding-top:22px}
+  h1{font-size:1.2rem;margin:0 0 6px}
+  h2{font-size:1.02rem;border-bottom:2px solid var(--ink);padding-bottom:5px;margin:22px 0 10px}
+  h3{font-size:.9rem;margin:10px 0 6px}
+  p,li{font-size:.86rem}
+  .muted{color:var(--muted);font-size:.82rem}
+  .banner{background:#e8f5e9;border:1px solid #81c784;padding:10px 12px;margin:12px auto;max-width:980px}
+  .banner.warn{background:#fff8e1;border-color:#f0c36d}
+  table{width:100%;border-collapse:collapse;background:#fff;font-size:.78rem;margin:8px 0}
+  th,td{border:1px solid var(--line);padding:6px 8px;vertical-align:top;text-align:left}
+  th{background:#eee}
+  .phones{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-start;margin:10px 0 18px}
+  .phone{background:#fff;border:1px solid var(--line);border-radius:18px;width:280px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.07)}
+  .cap{font-size:.72rem;color:var(--muted);margin:0 0 4px;width:280px}
+  .bar{background:var(--bar);color:#fff;padding:9px 11px;font-size:.72rem;font-weight:700}
+  .bar .nav{opacity:.85;font-weight:500;font-size:.68rem;margin-top:2px}
+  .body{padding:11px 12px 14px;min-height:420px;display:flex;flex-direction:column;gap:7px}
+  .title{font-weight:700;font-size:.9rem;margin:0}
+  .sub{font-size:.74rem;color:var(--muted);font-style:italic;margin:0}
+  .hint{font-size:.7rem;color:#0d47a1;background:#e3f2fd;border:1px solid #90caf9;padding:5px 7px;border-radius:4px}
+  .block{border:1px solid var(--line);border-radius:8px;padding:8px;background:#fafafa}
+  .block .lab{font-size:.72rem;font-weight:700;margin:0 0 5px}
+  .chk{font-size:.74rem;margin:3px 0;display:flex;gap:6px;align-items:flex-start}
+  .chk i{display:inline-block;width:12px;height:12px;border:1.5px solid #666;border-radius:2px;margin-top:2px;flex:0 0 auto}
+  .chk.sel i{background:var(--accent);border-color:var(--accent);box-shadow:inset 0 0 0 2px #fff}
+  .rad.sel i{border-radius:50%;background:var(--accent)}
+  input.fake{width:100%;border:1px solid #bbb;border-radius:4px;padding:7px 8px;font-size:.74rem;background:#fff;color:#333}
+  .btn{display:block;width:100%;text-align:center;border:1px solid #90caf9;background:#e3f2fd;color:#0d47a1;padding:9px 10px;border-radius:6px;font-size:.76rem;font-weight:600}
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+  .btn.outline{background:#fff;border-color:#bbb;color:#333}
+  .row2{display:flex;gap:8px}
+  .row2 .btn{flex:1}
+  .list .row{font-size:.74rem;padding:7px 0;border-bottom:1px solid #eee}
+  .list .row strong{color:var(--accent);font-style:italic}
+  .kpi{font-size:.72rem;color:var(--muted)}
+  .ok{color:var(--ok);font-weight:600;font-size:.74rem}
+  .flow{display:flex;flex-wrap:wrap;gap:5px;align-items:center;font-size:.74rem;margin:8px 0}
+  .flow span{background:#fff;border:1px solid var(--line);padding:4px 7px;border-radius:4px}
+  .flow .a{border:none;background:transparent;color:var(--muted)}
+  .sec{page-break-inside:avoid}
+  @media print{
+    body{background:#fff}
+    .sec{page-break-after:always}
+    .sec:last-of-type{page-break-after:auto}
+    .phone{box-shadow:none}
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>Anteprima flusso Setup — casi A e B (PDF pre-codice)</h1>
+  <p class="muted">16/12/2026 (Europe/Rome) · riferimento APK 159 non conforme · <strong>nessun codice finché non autorizzi queste pagine</strong></p>
+  <p class="muted">Vincoli: Nota Integrata · PPTX <code>Revisione_Setup_Iniziale_integrata_V1.5</code> · valutazione conformità APK 159 · raccomandazioni Renato (PDF pagine + soli casi A/B)</p>
+</header>
+
+<div class="banner">
+  <strong>Scopo:</strong> mostrare, in modo verosimile, le pagine dal <em>primo Acquisisci</em> fino al ritorno in <em>Home</em> con Catalogo definito e Acquisisci operativo.
+  Solo due casi chiusi ora: <strong>A</strong> Catalogo+Fonte sul telefono · <strong>B</strong> Catalogo sul telefono + Fonte su PC.
+  Altri casi: da condividere dopo.
+</div>
+
+<div class="banner warn">
+  <strong>Gate:</strong> questa anteprima precede ogni implementazione. OK sulle pagine = autorizzazione a codice sotto mini-LOCK. Modifiche a testi/layout qui, non a tentativi in APK.
+</div>
+
+<div class="sec">
+  <h2>0. Ambito e fuori scope</h2>
+  <table>
+    <tr><th>In scope ora</th><th>Fuori scope (dopo)</th></tr>
+    <tr>
+      <td>A — sede Locale + Fonte Locale<br/>B — sede Locale + Fonte PC (CIFS già / Scegli cartella)</td>
+      <td>Sede PC/NAS/Cloud · Fonte NAS/Cloud · multi-PC · RAPIDA/GUIDATA autonome · T7/T8</td>
+    </tr>
+  </table>
+  <p class="muted">Sede ≠ Fonte automatica resta vincolo: anche in A la Fonte locale si registra esplicitamente dopo Attiva Catalogo.</p>
+</div>
+
+<div class="sec">
+  <h2>1. Caso A — Catalogo e Fonte su Questo dispositivo</h2>
+  <div class="flow">
+    <span>Acquisisci (senza sede)</span><span class="a">→</span>
+    <span>Setup prima acquisizione</span><span class="a">→</span>
+    <span>Attiva sede Locale</span><span class="a">→</span>
+    <span>Registra Fonte Locale</span><span class="a">→</span>
+    <span>Riepilogo</span><span class="a">→</span>
+    <span>Acquisisci operativo</span><span class="a">→</span>
+    <span>Home</span>
+  </div>
+
+  <h3>A1 — Primo Acquisisci (Catalogo non definito)</h3>
+  <p class="cap">Ingresso da Organizza → Acquisisci</p>
+  <div class="phones">
+    <div>
+      <div class="phone">
+        <div class="bar">MediaManager<div class="nav">Organizza · Acquisisci</div></div>
+        <div class="body">
+          <div class="title">Acquisisci</div>
+          <div class="sub">Seleziona i dispositivi con le cartelle…</div>
+          <div class="hint">Per usare il Catalogo personale, configura prima dispositivi e sede.</div>
+          <div class="btn primary">Configura Catalogo</div>
+          <div class="kpi">Nessuna Fonte usabile · Catalogo non configurato</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <h3>A2 — Setup prima acquisizione (template PPTX)</h3>
+  <p class="cap">Pagina unica · Annulla / Conferma · Caso A precompilato</p>
+  <div class="phones">
+    <div>
+      <div class="phone">
+        <div class="bar">MediaManager<div class="nav">Setup Catalogo personale</div></div>
+        <div class="body">
+          <div class="title">Setup prima acquisizione</div>
+          <div class="sub">Censimento dei dispositivi e setup del Catalogo personale</div>
+          <div class="hint">L&apos;intera guida può essere stampata qui [stampa]</div>
+          <p style="font-size:.72rem;margin:0">Questa procedura ti consente di censire i dispositivi dove hai le tue foto / video e di configurare il Catalogo personale dove raccoglierle.</p>
+          <div class="block">
+            <div class="lab">Dove hai le tue foto e i video</div>
+            <div class="lab" style="font-weight:500;color:#555">Seleziona i dispositivi</div>
+            <div class="chk sel"><i></i> Questo dispositivo</div>
+            <div class="chk"><i></i> PC Windows</div>
+            <div class="chk"><i></i> Disco di rete / NAS</div>
+            <div class="chk"><i></i> Cloud</div>
+          </div>
+          <div class="block">
+            <div class="lab">Dove vuoi tenere il Catalogo Personale?</div>
+            <div class="chk rad sel"><i></i> Questo dispositivo</div>
+          </div>
+          <div class="block">
+            <div class="lab">Come vuoi chiamare il Catalogo?</div>
+            <input class="fake" value="MyMedia" readonly/>
+          </div>
+          <div class="block">
+            <div class="lab">Come vuoi chiamare Questo dispositivo?</div>
+            <input class="fake" value="S25 Ultra" readonly/>
+          </div>
+          <div class="row2">
+            <div class="btn outline">Annulla</div>
+            <div class="btn primary">Conferma</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <h3>A3 — Sede Locale via selettore cartelle Android (SAF)</h3>
+  <p class="cap">Stesso meccanismo già usato in app per «Scegli cartella» / «Attiva Catalogo» · <strong>niente</strong> MANAGE_EXTERNAL_STORAGE · non è un accesso generalizzato alla memoria</p>
+  <div class="card ok" style="background:#fff;border-left:4px solid #1b5e20;padding:8px 10px;font-size:.78rem;margin:6px 0">
+    <strong>Meccanismo (vincolante in anteprima):</strong>
+    (1) l&apos;utente apre il selettore Android e sceglie <em>esplicitamente</em> la cartella del Catalogo
+    (es. crea/seleziona <code>MyMedia</code> sulla memoria principale);
+    (2) MediaManager acquisisce e conserva il <em>grant SAF persistente</em> solo su quella cartella;
+    (3) verifica accessibilità/scrittura;
+    (4) solo con esito positivo attiva la sede («Attiva Catalogo» / conferma).
+    <br/><strong>Struttura:</strong> la cartella scelta <em>è</em> la sede del Catalogo (nome default <code>MyMedia</code>, criteri nome già in UI: 3–20 caratteri, lettera iniziale, solo lettere/numeri/_/-).
+    MediaManager vi conserva i contenuti del Catalogo personale. Non crea un albero fuori dal grant; non chiede «tutti i file».
+    <br/><strong>Nota di layout:</strong> non è una pagina di «permessi memoria» a sé — è il passo breve Attiva + SAF (come nelle videate già implementate). Non registra ancora una Fonte Acquisisci (quella resta in A4).
+  </div>
+  <div class="phones">
+    <div>
+      <p class="cap">1 · MediaManager</p>
+      <div class="phone">
+        <div class="bar">MediaManager<div class="nav">Setup · sede Locale</div></div>
+        <div class="body">
+          <div class="title">Attivazione Catalogo</div>
+          <div class="sub">Questo dispositivo · nome «MyMedia»</div>
+          <p style="font-size:.72rem;margin:0">Tocca «Attiva Catalogo»: si apre il selettore cartelle Android. Scegli (o crea) la cartella del Catalogo, poi «Usa questa cartella». MediaManager ottiene l&apos;autorizzazione <em>solo</em> su quella cartella.</p>
+          <input class="fake" value="MyMedia" readonly/>
+          <div class="kpi">Nome Catalogo · 3–20 caratteri (criteri già in app)</div>
+          <div class="btn primary">Attiva Catalogo</div>
+          <div class="btn outline">Indietro</div>
+        </div>
+      </div>
+    </div>
+    <div>
+      <p class="cap">2 · Selettore Android (SAF)</p>
+      <div class="phone">
+        <div class="bar" style="background:#424242">File / Archiviazione<div class="nav">Seleziona una cartella</div></div>
+        <div class="body">
+          <div class="title" style="font-size:.82rem">Memoria interna</div>
+          <div class="list">
+            <div class="row">DCIM</div>
+            <div class="row">Download</div>
+            <div class="row"><strong>MyMedia</strong> ← selezionata</div>
+            <div class="row">Pictures</div>
+          </div>
+          <div class="kpi">Crea nuova cartella «MyMedia» se non esiste</div>
+          <div class="btn primary">Usa questa cartella</div>
+          <div class="btn outline">Annulla</div>
+        </div>
+      </div>
+    </div>
+    <div>
+      <p class="cap">3 · Grant + verifica</p>
+      <div class="phone">
+        <div class="bar" style="background:#424242">Android<div class="nav">Autorizzazione cartella</div></div>
+        <div class="body">
+          <div class="title" style="font-size:.82rem">Consentire l&apos;accesso a MyMedia?</div>
+          <p style="font-size:.72rem;margin:0">MediaManager potrà accedere a questa cartella e al suo contenuto. Non è un permesso su tutta la memoria del telefono.</p>
+          <div class="btn primary">Consenti</div>
+          <div class="btn outline">Nega</div>
+          <div class="block" style="margin-top:10px">
+            <div class="lab">Di ritorno in MediaManager</div>
+            <div class="ok">Cartella accessibile · grant persistente salvato</div>
+            <div style="font-size:.72rem;margin-top:4px">Percorso sede: MyMedia (memoria principale)</div>
+          </div>
+          <div class="btn primary">Attiva Catalogo</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <p class="muted" style="max-width:860px">Se il selettore e il grant sono già risolti nel gesto «Attiva Catalogo → Usa questa cartella», l&apos;UI MediaManager resta su <em>una sola schermata breve</em> (non una pagina dedicata ai permessi). Le tre cornici sopra mostrano la sequenza reale Android↔app, non tre pagine prodotto distinte.</p>
+
+  <h3>A4 — Registra Fonte Locale (esplicita)</h3>
+  <p class="cap">F7 Fonti · selezione cartella foto/video</p>
+  <div class="phones">
+    <div>
+      <div class="phone">
+        <div class="bar">MediaManager<div class="nav">Setup · F7 Fonti</div></div>
+        <div class="body">
+          <div class="title">Aggiungi Fonti</div>
+          <div class="sub">Istanza: Questo dispositivo</div>
+          <p style="font-size:.74rem;margin:0">Scegli una cartella con foto/video da usare in Acquisisci (es. Pictures / DCIM).</p>
+          <div class="btn outline">Scegli cartella</div>
+          <div class="block">
+            <div class="lab">Anteprima</div>
+            <div style="font-size:.74rem">Pictures<br/><span class="muted">Questo dispositivo · lettura OK</span></div>
+          </div>
+          <div class="btn primary">Registra Fonte</div>
+          <div class="btn outline">Vai al riepilogo</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <h3>A5 — Riepilogo</h3>
+  <div class="phones">
+    <div>
+      <div class="phone">
+        <div class="bar">MediaManager<div class="nav">Setup · Riepilogo</div></div>
+        <div class="body">
+          <div class="title">Riepilogo</div>
+          <div class="list">
+            <div class="row"><strong>Catalogo</strong><br/>MyMedia · attivo</div>
+            <div class="row"><strong>Sede</strong><br/>Questo dispositivo (S25 Ultra) · OK</div>
+            <div class="row"><strong>Fonti registrate</strong><br/>Pictures · Questo dispositivo · Online</div>
+          </div>
+          <div class="btn primary">Vai ad Acquisisci</div>
+          <div class="btn outline">Chiudi definitivamente il censimento</div>
+          <div class="btn outline">Esci e riprendi successivamente</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <h3>A6 — Acquisisci operativo + Home</h3>
+  <div class="phones">
+    <div>
+      <div class="phone">
+        <div class="bar">MediaManager<div class="nav">Organizza · Acquisisci</div></div>
+        <div class="body">
+          <div class="title">Acquisisci</div>
+          <div class="sub">Catalogo MyMedia · sede Questo dispositivo</div>
+          <div class="list">
+            <div class="row"><strong>Questo dispositivo</strong><br/>Pictures · Online</div>
+          </div>
+          <div class="kpi">1 cartella · selezionata</div>
+          <div class="btn primary">CONFERMA</div>
+        </div>
+      </div>
+    </div>
+    <div>
+      <div class="phone">
+        <div class="bar">MediaManager<div class="nav">Home</div></div>
+        <div class="body">
+          <div class="title">Home</div>
+          <div class="block">
+            <div class="lab">Catalogo personale</div>
+            <div style="font-size:.74rem">MyMedia<br/>Sede: Questo dispositivo · Online</div>
+          </div>
+          <div class="btn primary">Acquisisci</div>
+          <div class="btn outline">Aggiorna</div>
+          <div class="kpi">Catalogo definito · Acquisisci operativo</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="sec">
+  <h2>2. Caso B — Catalogo sul telefono · Fonte su PC</h2>
+  <div class="flow">
+    <span>Acquisisci</span><span class="a">→</span>
+    <span>Setup (Tel+PC, sede Tel)</span><span class="a">→</span>
+    <span>Attiva sede Locale</span><span class="a">→</span>
+    <span>Registra Fonte PC</span><span class="a">→</span>
+    <span>Riepilogo</span><span class="a">→</span>
+    <span>Acquisisci (PC)</span><span class="a">→</span>
+    <span>Home</span>
+  </div>
+  <p class="muted">A1 e Attiva sede Locale come nel caso A. Cambiano la pagina Conferma iniziale e F7 Fonti PC.</p>
+
+  <h3>B2 — Setup prima acquisizione (Tel + PC, sede Tel)</h3>
+  <div class="phones">
+    <div>
+      <div class="phone">
+        <div class="bar">MediaManager<div class="nav">Setup Catalogo personale</div></div>
+        <div class="body">
+          <div class="title">Setup prima acquisizione</div>
+          <div class="sub">Censimento dei dispositivi e setup del Catalogo personale</div>
+          <div class="hint">L&apos;intera guida può essere stampata qui [stampa]</div>
+          <div class="block">
+            <div class="lab">Dove hai le tue foto e i video</div>
+            <div class="lab" style="font-weight:500;color:#555">Seleziona i dispositivi</div>
+            <div class="chk sel"><i></i> Questo dispositivo</div>
+            <div class="chk sel"><i></i> PC Windows</div>
+            <div class="chk"><i></i> Disco di rete / NAS</div>
+            <div class="chk"><i></i> Cloud</div>
+          </div>
+          <div class="block">
+            <div class="lab">Dove vuoi tenere il Catalogo Personale?</div>
+            <div class="chk rad sel"><i></i> Questo dispositivo</div>
+            <div class="chk rad"><i></i> PC Windows</div>
+          </div>
+          <div class="block">
+            <div class="lab">Come vuoi chiamare il Catalogo?</div>
+            <input class="fake" value="MyMedia" readonly/>
+          </div>
+          <div class="block">
+            <div class="lab">Come vuoi chiamare Questo dispositivo?</div>
+            <input class="fake" value="S25 Ultra" readonly/>
+          </div>
+          <div class="row2">
+            <div class="btn outline">Annulla</div>
+            <div class="btn primary">Conferma</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <h3>B4 — Registra Fonte su PC (dopo Attiva sede Locale)</h3>
+  <p class="cap">Device PC già censito · primaria Scegli cartella · secondaria Nuovo PC / Apri CIFS</p>
+  <div class="phones">
+    <div>
+      <div class="phone">
+        <div class="bar">MediaManager<div class="nav">Setup · F7 Fonti · PC</div></div>
+        <div class="body">
+          <div class="title">Aggiungi Fonti</div>
+          <div class="sub">Istanza: PC Windows</div>
+          <p style="font-size:.74rem;margin:0">Sede Catalogo già attiva su Questo dispositivo. Ora registra una cartella foto sul PC.</p>
+          <div class="block">
+            <div class="lab">PC censito</div>
+            <div style="font-size:.74rem">PC Windows (connessione nota)</div>
+          </div>
+          <div class="btn primary">Scegli cartella</div>
+          <div class="btn outline">Nuovo PC / Apri CIFS</div>
+          <div class="block">
+            <div class="lab">Anteprima</div>
+            <div style="font-size:.74rem">Pictures<br/><span class="muted">PC Windows · C:\Users\…\Pictures · lettura OK</span></div>
+          </div>
+          <div class="btn primary">Registra Fonte</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <h3>B5–B6 — Riepilogo · Acquisisci · Home</h3>
+  <div class="phones">
+    <div>
+      <div class="phone">
+        <div class="bar">MediaManager<div class="nav">Setup · Riepilogo</div></div>
+        <div class="body">
+          <div class="title">Riepilogo</div>
+          <div class="list">
+            <div class="row"><strong>Catalogo</strong><br/>MyMedia · attivo</div>
+            <div class="row"><strong>Sede</strong><br/>Questo dispositivo · OK</div>
+            <div class="row"><strong>Istanze</strong><br/>Questo dispositivo · PC Windows</div>
+            <div class="row"><strong>Fonti</strong><br/>Pictures · PC Windows · Online</div>
+          </div>
+          <div class="btn primary">Vai ad Acquisisci</div>
+        </div>
+      </div>
+    </div>
+    <div>
+      <div class="phone">
+        <div class="bar">MediaManager<div class="nav">Organizza · Acquisisci</div></div>
+        <div class="body">
+          <div class="title">Acquisisci</div>
+          <div class="sub">Catalogo MyMedia · sede Questo dispositivo</div>
+          <div class="list">
+            <div class="row"><strong>PC Windows</strong><br/>Pictures · C:\Users\…\Pictures · Online</div>
+          </div>
+          <div class="btn primary">CONFERMA</div>
+        </div>
+      </div>
+    </div>
+    <div>
+      <div class="phone">
+        <div class="bar">MediaManager<div class="nav">Home</div></div>
+        <div class="body">
+          <div class="title">Home</div>
+          <div class="block">
+            <div class="lab">Catalogo personale</div>
+            <div style="font-size:.74rem">MyMedia<br/>Sede: Questo dispositivo · Online</div>
+          </div>
+          <div class="btn primary">Acquisisci</div>
+          <div class="kpi">Fonte operativa: PC Windows</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="sec">
+  <h2>3. Decisioni congelate in questa anteprima</h2>
+  <table>
+    <tr><th>#</th><th>Scelta mostrata</th><th>Note</th></tr>
+    <tr><td>1</td><td>Pagina unica «Setup prima acquisizione» fedele al PPTX</td><td>Supera la lettura D6 «solo fac-simile»</td></tr>
+    <tr><td>2</td><td>Sede Locale ≠ Fonte automatica</td><td>Passo Registra Fonte obbligatorio anche in A</td></tr>
+    <tr><td>3</td><td>Caso B: sede Tel, Fonte PC via Scegli cartella (+ Apri CIFS secondario)</td><td>Allineato F2 registry / CIFS esterno</td></tr>
+    <tr><td>4</td><td>Home finale mostra Catalogo definito</td><td>Acquisisci elenca solo Fonti registrate</td></tr>
+  </table>
+  <p><strong>Attendo OK</strong> su queste pagine (o correzioni puntuali di testo/ordine). Solo dopo: codice sotto mini-LOCK casi A/B.</p>
+</div>
+
+<footer>
+  MediaManager · anteprima pre-codice · non è un’APK · path artifact: /opt/cursor/artifacts/PVM_Anteprima_Flusso_Setup_Casi_AB.pdf
+</footer>
+</body>
+</html>

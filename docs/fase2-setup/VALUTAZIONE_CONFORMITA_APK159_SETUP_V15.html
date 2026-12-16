@@ -1,0 +1,198 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>Conformità APK 159</title>
+<style>
+body{font-family:Georgia,serif;max-width:920px;margin:24px auto;padding:0 16px;line-height:1.45;color:#111}
+h1{font-size:1.6rem}h2{font-size:1.25rem;margin-top:1.6em;border-bottom:1px solid #ccc;padding-bottom:.2em}
+h3{font-size:1.05rem}table{border-collapse:collapse;width:100%;margin:12px 0;font-size:.92rem}
+td,th{border:1px solid #ccc;padding:6px 8px;vertical-align:top}tr:nth-child(odd){background:#f7f7f7}
+li{margin-left:1.2em}code,strong{font-family:ui-monospace,monospace;font-size:.9em}
+</style></head><body>
+<h1>Valutazione di conformità — APK 159 (Setup iniziale V1.5 / V1.4)</h1>
+<br/>
+<p>**Data:** 16 dicembre 2026 (Europe/Rome)  </p>
+<p>**Candidato:** `0.16.118-preview` · **versionCode 159** · branch `cursor/setup-blocco1-t1-t6-dbff` (@ `6df03da`)  </p>
+<p>**Ambito:** diagnosi e proposta di correzione — **nessuna modifica codice** in questa consegna  </p>
+<p>**Scenario di riferimento:** dispositivo censito = Questo dispositivo · sede Catalogo = Questo dispositivo · dati Catalogo/dispositivo · sede locale · Fonte locale esplicita · riepilogo → Acquisisci  </p>
+<br/>
+<hr/>
+<br/>
+<h2>0. Verdetto</h2>
+<br/>
+<p>L’APK 159 **non è conforme** al template UI/funzionale del PPTX `Revisione_Setup_Iniziale_integrata_V1.5` (pagina «Setup prima acquisizione» + sequenza F1–F7) né allo scenario Locale richiesto, per **tre cause strutturali**:</p>
+<br/>
+<p>1. **UI iniziale diversa dal template PPTX** (titolo, layout a quattro blocchi, controlli Annulla/Conferma assenti).  </p>
+<p>2. **Macchina a stati che riporta a P-IN / Avvio** in punti dove l’utente percepisce un “ritorno all’inizio” a metà flusso.  </p>
+<p>3. **F7 Fonti incompleto** (stub senza registrazione SAF della Fonte locale) → lo scenario «registrazione esplicita Fonte locale → Acquisisci» non è chiudibile nel wizard.</p>
+<br/>
+<p>La conformità funzionale F1–F7 *a livello di nomi di passo* è solo **parziale** (sequenza multi-pagina P-IN→…→P-SUM esiste), ma **non** equivale a conformità al template PPTX né al completamento dello scenario Locale.</p>
+<br/>
+<hr/>
+<br/>
+<h2>1. Riferimenti vincolanti usati</h2>
+<br/>
+<table>
+<tr><td>#</td><td>Riferimento</td><td>Uso in questa valutazione</td></tr>
+<tr><td>R1</td><td>Nota Integrata vigente (`docs/PVM_Nota_Integrata.md` / v5.5)</td><td>Distinzione Catalogo / Archivio / Fonti; sede ≠ Fonte automatica</td></tr>
+<tr><td>R2</td><td>PPTX `docs/reference/Revisione_Setup_Iniziale_integrata_V1.5_336c.pptx`</td><td>Slide workflow F1–F7; **fac-simile «Setup prima acquisizione»** (nel file: slide 8, numerazione deck «7»)</td></tr>
+<tr><td>R3</td><td>Registro messaggi (`REGISTRO_UFFICIALE_MESSAGGI.md` + `REGISTRO_MESSAGGI_SETUP_V15b_*`)</td><td>Copy autorizzata / gate messaggi</td></tr>
+<tr><td>R4</td><td>LOCK `docs/fase2-setup/LOCK_IMPLEMENTATIVO_SETUP_V15b.md` + decisioni 15/12</td><td>Perimetro T1–T6; **D6** (trattamento slide 8)</td></tr>
+<tr><td>R5</td><td>Codice APK 159</td><td>`CatalogSeatWizard*`, `SetupV15bSteps`, `WizardDraftStore`, `SetupMessageCatalog`, flag `SETUP_V15B`</td></tr>
+</table>
+<br/>
+<p>**Chiarimento di priorità (causa radice del disallineamento):**  </p>
+<p>il 15/12 la decisione **D6=A** ha classificato la pagina «Setup prima acquisizione» come *fac-simile non normativo* e ha autorizzato P-IN + F1–F4 separati. L’implementazione T2 ha seguito **D6**, non il layout PPTX. La richiesta odierna riafferma il PPTX come **vincolo UI/funzionale** da rispettare senza reinterpretazione. La non conformità UI non è un “bug casuale”: è l’esito di una **reinterpretazione di priorità** (D6 vs template PPTX) oggi respinta.</p>
+<br/>
+<hr/>
+<br/>
+<h2>2. Conformità per area (scenario Locale)</h2>
+<br/>
+<h3>2.1 Pagina iniziale vs PPTX («Setup prima acquisizione»)</h3>
+<br/>
+<table>
+<tr><td>Elemento PPTX (obbligatorio)</td><td>Atteso</td><td>APK 159</td><td>Esito</td></tr>
+<tr><td>Titolo</td><td>`Setup prima acquisizione`</td><td>Chrome: `Setup Catalogo personale` (`hub_wizard_title` / `WizardStepChrome`)</td><td>**KO**</td></tr>
+<tr><td>Sottotitolo</td><td>Censimento dispositivi + setup Catalogo</td><td>Assente / sostituito da MSG-IN-02</td><td>**KO**</td></tr>
+<tr><td>Hint stampa guida</td><td>«L&#x27;intera guida può essere stampata qui»</td><td>Assente</td><td>**KO**</td></tr>
+<tr><td>Blocco 1</td><td>«Dove hai le tue foto e i video» + checklist multipla (Questo dispositivo, PC, NAS, Cloud)</td><td>Pagina P-IN senza checklist; F1 successiva con bottoni `+ Locale/+ PC/+ NAS/+ Cloud` e titolo interno `F1 — Quali dispositivi userai?`</td><td>**KO**</td></tr>
+<tr><td>Blocco 2</td><td>«Dove vuoi tenere il Catalogo Personale?» (una scelta tra i selezionati)</td><td>Pagina F2 separata</td><td>**KO** (struttura)</td></tr>
+<tr><td>Blocco 3</td><td>«Come vuoi chiamare il Catalogo?»</td><td>Campo in F4, non in ingresso</td><td>**KO** (struttura)</td></tr>
+<tr><td>Blocco 4</td><td>«Come vuoi chiamare Questo dispositivo?»</td><td>Campo modello in F4, non in ingresso</td><td>**KO** (struttura)</td></tr>
+<tr><td>Azioni</td><td>**Annulla** · **Conferma**</td><td>P-IN: **Inizia** / **Completa** / **Annulla** (nessun Conferma unico)</td><td>**KO**</td></tr>
+</table>
+<br/>
+<p>**Causa:** `SetupPinStep` implementa solo CTA di ingresso (MSG-IN-01/02); le stringhe «Setup prima acquisizione», «Dove hai le tue foto…», «Seleziona i dispositivi» **non esistono** in `strings.xml` né nel wizard. Il prodotto ha implementato la sequenza LOCK L2 (P-IN→F1→…→F4) invece del layout PPTX.</p>
+<br/>
+<h3>2.2 Sequenza F1–F7, stato e persistenza</h3>
+<br/>
+<table>
+<tr><td>Passo PPTX / V1.4</td><td>Ruolo</td><td>APK 159</td><td>Esito</td></tr>
+<tr><td>P-IN</td><td>Ingresso / ripresa</td><td>`WizardStep.P_IN` → `SetupPinStep`</td><td>Parziale (ingressoo sì, UI no)</td></tr>
+<tr><td>F1</td><td>Censimento istanze</td><td>`F1_INSTANCES` / `F1_PC_ASK`</td><td>Parziale (funzione sì; UI/label no)</td></tr>
+<tr><td>F2</td><td>Scelta sede</td><td>`F2_SEAT`</td><td>Parziale</td></tr>
+<tr><td>F3</td><td>Checkpoint persistenza</td><td>`F3_CK1` + `runCheckpoint1`</td><td>OK funzionale</td></tr>
+<tr><td>F4</td><td>Nome Catalogo + nome dispositivo</td><td>`F4_COMMON`</td><td>Parziale (posizionato dopo F3, non nel fac-simile)</td></tr>
+<tr><td>F5</td><td>Dettagli sede</td><td>`F5_DETAILS` (Locale: testo)</td><td>Parziale</td></tr>
+<tr><td>F6</td><td>Checkpoint dati</td><td>`F6_CK2` → `enterF7Seat`</td><td>OK funzionale</td></tr>
+<tr><td>F7 sede Locale</td><td>Attiva sede (≠ Fonte auto)</td><td>`W1_CONFIRM` / `LocalActivateStep` → `confirmLocalSeat`</td><td>Parziale</td></tr>
+<tr><td>F7 Fonti</td><td>Registrazione esplicita cartelle</td><td>`SetupF7SourcesStep` **stub**: MSG-LOC-02 + «Vai al riepilogo» — **nessun picker SAF / Registra Fonte**</td><td>**KO**</td></tr>
+<tr><td>Riepilogo A/B</td><td>Sospensione / chiusura</td><td>`P_SUM` + Exit A/B</td><td>Parziale</td></tr>
+<tr><td>Acquisisci</td><td>Solo Fonti usabili</td><td>Filtro incomplete presente a livello policy; senza Fonte locale registrata lo scenario non chiude</td><td>**KO scenario**</td></tr>
+</table>
+<br/>
+<p>**Coerenza stato/persistenza (positivo):**  </p>
+<p>`WizardDraftStore.clear()` è documentato e usato per non wipe-are DeviceRegistry / sede / Fonti in Exit B — allineato a V1.4/T16. Checkpoint F3/F6 esistono.</p>
+<br/>
+<p>**Coerenza stato (negativo — “ritorno all’inizio”):** vedi §3.</p>
+<br/>
+<h3>2.3 Registro messaggi</h3>
+<br/>
+<li>In app: `SetupMessageCatalog` espone ID usati in P-IN/F1/F7/Exit.  </li>
+<li>Registro ufficiale V1.4 in repo risulta ancora etichettato **DA APPROVARE** in intestazione, mentre Blocco 1 dichiara Registro **APPROVATO** in chiusura T1–T6: **ambiguità documentale** da sanare in correzione (allineare stato del file Registro al LOCK, senza inventare copy).  </li>
+<li>Copy F1 hard-coded (`&quot;F1 — Quali dispositivi userai?&quot;`, `&quot;+ Locale&quot;`) **non** è nel Registro → violazione gate messaggi (LOCK L9).</li>
+<br/>
+<hr/>
+<br/>
+<h2>3. Cause del ritorno al punto iniziale (mid-flow)</h2>
+<br/>
+<p>Sintomo utente: durante il wizard si ritrova alla schermata d’ingresso / Avvio invece che al passo precedente o al resume.</p>
+<br/>
+<table>
+<tr><td>#</td><td>Causa tecnica</td><td>Dove</td><td>Effetto percepito</td></tr>
+<tr><td>C1</td><td>`loadEntryState()` con `SETUP_V15B`: se esiste bozza riprendibile **forza sempre `P_IN`**, non il `resumeStep` salvato</td><td>`CatalogSeatWizardViewModel.loadEntryState`</td><td>Riapertura Setup / recreate VM = di nuovo ingresso, non F4/F5/F7</td></tr>
+<tr><td>C2</td><td>`goS0()` = `loadEntryState()`</td><td>Indietro da `LocalActivateStep` (F7 sede Locale) e altri rami</td><td>Da Attiva sede Locale → **P-IN** (sede ancora non configurata)</td></tr>
+<tr><td>C3</td><td>`backToPin()` da F1 Indietro</td><td>`SetupF1Step.onBack`</td><td>Torna a P-IN (ingressoo) — corretto solo se P-IN è l’unica pagina precedente; con template unificato cambia significato</td></tr>
+<tr><td>C4</td><td>`confirmExitA()` imposta `step = P_IN`</td><td>Exit A</td><td>Voluto da T6, ma UI P-IN non spiega bene lo stato “configurazione in corso” vs “da zero”</td></tr>
+<tr><td>C5</td><td>`annullaProceduraToAvvio()` → `S0_START` + `draftStore.clear()`</td><td>Percorsi PC USB / Annulla procedura</td><td>Con flag V15b ON si esce dal flusso V1.5b e si atterra sul **legacy Avvio** (`AvvioProceduraStep`) — **regressione di chrome/flusso**</td></tr>
+</table>
+<br/>
+<p>**Non causa:** salvataggio sede in v15b (`confirmSeat` → `F7_SOURCES`, draft non wipeata).  </p>
+<p>**Non causa:** `LaunchedEffect` che resetta a P-IN (non trovato).</p>
+<br/>
+<p>Per lo scenario Locale, la causa più frequente di “sono tornato all’inizio” dopo F6 è **C2** (Indietro su Attiva → `goS0` → P-IN).</p>
+<br/>
+<hr/>
+<br/>
+<h2>4. Componenti coinvolti e impatti</h2>
+<br/>
+<table>
+<tr><td>Componente</td><td>Ruolo oggi</td><td>Impatto correzione</td></tr>
+<tr><td>`SetupPinStep` / `WizardStep.P_IN`</td><td>Ingresso CTA</td><td>Da sostituire o far diventare la **pagina template PPTX** (raccolta F1∪F2∪F4) oppure pagina d’ingresso + pagina Conferma unica — **senza** reinventare requisiti</td></tr>
+<tr><td>`SetupF1Step`, `SetupF2Step`, `SetupF4Step`</td><td>Pagine sequenziali</td><td>Da fondere/riordinare secondo PPTX; mantenere regole F1 (istanze) e F2 (una sede)</td></tr>
+<tr><td>`WizardStepChrome` / `strings.xml`</td><td>Titoli</td><td>Introdurre titolo/sottotitoli PPTX **solo** da Registro/Nota approvati (niente copy inventata)</td></tr>
+<tr><td>`CatalogSeatWizardViewModel` (`loadEntryState`, `goS0`, `backToPin`, `annullaProceduraToAvvio`, Exit A/B)</td><td>Navigazione / resume</td><td>Resume deve ripristinare lo **step bozza**; Indietro F7-sede non deve chiamare `goS0`; Annulla non deve forzare `S0_START` legacy sotto V15b</td></tr>
+<tr><td>`WizardDraftStore`</td><td>Persistenza bozza</td><td>Conservare; allineare `stepName` al nuovo modello pagina</td></tr>
+<tr><td>`SetupF7SourcesStep` + `SourceRegistry.registerSafFolder`</td><td>Fonti</td><td>Implementare registrazione Fonte locale esplicita (SAF) post-sede; vietare auto-Fonte da sede</td></tr>
+<tr><td>`LocalActivateStep` / `confirmLocalSeat`</td><td>Attiva sede Locale</td><td>Indietro → passo F6/F5, non P-IN; sede OK ≠ Fonte</td></tr>
+<tr><td>Acquisisci (`CensusViewModel` / filtri incomplete)</td><td>Uscita operativa</td><td>Verificare comparsa Fonte locale solo dopo F7-SRC</td></tr>
+<tr><td>Feature flag `BuildConfig.SETUP_V15B`</td><td>Gate UI</td><td>Resta; correzione sotto flag</td></tr>
+<tr><td>Test</td><td>Unit T02/T08/T15/T16…</td><td>Aggiornare accettazione UI+navigazione; collaudo device obbligatorio</td></tr>
+</table>
+<br/>
+<p>**Impatti fuori perimetro (non toccare senza LOCK):** SMB nativo, password in bozza, Acquisizione auto, merge auto PC, T7 `.settings`, Cloud honesty T8, shell M18.</p>
+<br/>
+<hr/>
+<br/>
+<h2>5. Proposta di correzione (unica, da approvare prima del codice)</h2>
+<br/>
+<h3>Obiettivo</h3>
+<p>Piena conformità a Nota + PPTX + Registro + LOCK, sullo scenario Locale, **senza nuovi requisiti**.</p>
+<br/>
+<h3>Pacchetto correttivo (ordine obbligatorio)</h3>
+<br/>
+<p>**P0 — Allineamento normativo (docs, zero codice)**  </p>
+<p>1. Dichiarare esplicitamente che il **layout PPTX «Setup prima acquisizione»** è vincolante per l’UI di ingresso/conferma iniziale (superamento della lettura D6 che lo riduceva a fac-simile non normativo).  </p>
+<p>2. Allineare lo **stato** del Registro messaggi (file ufficiale = APPROVATO come da chiusura Blocco 1, o elenco ID mancanti da approvare in un colpo solo: titolo, quattro sottotitoli, Conferma).  </p>
+<p>3. Mini-LOCK correttivo con sole righe misurabili (UI template · resume · F7-SRC Locale · no legacy S0 sotto V15b).</p>
+<br/>
+<p>**P1 — UI template (Conformità slide «Setup prima acquisizione»)**  </p>
+<p>1. Una pagina (o equivalente UX fedele) con: titolo PPTX, sottotitolo, hint stampa se previsto dal Registro, quattro blocchi, **Annulla / Conferma**.  </p>
+<p>2. Conferma valida solo se: ≥1 dispositivo; sede scelta tra i selezionati; nome Catalogo e nome «Questo dispositivo» valorizzati (regole F1/F2/F4 già approvate).  </p>
+<p>3. Dopo Conferma: checkpoint equivalenti a F3/F6 e ingresso F7 sede (Locale → Attiva) — **senza** far ripartire da P-IN vuoto.</p>
+<br/>
+<p>**P2 — Macchina a stati (anti “ritorno all’inizio”)**  </p>
+<p>1. `loadEntryState`: con bozza V15b, **Completa configurazione** riprende `resumeStep`; non mostrare P-IN “da zero” come unico esito di recreate.  </p>
+<p>2. Indietro da F7-sede Locale → F6/F5, **mai** `goS0()`→P-IN.  </p>
+<p>3. Sotto `SETUP_V15B=true`, `annullaProceduraToAvvio` non deve impostare `S0_START` legacy; uscita consentita solo verso P-IN V15b o pop navigazione, con clear bozza esplicito e messaggi Registro.  </p>
+<p>4. Exit A resta su ingresso con **Completa configurazione** + MSG-IN-01 (già previsto).</p>
+<br/>
+<p>**P3 — Scenario Locale completo**  </p>
+<p>1. F7-SRC: azione **Registra Fonte** con SAF sulla memoria locale; sede locale **non** crea Fonte automaticamente.  </p>
+<p>2. Riepilogo mostra sede + Fonte registrata.  </p>
+<p>3. Acquisisci elenca la Fonte locale usabile; nessuna acquisizione automatica.</p>
+<br/>
+<p>**P4 — Gate qualità**  </p>
+<p>1. Analisi di conformità pre-merge (obbligo processo da questa data).  </p>
+<p>2. Unit navigazione/resume + assemble.  </p>
+<p>3. **Prova telefono** obbligatoria sullo scenario di riferimento (unico collaudo che chiude UI PPTX + anti-reset + Fonte locale).</p>
+<br/>
+<h3>Fuori proposta</h3>
+<li>Non ripristinare il solo wizard legacy W1–W4 come “fix”.  </li>
+<li>Non fondere Acquisisci con Setup.  </li>
+<li>Non aprire T7/T8.  </li>
+<li>Non inventare messaggi: solo ID Registro (o approvazione batch degli ID PPTX mancanti).</li>
+<br/>
+<hr/>
+<br/>
+<h2>6. Criteri di accettazione (misurabili, post-approvazione)</h2>
+<br/>
+<table>
+<tr><td>#</td><td>Criterio</td><td>Verifica</td></tr>
+<tr><td>A1</td><td>Prima schermata Setup = struttura PPTX «Setup prima acquisizione»</td><td>Confronto 1:1 titolo/blocchi/bottoni</td></tr>
+<tr><td>A2</td><td>Conferma con Questo dispositivo + sede locale + nomi → prosegue a configurazione sede senza tornare a ingresso vuoto</td><td>Flusso manuale</td></tr>
+<tr><td>A3</td><td>Indietro da Attiva sede Locale non apre P-IN/Avvio legacy</td><td>Navigazione</td></tr>
+<tr><td>A4</td><td>Riapertura Setup con bozza → Completa porta al passo pending, non a F1 vuoto</td><td>Kill app / riapri</td></tr>
+<tr><td>A5</td><td>Dopo Attiva sede: registrazione esplicita Fonte locale; poi Acquisisci la mostra</td><td>Scenario riferimento</td></tr>
+<tr><td>A6</td><td>Nessuna stringa wizard fuori Registro</td><td>Diff copy</td></tr>
+</table>
+<br/>
+<hr/>
+<br/>
+<h2>7. Cosa non fare ora</h2>
+<br/>
+<li>Nessun commit di codice fino ad **approvazione** di questa valutazione/proposta.  </li>
+<li>Nessuna reinterpretazione del PPTX.  </li>
+<li>Nessuna richiesta di decisioni già chiuse in Nota/V1.4 (L0, sede≠Fonte, no SMB nativo, no auto-acquisizione).</li>
+<br/>
+<hr/>
+<br/>
+<p>*Fine valutazione. Attendo approvazione del pacchetto P0–P4 (o rettifica puntuale delle sole righe da modificare) prima di qualsiasi implementazione.*</p>
+</body></html>
