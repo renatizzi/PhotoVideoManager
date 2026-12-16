@@ -285,6 +285,7 @@ fun PvmApp(
                             onOpenCatalogUpdate = {
                                 navController.navigate(PvmDestination.CatalogUpdate.route)
                             },
+                            onPcAsk = censusVm::resolvePcAsk,
                             seatConfigured = runCatching {
                                 catalogFacade.catalogSeat().isConfigured
                             }.getOrDefault(false),

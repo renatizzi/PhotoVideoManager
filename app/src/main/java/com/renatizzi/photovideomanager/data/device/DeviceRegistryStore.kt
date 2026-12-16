@@ -2,10 +2,8 @@ package com.renatizzi.photovideomanager.data.device
 
 import android.content.Context
 import com.renatizzi.photovideomanager.domain.device.DeviceClassification
-import com.renatizzi.photovideomanager.domain.device.DeviceKind
 import com.renatizzi.photovideomanager.domain.device.DeviceKindClassifier
 import com.renatizzi.photovideomanager.domain.device.DeviceProfile
-import com.renatizzi.photovideomanager.domain.device.MissingL0SlotException
 import com.renatizzi.photovideomanager.domain.device.PcAskChoice
 
 /**
@@ -151,9 +149,10 @@ class DeviceRegistryStore(
 
     /**
      * Dual-write Fonte SAF.
-     * PC + nuovo rootKey senza slot → [MissingL0SlotException] se esistono già slot PC (T08e).
-     * Primo PC (nessuno slot): crea L0+L1 (equivalente «distinto» implicito finché F1 UI non è attiva).
+     * PC + nuovo rootKey senza [l0SlotId] → [MissingL0SlotException] (anche se non esistono slot).
+     * Nessuna creazione automatica L0 da SAF.
      */
+    @Synchronized
     fun registerFromSafFolder(
         displayName: String,
         cifsRootKey: String?,
@@ -163,58 +162,18 @@ class DeviceRegistryStore(
         isLegacyPcDisk: Boolean = false,
         l0SlotId: String? = null,
     ): DeviceProfile {
-        val classification = when {
-            isLegacyPcDisk -> DeviceKindClassifier.fromLegacyPcDiskBinding()
-            !cifsRootKey.isNullOrBlank() || !authority.isNullOrBlank() || !treeIdOrPath.isNullOrBlank() ->
-                DeviceKindClassifier.classify(
-                    displayName = displayName,
-                    treeIdOrPath = treeIdOrPath,
-                    authority = authority,
-                    volumeLabel = displayName,
-                )
-            else -> DeviceKindClassifier.safTreeGeneric()
-        }
-        if (!cifsRootKey.isNullOrBlank()) {
-            findByRootKey(cifsRootKey)?.let { existing ->
-                return upsertByRootKey(
-                    rootKey = cifsRootKey,
-                    displayName = displayName,
-                    classification = classification,
-                    lastTreeUri = treeUriString,
-                    l0SlotId = existing.id,
-                )
-            }
-        }
-        if (!l0SlotId.isNullOrBlank() && !cifsRootKey.isNullOrBlank()) {
-            return bindConnectionToSlot(
-                slotId = l0SlotId,
-                rootKey = cifsRootKey,
-                lastTreeUri = treeUriString,
-                displayName = displayName,
-                classification = classification,
-            )
-        }
-        if (classification.kind == DeviceKind.PC_WINDOWS) {
-            val pcs = listPcSlots()
-            if (pcs.isEmpty() && !cifsRootKey.isNullOrBlank()) {
-                val slot = createCensusSlot(displayName = displayName.ifBlank { "PC" }, classification = classification)
-                return bindConnectionToSlot(
-                    slotId = slot.id,
-                    rootKey = cifsRootKey,
-                    lastTreeUri = treeUriString,
-                    displayName = displayName,
-                    classification = classification,
-                )
-            }
-            throw MissingL0SlotException()
-        }
-        return upsertByRootKey(
-            rootKey = cifsRootKey,
+        val registry = load()
+        val profile = registry.registerFromSafFolder(
             displayName = displayName,
-            classification = classification,
-            lastTreeUri = treeUriString,
+            cifsRootKey = cifsRootKey,
+            treeIdOrPath = treeIdOrPath,
+            authority = authority,
+            treeUriString = treeUriString,
+            isLegacyPcDisk = isLegacyPcDisk,
             l0SlotId = l0SlotId,
         )
+        persist(registry)
+        return profile
     }
 
     private fun load(): DeviceRegistry =

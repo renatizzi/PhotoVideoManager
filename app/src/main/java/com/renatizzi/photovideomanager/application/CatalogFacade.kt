@@ -191,8 +191,9 @@ class CatalogFacade(
         displayName: String,
         addKind: com.renatizzi.photovideomanager.domain.model.AcquisisciAddKind =
             com.renatizzi.photovideomanager.domain.model.AcquisisciAddKind.UNKNOWN,
+        l0SlotId: String? = null,
     ): RegisterSourceResult =
-        sourceRegistry.registerSafFolder(treeUri, displayName, addKind)
+        sourceRegistry.registerSafFolder(treeUri, displayName, addKind, l0SlotId)
 
     suspend fun removeSource(locationId: String) = sourceRegistry.removeSource(locationId)
 

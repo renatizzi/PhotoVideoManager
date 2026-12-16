@@ -101,6 +101,7 @@ fun AcquisisciStaticScreen(
     onRemoveSource: (String) -> Unit = {},
     onOpenCatalogSeatWizard: () -> Unit = {},
     onOpenCatalogUpdate: () -> Unit = {},
+    onPcAsk: (com.renatizzi.photovideomanager.domain.device.PcAskChoice, String?) -> Unit = { _, _ -> },
     seatConfigured: Boolean = true,
     modifier: Modifier = Modifier,
 ) {
@@ -335,6 +336,73 @@ fun AcquisisciStaticScreen(
         }
     }
 
+    if (state.showPcAsk) {
+        val pcSlots = state.deviceProfiles.filter {
+            it.kind == com.renatizzi.photovideomanager.domain.device.DeviceKind.PC_WINDOWS
+        }
+        AlertDialog(
+            onDismissRequest = {
+                onPcAsk(
+                    com.renatizzi.photovideomanager.domain.device.PcAskChoice.CANCEL,
+                    null,
+                )
+            },
+            title = { Text("PC") },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(
+                        com.renatizzi.photovideomanager.domain.setup.SetupMessageCatalog
+                            .MSG_PC_SLOT_01,
+                    )
+                    pcSlots.forEach { pc ->
+                        TextButton(
+                            onClick = {
+                                onPcAsk(
+                                    com.renatizzi.photovideomanager.domain.device.PcAskChoice
+                                        .EXISTING_SLOT,
+                                    pc.id,
+                                )
+                            },
+                        ) {
+                            Text(
+                                "${com.renatizzi.photovideomanager.domain.setup.SetupMessageCatalog.ACTION_PC_GIA_CENSITO}: ${pc.displayName}",
+                            )
+                        }
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        onPcAsk(
+                            com.renatizzi.photovideomanager.domain.device.PcAskChoice.DISTINCT_PC,
+                            null,
+                        )
+                    },
+                ) {
+                    Text(
+                        com.renatizzi.photovideomanager.domain.setup.SetupMessageCatalog
+                            .ACTION_PC_DISTINTO,
+                    )
+                }
+            },
+            dismissButton = {
+                TextButton(
+                    onClick = {
+                        onPcAsk(
+                            com.renatizzi.photovideomanager.domain.device.PcAskChoice.CANCEL,
+                            null,
+                        )
+                    },
+                ) {
+                    Text(
+                        com.renatizzi.photovideomanager.domain.setup.SetupMessageCatalog
+                            .ACTION_ANNULLA,
+                    )
+                }
+            },
+        )
+    }
     if (addDeviceOpen) {
         AlertDialog(
             onDismissRequest = { addDeviceOpen = false },

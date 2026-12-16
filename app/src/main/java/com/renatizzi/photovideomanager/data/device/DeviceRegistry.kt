@@ -3,6 +3,7 @@ package com.renatizzi.photovideomanager.data.device
 import com.renatizzi.photovideomanager.domain.device.DeviceClassification
 import com.renatizzi.photovideomanager.domain.device.DeviceClassificationReason
 import com.renatizzi.photovideomanager.domain.device.DeviceKind
+import com.renatizzi.photovideomanager.domain.device.DeviceKindClassifier
 import com.renatizzi.photovideomanager.domain.device.DeviceProfile
 import com.renatizzi.photovideomanager.domain.device.MissingL0SlotException
 import com.renatizzi.photovideomanager.domain.device.PcAskChoice
@@ -217,6 +218,70 @@ class DeviceRegistry(
         )
         profiles.add(profile)
         return profile
+    }
+
+    /**
+     * Dual-write Fonte SAF → L1.
+     * PC + nuovo rootKey senza [l0SlotId] → sempre [MissingL0SlotException]
+     * (nessuna creazione automatica L0 da SAF).
+     */
+    fun registerFromSafFolder(
+        displayName: String,
+        cifsRootKey: String?,
+        treeIdOrPath: String?,
+        authority: String?,
+        treeUriString: String? = null,
+        isLegacyPcDisk: Boolean = false,
+        l0SlotId: String? = null,
+        nowEpochMs: Long = System.currentTimeMillis(),
+        idGenerator: () -> String = { UUID.randomUUID().toString() },
+    ): DeviceProfile {
+        val classification = when {
+            isLegacyPcDisk -> DeviceKindClassifier.fromLegacyPcDiskBinding()
+            !cifsRootKey.isNullOrBlank() || !authority.isNullOrBlank() || !treeIdOrPath.isNullOrBlank() ->
+                DeviceKindClassifier.classify(
+                    displayName = displayName,
+                    treeIdOrPath = treeIdOrPath,
+                    authority = authority,
+                    volumeLabel = displayName,
+                )
+            else -> DeviceKindClassifier.safTreeGeneric()
+        }
+        if (!cifsRootKey.isNullOrBlank()) {
+            findByRootKey(cifsRootKey)?.let { existing ->
+                return upsertByRootKey(
+                    rootKey = cifsRootKey,
+                    displayName = displayName,
+                    classification = classification,
+                    lastTreeUri = treeUriString,
+                    nowEpochMs = nowEpochMs,
+                    idGenerator = idGenerator,
+                    l0SlotId = existing.id,
+                )
+            }
+        }
+        if (!l0SlotId.isNullOrBlank() && !cifsRootKey.isNullOrBlank()) {
+            return bindConnectionToSlot(
+                slotId = l0SlotId,
+                rootKey = cifsRootKey,
+                lastTreeUri = treeUriString,
+                displayName = displayName,
+                classification = classification,
+                nowEpochMs = nowEpochMs,
+            )
+        }
+        if (classification.kind == DeviceKind.PC_WINDOWS) {
+            throw MissingL0SlotException()
+        }
+        return upsertByRootKey(
+            rootKey = cifsRootKey,
+            displayName = displayName,
+            classification = classification,
+            lastTreeUri = treeUriString,
+            nowEpochMs = nowEpochMs,
+            idGenerator = idGenerator,
+            l0SlotId = l0SlotId,
+        )
     }
 
     fun toJson(): String {

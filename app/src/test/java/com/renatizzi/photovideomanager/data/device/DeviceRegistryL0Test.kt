@@ -157,4 +157,88 @@ class DeviceRegistryL0Test {
         assertEquals("n", p.id)
         assertEquals(1, reg.listProfiles().size)
     }
+
+    @Test
+    fun registerFromSafFolder_firstPcWithoutSlot_throws_noProfile() {
+        val reg = DeviceRegistry()
+        try {
+            reg.registerFromSafFolder(
+                displayName = "Pictures",
+                cifsRootKey = "cifs|pc-first",
+                treeIdOrPath = "smb://pc/Pictures",
+                authority = "com.waheedghangroo.cifsdocumentsprovider.documents",
+                treeUriString = "content://cifs/tree/pc-first",
+                isLegacyPcDisk = true,
+            )
+            fail("atteso MissingL0SlotException")
+        } catch (_: MissingL0SlotException) {
+            // ok
+        }
+        assertTrue(reg.listProfiles().isEmpty())
+        assertNull(reg.findByRootKey("cifs|pc-first"))
+    }
+
+    @Test
+    fun registerFromSafFolder_afterDistinctPc_bind_oneProfile() {
+        val reg = DeviceRegistry()
+        val slot = reg.resolvePcAsk(
+            PcAskChoice.DISTINCT_PC,
+            newDisplayName = "PC Casa",
+            idGenerator = { "pc-1" },
+        )!!
+        val bound = reg.registerFromSafFolder(
+            displayName = "Pictures",
+            cifsRootKey = "cifs|pc-disk",
+            treeIdOrPath = "Users/me/Pictures",
+            authority = "com.waheedghangroo.cifsdocumentsprovider.documents",
+            treeUriString = "content://cifs/tree/pc-disk",
+            isLegacyPcDisk = true,
+            l0SlotId = slot.id,
+        )
+        assertEquals("pc-1", bound.id)
+        assertEquals(1, reg.listProfiles().size)
+        assertEquals("cifs|pc-disk", bound.rootKey ?: bound.connectionRootKeys.first())
+        assertTrue(bound.allConnectionKeys().contains("cifs|pc-disk"))
+    }
+
+    @Test
+    fun registerFromSafFolder_cancelPath_pcAskCreatesNothing() {
+        val reg = DeviceRegistry()
+        assertNull(reg.resolvePcAsk(PcAskChoice.CANCEL))
+        try {
+            reg.registerFromSafFolder(
+                displayName = "Pictures",
+                cifsRootKey = "cifs|orphan",
+                treeIdOrPath = null,
+                authority = null,
+                isLegacyPcDisk = true,
+            )
+            fail()
+        } catch (_: MissingL0SlotException) {
+        }
+        assertTrue(reg.listProfiles().isEmpty())
+    }
+
+    @Test
+    fun registerFromSafFolder_sameRootKey_updatesWithoutNewL0() {
+        val reg = DeviceRegistry()
+        val slot = reg.createCensusSlot("PC", pcClass, idGenerator = { "s" })
+        reg.registerFromSafFolder(
+            displayName = "Pictures",
+            cifsRootKey = "cifs|same",
+            treeIdOrPath = "Pictures",
+            authority = "cifs",
+            isLegacyPcDisk = true,
+            l0SlotId = slot.id,
+        )
+        val again = reg.registerFromSafFolder(
+            displayName = "Pictures2",
+            cifsRootKey = "cifs|same",
+            treeIdOrPath = "Pictures",
+            authority = "cifs",
+            isLegacyPcDisk = true,
+        )
+        assertEquals("s", again.id)
+        assertEquals(1, reg.listProfiles().size)
+    }
 }

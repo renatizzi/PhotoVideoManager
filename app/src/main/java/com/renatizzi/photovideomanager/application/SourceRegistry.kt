@@ -171,6 +171,7 @@ class SourceRegistry(
         treeUri: Uri,
         displayName: String,
         addKind: AcquisisciAddKind = AcquisisciAddKind.UNKNOWN,
+        l0SlotId: String? = null,
     ): RegisterSourceResult {
         require(permissionGate.canMutateCatalog(DomainScope.PERSONAL))
 
@@ -207,13 +208,14 @@ class SourceRegistry(
         }
 
         // LOCK F1 #2c/#2d: dual-write Device Registry su CIFS (stesso rootKey → un profilo).
+        // PC senza L0 → MissingL0SlotException: non creare Fonte (PC-ASK obbligatorio).
         if (SafPathLabels.isCifsDocumentsProviderUri(uriStr)) {
             val rootKey = SafPathLabels.cifsConnectionRootKey(uriStr)
             val auth = SafTreeIdentity.authorityOfLocator(uriStr)
             val doc = SafTreeIdentity.documentIdOfLocator(uriStr)
             val legacyPc = !nasVolume &&
                 (isPcDiskIntent || SafPathLabels.isRememberedPcDiskConnection(uriStr))
-            runCatching {
+            try {
                 deviceRegistryStore?.registerFromSafFolder(
                     displayName = displayName.ifBlank { "CIFS" },
                     cifsRootKey = rootKey,
@@ -221,7 +223,12 @@ class SourceRegistry(
                     authority = auth,
                     treeUriString = uriStr,
                     isLegacyPcDisk = legacyPc,
+                    l0SlotId = l0SlotId,
                 )
+            } catch (e: com.renatizzi.photovideomanager.domain.device.MissingL0SlotException) {
+                throw e
+            } catch (_: Exception) {
+                // Dual-write best-effort per errori non-L0.
             }
         }
 
