@@ -30,7 +30,7 @@ object WizardStepChrome {
         }
         return when (step) {
             WizardStep.S0_START -> Subtitle("Avvio procedura")
-            WizardStep.P_IN -> Subtitle("Setup Catalogo personale")
+            WizardStep.P_IN -> Subtitle("Setup prima acquisizione")
             WizardStep.F1_INSTANCES -> Subtitle("F1 — Dispositivi")
             WizardStep.F1_PC_ASK -> Subtitle("F1 — PC già censito o distinto")
             WizardStep.F2_SEAT -> Subtitle("F2 — Sede del Catalogo")

@@ -163,6 +163,16 @@ fun CatalogSeatWizardScreen(
     onV15bConfirmExitB: () -> Unit = {},
     onV15bDismissExit: () -> Unit = {},
     onV15bBackToPin: () -> Unit = {},
+    onV15bConfirmPrima: (
+        selected: Set<com.renatizzi.photovideomanager.domain.setup.SetupInstanceKind>,
+        seat: com.renatizzi.photovideomanager.domain.setup.SetupInstanceKind,
+        catalogName: String,
+        deviceLabel: String,
+    ) -> Unit = { _, _, _, _ -> },
+    onV15bBackFromLocal: () -> Unit = {},
+    onV15bBeginF7Source: (
+        com.renatizzi.photovideomanager.domain.setup.SetupInstanceKind,
+    ) -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     check(WizardUiContract.DEVICE_SELECTION_USES_DROPDOWN) {
@@ -315,6 +325,7 @@ fun CatalogSeatWizardScreen(
                 onInizia = onV15bInizia,
                 onCompleta = onV15bCompleta,
                 onCancel = onCancel,
+                onConfirmPrima = onV15bConfirmPrima,
             )
             WizardStep.F1_INSTANCES, WizardStep.F1_PC_ASK -> SetupF1Step(
                 state = state,
@@ -367,6 +378,25 @@ fun CatalogSeatWizardScreen(
                 state = state,
                 onSkipToSum = onV15bSourcesToSum,
                 onExitA = onV15bRequestExitA,
+                onPickLocalSource = {
+                    if (state.busy) return@SetupF7SourcesStep
+                    onV15bBeginF7Source(
+                        com.renatizzi.photovideomanager.domain.setup.SetupInstanceKind.LOCAL,
+                    )
+                    onRequestOpenSaf { initial -> openTree.launch(initial) }
+                },
+                onPickPcSource = {
+                    if (state.busy) return@SetupF7SourcesStep
+                    onV15bBeginF7Source(
+                        com.renatizzi.photovideomanager.domain.setup.SetupInstanceKind.PC,
+                    )
+                    onRequestOpenSaf { initial -> openTree.launch(initial) }
+                },
+                onOpenCifs = {
+                    onRefreshCifs()
+                    NetworkDriveAssistant.openHelperOrStore(context)
+                    onRefreshCifs()
+                },
             )
             WizardStep.P_SUM -> SetupSummaryStep(
                 state = state,
@@ -405,10 +435,14 @@ fun CatalogSeatWizardScreen(
                 },
                 busy = state.busy,
                 errorMessage = state.errorMessage,
-                needsAllFilesAccess = state.needsAllFilesAccess,
+                statusMessage = state.statusMessage,
                 onCatalogNameChange = onCatalogNameChange,
-                onActivate = onConfirmLocal,
-                onBack = onBackS0,
+                onActivate = {
+                    if (state.busy) return@LocalActivateStep
+                    // Anteprima A3: Attiva apre il selettore cartelle (SAF), non All-files.
+                    onRequestOpenSaf { initial -> openTree.launch(initial) }
+                },
+                onBack = if (state.setupV15b) onV15bBackFromLocal else onBackS0,
             )
             WizardStep.PC_SHARE_READY -> PcShareReadyStep(
                 kind = state.selectedKind,
@@ -1065,18 +1099,17 @@ private fun AvailabilityChecklistStep(
     }
 }
 
-/** LOCK 102 #1 / LOCK 103 #1: Questo dispositivo — nome editabile + Attiva senza SAF. */
+/** LOCK casi A/B · A3: Questo dispositivo — nome + Attiva apre SAF (niente All-files). */
 @Composable
 private fun LocalActivateStep(
     catalogName: String,
     busy: Boolean,
     errorMessage: String?,
-    needsAllFilesAccess: Boolean,
+    statusMessage: String? = null,
     onCatalogNameChange: (String) -> Unit,
     onActivate: () -> Unit,
     onBack: () -> Unit,
 ) {
-    val context = LocalContext.current
     Text(
         stringResource(R.string.hub_w1_question),
         fontWeight = FontWeight.SemiBold,
@@ -1095,33 +1128,19 @@ private fun LocalActivateStep(
         supportingText = { Text(stringResource(R.string.hub_w1_name_hint)) },
         modifier = Modifier.fillMaxWidth(),
     )
+    if (!statusMessage.isNullOrBlank()) {
+        Text(
+            statusMessage,
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.8f),
+        )
+    }
     if (!errorMessage.isNullOrBlank()) {
         Text(
             errorMessage,
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.error,
         )
-    }
-    if (needsAllFilesAccess) {
-        OutlinedButton(
-            onClick = {
-                val intent = if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.R) {
-                    Intent(
-                        android.provider.Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION,
-                        Uri.parse("package:${context.packageName}"),
-                    )
-                } else {
-                    Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
-                        data = Uri.parse("package:${context.packageName}")
-                    }
-                }
-                runCatching { context.startActivity(intent) }
-            },
-            enabled = !busy,
-            modifier = Modifier.fillMaxWidth(),
-        ) {
-            Text(stringResource(R.string.hub_w1_allow_all_files))
-        }
     }
     Button(
         onClick = onActivate,

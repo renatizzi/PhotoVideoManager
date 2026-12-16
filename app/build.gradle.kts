@@ -13,8 +13,8 @@ android {
         applicationId = "com.renatizzi.photovideomanager"
         minSdk = 26
         targetSdk = 35
-        versionCode = 159
-        versionName = "0.16.118-preview"
+        versionCode = 160
+        versionName = "0.16.119-preview"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         // Feature flag Setup V1.5b (T1–T6). Rollback UI: false.
         buildConfigField("boolean", "SETUP_V15B", "true")
