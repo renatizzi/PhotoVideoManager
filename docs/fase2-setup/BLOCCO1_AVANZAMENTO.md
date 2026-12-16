@@ -1,6 +1,7 @@
 # Blocco 1 — avanzamento interno (T1–T6)
 
 **Branch:** `cursor/setup-blocco1-t1-t6-dbff`  
+**PDF (lettura tablet):** `docs/fase2-setup/BLOCCO1_AVANZAMENTO.pdf` · `/opt/cursor/artifacts/BLOCCO1_AVANZAMENTO.pdf`  
 **Versione tree:** `0.16.115-preview` / 156 (post T2–T6)  
 **Flag:** `BuildConfig.SETUP_V15B` = true  
 
