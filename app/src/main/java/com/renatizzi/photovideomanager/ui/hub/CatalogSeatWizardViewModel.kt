@@ -1595,6 +1595,13 @@ class CatalogSeatWizardViewModel(
     fun continueFromF5() {
         val plan = _state.value.setupPlan
         val seat = plan.seatInstance()
+        if (seat?.kind == SetupInstanceKind.NAS &&
+            plan.seatBranch != "C2" &&
+            (plan.nasHost.isBlank() || plan.nasShare.isBlank() || plan.nasUser.isBlank())
+        ) {
+            _state.update { it.copy(errorMessage = SetupMessageCatalog.MSG_NAS_D1_01) }
+            return
+        }
         if (seat?.kind == SetupInstanceKind.PC && plan.seatBranch.isBlank()) {
             // Default B3 se non scelto (filiera USB documentata).
             _state.update { it.copy(setupPlan = it.setupPlan.copy(seatBranch = "B3")) }
@@ -1739,7 +1746,7 @@ class CatalogSeatWizardViewModel(
                         }
                     },
                 ),
-                errorMessage = SetupMessageCatalog.MSG_NAS_C2_BLOCKED,
+                errorMessage = SetupMessageCatalog.MSG_NAS_C2_01,
             )
         }
         persistDraft()
@@ -2381,12 +2388,9 @@ class CatalogSeatWizardViewModel(
                         busy = false,
                         needsAllFilesAccess = needsAccess,
                         errorMessage = if (needsAccess) {
-                            "Per creare $name sulla memoria del telefono " +
-                                "serve l'accesso a tutti i file (come sul PC). " +
-                                "Tocca Consenti, attiva l'opzione, poi riprova Attiva Catalogo."
+                            SetupMessageCatalog.MSG_LOC_01
                         } else {
-                            "Impossibile creare la cartella del Catalogo. " +
-                                "Riprova o controlla lo spazio di archiviazione."
+                            SetupMessageCatalog.MSG_LOC_04
                         },
                     )
                 }

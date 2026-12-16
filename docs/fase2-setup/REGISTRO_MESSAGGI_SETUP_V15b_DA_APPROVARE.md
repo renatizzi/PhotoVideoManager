@@ -1,18 +1,19 @@
-# Registro messaggi Setup V1.5b — Fase 2 (**DA APPROVARE**)
+# Registro messaggi Setup V1.5b — Fase 2 (**APPROVATO**)
 
-**Stato globale:** **DA APPROVARE** — nessun ID di questo elenco è autorizzato in implementazione finché Renato non approva esplicitamente (anche per sottoinsieme).  
+**Stato globale:** **APPROVATO** (Renato F2-R, 15/12/2026 Europe/Rome).  
 **Data:** 15 dicembre 2026 (Europe/Rome)  
 **PDF (lettura tablet):** `docs/fase2-setup/REGISTRO_MESSAGGI_SETUP_V15b_DA_APPROVARE.pdf` · `/opt/cursor/artifacts/REGISTRO_MESSAGGI_SETUP_V15b_DA_APPROVARE.pdf`  
 **Base:** `REGISTRO_UFFICIALE_MESSAGGI.md` (V1.4) · V1.5b · template F1–F7 · TERMINOLOGIA_UI · decisioni D1–D7 / R1–R4 / ML1–ML2  
 **Prevalenza:** Nota Integrata **v5.5** > V1.4 > template F1–F7 > V1.5b > questo Registro (non inventa requisiti)  
-**Codice:** non autorizzato · **Nota §7 / roadmap ufficiale:** non modificate
+**Codice:** autorizzato per T1–T6 (Blocco 1) · **Nota §7 / roadmap ufficiale:** non modificate  
+**Atto:** `docs/fase2-setup/00_APPROVAZIONE_F2_R_L.md`
 
 ### Regole
 
 1. Cursor non implementa né altera `strings.xml` / copy fuori da ID **approvati**.  
 2. Testi grezzi CIFS/SAF di sistema → **MSG-EXT-01** (mai mostrare grezzo).  
 3. Lemma: **Fonte** (non «Sorgente» in UI nuova Setup); **Archivio** (mai «Archivio personale»); **Catalogo** / **Catalogo personale**; **sede**; **dispositivo**.  
-4. T0 già chiusa usa fallback generico (ML2-B) per remove bloccato; **MSG-SEATSRC-BLOCK-01** resta da approvare per sostituirlo in T5/UI dedicate.  
+4. **MSG-SEATSRC-BLOCK-01** approvato e applicato in T5 (`SeatProtectedSourceRemoval`).  
 5. Riuso `MESSAGGI_UI.md` / filiera USB-B3: **senza riscrittura**; ogni modifica a quei testi richiede riga dedicata + nuova approvazione.
 
 ### Legenda
@@ -23,12 +24,12 @@
 | Punto | Schermata / componente (template P-*) |
 | Condizione | Quando appare |
 | Tipo | errore / avviso / conferma / info / istruzione |
-| Testo | Formulazione proposta **integrale** (DA APPROVARE) |
+| Testo | Formulazione **integrale** approvata (F2-R) |
 | Formato | dialogo / inline / snackbar / banner / label |
 | Azioni | Pulsanti e effetti |
 | Conseguenze | Stato processo / dati dopo azione |
 | Tranche | T1–T8 tipica |
-| Stato | DA APPROVARE |
+| Stato | APPROVATO |
 
 ---
 
@@ -43,7 +44,7 @@
 - **Azioni:** —  
 - **Conseguenze:** resta finché bozza A esiste; abilita `Completa configurazione`  
 - **Tranche:** T2 / T6  
-- **Stato:** DA APPROVARE
+- **Stato:** APPROVATO
 
 ### MSG-IN-02
 - **Punto:** P-IN  
@@ -54,7 +55,7 @@
 - **Azioni:** `Inizia` → P-F1  
 - **Conseguenze:** avvia F1→F7; non crea Fonti  
 - **Tranche:** T2  
-- **Stato:** DA APPROVARE
+- **Stato:** APPROVATO
 
 ### MSG-IN-03
 - **Punto:** P-IN / fac-simile orientamento (D6)  
@@ -65,7 +66,7 @@
 - **Azioni:** `Configura Catalogo` → P-IN/F1  
 - **Conseguenze:** non sostituisce F1–F4; nessun campo nome qui  
 - **Tranche:** T2  
-- **Stato:** DA APPROVARE
+- **Stato:** APPROVATO
 
 ### MSG-RESUME-01
 - **Punto:** P-RESUME  
@@ -76,7 +77,7 @@
 - **Azioni:** —  
 - **Conseguenze:** porta alla prima risorsa incomplete  
 - **Tranche:** T6  
-- **Stato:** DA APPROVARE
+- **Stato:** APPROVATO
 
 ### MSG-CK-REVAL-01
 - **Punto:** P-RESUME / rientro F7  
@@ -87,7 +88,7 @@
 - **Azioni:** `Riprova` · `Scegli cartella` · `Esci e riprendi successivamente`  
 - **Conseguenze:** non marca done; non cancella sede/identità  
 - **Tranche:** T6 / T3  
-- **Stato:** DA APPROVARE
+- **Stato:** APPROVATO
 
 ---
 
@@ -102,7 +103,7 @@
 - **Azioni:** chiusura snackbar  
 - **Conseguenze:** resta su P-F1  
 - **Tranche:** T2  
-- **Stato:** DA APPROVARE
+- **Stato:** APPROVATO
 
 ### MSG-F1-02
 - **Punto:** P-F1  
@@ -113,7 +114,7 @@
 - **Azioni:** —  
 - **Conseguenze:** blocca Continua  
 - **Tranche:** T2  
-- **Stato:** DA APPROVARE
+- **Stato:** APPROVATO
 
 ### MSG-F1-03
 - **Punto:** P-F1  
@@ -124,7 +125,7 @@
 - **Azioni:** —  
 - **Conseguenze:** non crea seconda istanza Locale  
 - **Tranche:** T2  
-- **Stato:** DA APPROVARE
+- **Stato:** APPROVATO
 
 ### MSG-F1-PC-ASK-01
 - **Punto:** P-F1-PC-ASK  
@@ -135,7 +136,7 @@
 - **Azioni:** `PC già censito` (scegli dalla lista) · `PC distinto` (nuovo slot L0) · `Annulla`  
 - **Conseguenze:** nessun merge automatico su IP/hostname/rootKey; nuovo profilo solo se «PC distinto»  
 - **Tranche:** T1–T2  
-- **Stato:** DA APPROVARE
+- **Stato:** APPROVATO
 
 ### MSG-PC-SLOT-01
 - **Punto:** P-F7 PC (nuova connessione L1)  
@@ -146,7 +147,7 @@
 - **Azioni:** come MSG-F1-PC-ASK-01  
 - **Conseguenze:** nessun profilo creato dal solo rootKey  
 - **Tranche:** T1 / T3–T5  
-- **Stato:** DA APPROVARE
+- **Stato:** APPROVATO
 
 ---
 
@@ -161,7 +162,7 @@
 - **Azioni:** —  
 - **Conseguenze:** resta su P-F2; sede ≠ auto-Fonte  
 - **Tranche:** T2  
-- **Stato:** DA APPROVARE
+- **Stato:** APPROVATO
 
 ### MSG-CK1-FAIL-01
 - **Punto:** F3 (checkpoint dopo F1+F2)  
@@ -172,7 +173,7 @@
 - **Azioni:** `Riprova` · `Annulla`  
 - **Conseguenze:** non avanza a F4; bozza precedente intatta se presente  
 - **Tranche:** T2  
-- **Stato:** DA APPROVARE
+- **Stato:** APPROVATO
 
 ### MSG-F4-01
 - **Punto:** P-F4  
@@ -183,7 +184,7 @@
 - **Azioni:** —  
 - **Conseguenze:** resta su P-F4  
 - **Tranche:** T2  
-- **Stato:** DA APPROVARE
+- **Stato:** APPROVATO
 
 ### MSG-F4-LABEL-01
 - **Punto:** P-F4 campo modello  
@@ -194,7 +195,7 @@
 - **Azioni:** —  
 - **Conseguenze:** —  
 - **Tranche:** T2  
-- **Stato:** DA APPROVARE
+- **Stato:** APPROVATO
 
 ### MSG-F4-02
 - **Punto:** P-F4  
@@ -205,7 +206,7 @@
 - **Azioni:** —  
 - **Conseguenze:** blocca Continua  
 - **Tranche:** T2  
-- **Stato:** DA APPROVARE
+- **Stato:** APPROVATO
 
 ### MSG-F5-PWD-01
 - **Punto:** P-F5-NAS / P-F5-PC (se UI mostra hint)  
@@ -216,7 +217,7 @@
 - **Azioni:** —  
 - **Conseguenze:** nessuna password in bozza Wizard (D4)  
 - **Tranche:** T2 / T4  
-- **Stato:** DA APPROVARE
+- **Stato:** APPROVATO
 
 ### MSG-CK2-FAIL-01
 - **Punto:** F6 (checkpoint dopo F4+F5)  
@@ -227,7 +228,7 @@
 - **Azioni:** `Riprova` · `Annulla`  
 - **Conseguenze:** non entra in F7; Catalogo non attivo  
 - **Tranche:** T2  
-- **Stato:** DA APPROVARE
+- **Stato:** APPROVATO
 
 ---
 
@@ -242,7 +243,7 @@
 - **Azioni:** `Esci e riprendi successivamente` · `Annulla`  
 - **Conseguenze:** bozza A attiva; DeviceRegistry / sede / Fonti materializzate intatte; Home con Completa  
 - **Tranche:** T6  
-- **Stato:** DA APPROVARE
+- **Stato:** APPROVATO
 
 ### MSG-EXIT-B-01
 - **Punto:** P-EXIT-B  
@@ -253,7 +254,7 @@
 - **Azioni:** `Chiudi definitivamente il censimento` · `Annulla`  
 - **Conseguenze:** clear solo pianificazione incompleta; identità e collegamenti persistenti restano  
 - **Tranche:** T6  
-- **Stato:** DA APPROVARE
+- **Stato:** APPROVATO
 
 ### MSG-EXIT-B-02
 - **Punto:** P-EXIT-B  
@@ -264,7 +265,7 @@
 - **Azioni:** `Chiudi definitivamente il censimento` · `Annulla`  
 - **Conseguenze:** clear bozza sessione; persistenti intatti  
 - **Tranche:** T6  
-- **Stato:** DA APPROVARE
+- **Stato:** APPROVATO
 
 ### MSG-SUM-01
 - **Punto:** P-SUM  
@@ -275,7 +276,7 @@
 - **Azioni:** —  
 - **Conseguenze:** chiarisce i tre stati (creato / processo / Fonti usabili)  
 - **Tranche:** T6  
-- **Stato:** DA APPROVARE
+- **Stato:** APPROVATO
 
 ---
 
@@ -290,7 +291,7 @@
 - **Azioni:** `Consenti` · `Riprova`  
 - **Conseguenze:** apre impostazioni permesso; **non** registra Fonte  
 - **Tranche:** T3  
-- **Stato:** DA APPROVARE
+- **Stato:** APPROVATO
 
 ### MSG-LOC-02
 - **Punto:** P-SUM / P-F7-SRC-LOC  
@@ -301,7 +302,7 @@
 - **Azioni:** —  
 - **Conseguenze:** non blocca chiusura sede  
 - **Tranche:** T3 / T5  
-- **Stato:** DA APPROVARE
+- **Stato:** APPROVATO
 
 ### MSG-LOC-03
 - **Punto:** documentazione / label tecnica UI  
@@ -312,7 +313,7 @@
 - **Azioni:** —  
 - **Conseguenze:** non compare come Fonte in Acquisisci  
 - **Tranche:** T5 / lessicale  
-- **Stato:** DA APPROVARE
+- **Stato:** APPROVATO
 
 ### MSG-LOC-04
 - **Punto:** P-F7-SEAT-LOC  
@@ -323,7 +324,7 @@
 - **Azioni:** `Riprova`  
 - **Conseguenze:** sede non attiva  
 - **Tranche:** T3  
-- **Stato:** DA APPROVARE
+- **Stato:** APPROVATO
 
 ---
 
@@ -338,7 +339,7 @@
 - **Azioni:** `Continua` · `Scegli un’altra cartella`  
 - **Conseguenze:** Continua → registerSafFolder con dedup (una StorageLocation)  
 - **Tranche:** T5  
-- **Stato:** DA APPROVARE
+- **Stato:** APPROVATO
 
 ### MSG-SEATSRC-BLOCK-01
 - **Punto:** Acquisisci / Configura Fonti · removeSource  
@@ -350,7 +351,7 @@
 - **Conseguenze:** blocco funzionale (già in T0); grant sede intatto  
 - **Nota T0:** fino ad approvazione, T0 mostra solo il fallback generico già in app (`Impossibile rimuovere la sorgente` — ML2-B).  
 - **Tranche:** T5 (copy) · T0 (guard già chiusa)  
-- **Stato:** DA APPROVARE
+- **Stato:** APPROVATO
 
 ---
 
@@ -365,7 +366,7 @@
 - **Azioni:** `Riprova` · `Apri CIFS Documents Provider`  
 - **Conseguenze:** non avvia B3  
 - **Tranche:** T3  
-- **Stato:** DA APPROVARE
+- **Stato:** APPROVATO
 
 ### MSG-PC-B1-02
 - **Punto:** P-F7-SEAT-PC-B1  
@@ -376,7 +377,7 @@
 - **Azioni:** `Scegli cartella`  
 - **Conseguenze:** sede non done  
 - **Tranche:** T3  
-- **Stato:** DA APPROVARE
+- **Stato:** APPROVATO
 
 ### MSG-PC-B2-01
 - **Punto:** P-F7-SEAT-PC-B2  
@@ -387,7 +388,7 @@
 - **Azioni:** `Apri CIFS Documents Provider` · `Scegli cartella`  
 - **Conseguenze:** nessuno script USB; password solo in CIFS  
 - **Tranche:** T4  
-- **Stato:** DA APPROVARE
+- **Stato:** APPROVATO
 
 ### MSG-PC-B2-02
 - **Punto:** P-F7-SEAT-PC-B2  
@@ -398,7 +399,7 @@
 - **Azioni:** `Apri CIFS Documents Provider`  
 - **Conseguenze:** blocca SAF finché utente conferma / ripete  
 - **Tranche:** T4  
-- **Stato:** DA APPROVARE
+- **Stato:** APPROVATO
 
 ### MSG-PC-B3-REUSE
 - **Punto:** P-F7-SEAT-PC-B3  
@@ -409,7 +410,7 @@
 - **Azioni:** —  
 - **Conseguenze:** qualsiasi modifica a quei testi → nuova riga Registro + OK Renato  
 - **Tranche:** T3  
-- **Stato:** DA APPROVARE (policy di riuso)
+- **Stato:** APPROVATO (policy di riuso)
 
 ---
 
@@ -424,7 +425,7 @@
 - **Azioni:** `Ho configurato il NAS` (→ C1) · `Esci e riprendi successivamente`  
 - **Conseguenze:** stato `blocked_external`  
 - **Tranche:** T4  
-- **Stato:** DA APPROVARE
+- **Stato:** APPROVATO
 
 ### MSG-NAS-CHECK-01
 - **Punto:** P-F7 NAS C1  
@@ -435,7 +436,7 @@
 - **Azioni:** `Apri CIFS Documents Provider`  
 - **Conseguenze:** blocca SAF finché conferma  
 - **Tranche:** T4  
-- **Stato:** DA APPROVARE
+- **Stato:** APPROVATO
 
 ### MSG-NAS-D1-01
 - **Punto:** P-F7-SEAT-NAS-C1  
@@ -446,7 +447,7 @@
 - **Azioni:** —  
 - **Conseguenze:** non apre SAF  
 - **Tranche:** T4  
-- **Stato:** DA APPROVARE
+- **Stato:** APPROVATO
 
 ### MSG-NAS-D1-02
 - **Punto:** P-F7-SEAT-NAS-C1  
@@ -457,7 +458,7 @@
 - **Azioni:** `Scegli cartella` · `Riprova`  
 - **Conseguenze:** sede non done  
 - **Tranche:** T4  
-- **Stato:** DA APPROVARE
+- **Stato:** APPROVATO
 
 ---
 
@@ -472,7 +473,7 @@
 - **Azioni:** `Indietro`  
 - **Conseguenze:** non dichiara OK; honesty Nota  
 - **Tranche:** T8  
-- **Stato:** DA APPROVARE
+- **Stato:** APPROVATO
 
 ### MSG-CLD-02
 - **Punto:** P-F7-SEAT-CLD  
@@ -483,7 +484,7 @@
 - **Azioni:** `Scegli cartella`  
 - **Conseguenze:** sede non done  
 - **Tranche:** T8  
-- **Stato:** DA APPROVARE
+- **Stato:** APPROVATO
 
 ---
 
@@ -498,7 +499,7 @@
 - **Azioni:** —  
 - **Conseguenze:** compare in elenco Fonti usabili se grant ok  
 - **Tranche:** T5  
-- **Stato:** DA APPROVARE
+- **Stato:** APPROVATO
 
 ### MSG-SRC-02
 - **Punto:** P-F7-SRC-* / Acquisisci «+»  
@@ -509,7 +510,7 @@
 - **Azioni:** —  
 - **Conseguenze:** nessuna seconda StorageLocation  
 - **Tranche:** T5  
-- **Stato:** DA APPROVARE  
+- **Stato:** APPROVATO  
 - **Nota lessicale:** sostituisce in Setup/Acquisisci nuovi flussi la dicitura legacy «Sorgente già presente in elenco» (vedi verifica vocabolario).
 
 ### MSG-SRC-03
@@ -521,7 +522,7 @@
 - **Azioni:** —  
 - **Conseguenze:** non avvia Importa/censimento  
 - **Tranche:** T5  
-- **Stato:** DA APPROVARE
+- **Stato:** APPROVATO
 
 ### MSG-ACQ-FILTER-01
 - **Punto:** Acquisisci (lista)  
@@ -532,7 +533,7 @@
 - **Azioni:** da P-IN/Completa se sospensione A  
 - **Conseguenze:** nessuna acquisizione su incomplete  
 - **Tranche:** T5 / T6  
-- **Stato:** DA APPROVARE (policy)
+- **Stato:** APPROVATO (policy)
 
 ### MSG-ACQ-NOAUTO-01
 - **Punto:** fine Setup / P-SUM  
@@ -543,7 +544,7 @@
 - **Azioni:** `Vai ad Acquisisci` (opz.)  
 - **Conseguenze:** nessun avvio automatico Importa  
 - **Tranche:** T6  
-- **Stato:** DA APPROVARE
+- **Stato:** APPROVATO
 
 ---
 
@@ -558,7 +559,7 @@
 - **Azioni:** —  
 - **Conseguenze:** stop se manca ID adeguato  
 - **Tranche:** tutte F7  
-- **Stato:** DA APPROVARE (policy)
+- **Stato:** APPROVATO (policy)
 
 ---
 
@@ -583,14 +584,14 @@
 
 ## M. Criterio di chiusura Registro
 
-Il Registro Fase 2 si considera **approvato** solo con dichiarazione esplicita di Renato (globale o per sottoinsieme di ID).  
-Fino ad allora: **Stato globale = DA APPROVARE** · **nessuna implementazione copy**.
+Il Registro Fase 2 è **APPROVATO** (dichiarazione Renato F2-R, 15/12/2026 Europe/Rome).  
+I testi sotto restano quelli approvati; non modificarli senza nuovo OK Renato.
 
 ---
 
 ## N. Integrazione post-explore (gap residui)
 
-*Aggiunti dopo conferma explore; stessi vincoli DA APPROVARE. Vedi anche `ADDENDUM_EXPLORE_FASE2.md`.*
+*Aggiunti dopo conferma explore; inclusi nell’approvazione F2-R. Vedi anche `ADDENDUM_EXPLORE_FASE2.md`.*
 
 ### MSG-IN-04
 - **Punto:** P-IN  
@@ -601,7 +602,7 @@ Fino ad allora: **Stato globale = DA APPROVARE** · **nessuna implementazione co
 - **Azioni:** `Aggiungi Fonte` · `Continua Setup` (se ammessi rami incompleti)  
 - **Conseguenze:** non avvia F1 da zero se sede done; non cambia sede in automatico  
 - **Tranche:** T2 / T5  
-- **Stato:** DA APPROVARE
+- **Stato:** APPROVATO
 
 ### MSG-CK-REVAL-02
 - **Punto:** P-RESUME  
@@ -612,7 +613,7 @@ Fino ad allora: **Stato globale = DA APPROVARE** · **nessuna implementazione co
 - **Azioni:** `Riprova` · `Scegli cartella` · `Esci e riprendi successivamente`  
 - **Conseguenze:** non marca done; non wipe identità  
 - **Tranche:** T6 / T3  
-- **Stato:** DA APPROVARE
+- **Stato:** APPROVATO
 
 ### MSG-F5-01
 - **Punto:** P-F5-*  
@@ -623,7 +624,7 @@ Fino ad allora: **Stato globale = DA APPROVARE** · **nessuna implementazione co
 - **Azioni:** —  
 - **Conseguenze:** blocca Continua verso F6; nessuna password richiesta qui  
 - **Tranche:** T2  
-- **Stato:** DA APPROVARE
+- **Stato:** APPROVATO
 
 ### MSG-PC-B1-03
 - **Punto:** P-F7-SEAT-PC-B1  
@@ -634,7 +635,7 @@ Fino ad allora: **Stato globale = DA APPROVARE** · **nessuna implementazione co
 - **Azioni:** `Scegli cartella`  
 - **Conseguenze:** sede non done  
 - **Tranche:** T3  
-- **Stato:** DA APPROVARE
+- **Stato:** APPROVATO
 
 ### MSG-PC-B2-03
 - **Punto:** P-F7-SEAT-PC-B2  
@@ -645,7 +646,7 @@ Fino ad allora: **Stato globale = DA APPROVARE** · **nessuna implementazione co
 - **Azioni:** `Scegli cartella`  
 - **Conseguenze:** sede non done *(testo allineato a MSG-PC-B1-02; ID dedicato al ramo B2)*  
 - **Tranche:** T4  
-- **Stato:** DA APPROVARE
+- **Stato:** APPROVATO
 
 ### MSG-NAS-D1-03
 - **Punto:** P-F7-SEAT-NAS-C1  
@@ -656,7 +657,7 @@ Fino ad allora: **Stato globale = DA APPROVARE** · **nessuna implementazione co
 - **Azioni:** `Scegli cartella`  
 - **Conseguenze:** sede non done  
 - **Tranche:** T4  
-- **Stato:** DA APPROVARE
+- **Stato:** APPROVATO
 
 ### MSG-SRC-PERM-01
 - **Punto:** P-F7-SRC-* / Acquisisci  
@@ -667,7 +668,7 @@ Fino ad allora: **Stato globale = DA APPROVARE** · **nessuna implementazione co
 - **Azioni:** `Riprova` · `Togli Fonte` (se ≠ sede)  
 - **Conseguenze:** Fonte non usabile; sede intatta se distinta  
 - **Tranche:** T5  
-- **Stato:** DA APPROVARE
+- **Stato:** APPROVATO
 
 ### MSG-SRC-FAIL-01
 - **Punto:** P-F7-SRC-*  
@@ -678,7 +679,7 @@ Fino ad allora: **Stato globale = DA APPROVARE** · **nessuna implementazione co
 - **Azioni:** `Riprova`  
 - **Conseguenze:** nessuna nuova StorageLocation  
 - **Tranche:** T5  
-- **Stato:** DA APPROVARE
+- **Stato:** APPROVATO
 
 ### MSG-ACQ-SETUP-01
 - **Punto:** Acquisisci  
@@ -689,7 +690,7 @@ Fino ad allora: **Stato globale = DA APPROVARE** · **nessuna implementazione co
 - **Azioni:** `Configura Catalogo` → P-IN  
 - **Conseguenze:** redirect Setup; nessun censimento  
 - **Tranche:** T2 / T5  
-- **Stato:** DA APPROVARE
+- **Stato:** APPROVATO
 
 ### MSG-ACQ-EMPTY-01
 - **Punto:** Acquisisci  
@@ -700,7 +701,7 @@ Fino ad allora: **Stato globale = DA APPROVARE** · **nessuna implementazione co
 - **Azioni:** `Aggiungi Fonte` · `Completa configurazione` (se bozza A)  
 - **Conseguenze:** nessun Importa  
 - **Tranche:** T5 / T6  
-- **Stato:** DA APPROVARE
+- **Stato:** APPROVATO
 
 ### MSG-F7-FINAL-KO-01
 - **Punto:** P-F7-SEAT / P-F7-SRC (FINALIZZA)  
@@ -711,7 +712,7 @@ Fino ad allora: **Stato globale = DA APPROVARE** · **nessuna implementazione co
 - **Azioni:** `Riprova` · `Esci e riprendi successivamente`  
 - **Conseguenze:** nessun falso OK; stato non done  
 - **Tranche:** T3–T5  
-- **Stato:** DA APPROVARE
+- **Stato:** APPROVATO
 
 ### Nota su MSG-EXIT-B-01
 Il dialogo B può elencare le risorse incomplete come **parametro** dello stesso ID (template), senza nuovo ID. Formato elenco = dettaglio UI, testo base invariato.

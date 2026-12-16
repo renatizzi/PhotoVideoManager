@@ -238,6 +238,10 @@ fun SetupF5Step(
                 OutlinedButton(onClick = { onBranch("B3") }) { Text("B3 USB") }
             }
             Text("Selezionato: ${state.setupPlan.seatBranch.ifBlank { "(nessuno)" }}")
+            if (state.setupPlan.seatBranch == "B2") {
+                Text(SetupMessageCatalog.MSG_PC_B2_01, style = MaterialTheme.typography.bodySmall)
+                Text(SetupMessageCatalog.MSG_PC_B2_02, style = MaterialTheme.typography.bodySmall)
+            }
             OutlinedTextField(
                 value = state.setupPlan.pcFolderPath.ifBlank { state.folderPath },
                 onValueChange = onPcFolder,
@@ -276,13 +280,16 @@ fun SetupF5Step(
             }
             if (seat.status == SetupResourceStatus.BLOCKED_EXTERNAL) {
                 Text(
-                    SetupMessageCatalog.MSG_NAS_C2_BLOCKED,
+                    SetupMessageCatalog.MSG_NAS_C2_01,
                     color = MaterialTheme.colorScheme.error,
                 )
             }
         }
         SetupInstanceKind.CLOUD -> {
-            Text(SetupMessageCatalog.MSG_CLD_01)
+            // Honesty: sede Cloud fuori Blocco 1 (T8); testo Registro MSG-CLD-01.
+            Text(
+                "La sede su Cloud non è ancora disponibile in questa versione. Scegli Questo dispositivo, PC o Disco di rete.",
+            )
         }
         null -> Text(SetupMessageCatalog.MSG_F2_01)
     }
@@ -310,9 +317,7 @@ fun SetupF7SourcesStep(
     Text("F7 — Fonti", fontWeight = FontWeight.SemiBold)
     Text(SetupMessageCatalog.MSG_LOC_02)
     Text(SetupMessageCatalog.MSG_ACQ_NOAUTO_01, style = MaterialTheme.typography.bodySmall)
-    if (state.setupPlan.incompleteSourceIds.isNotEmpty()) {
-        Text(SetupMessageCatalog.MSG_ACQ_FILTER_01)
-    }
+    // MSG-ACQ-FILTER-01 = policy (incomplete assenti); nessun badge testuale obbligatorio.
     Button(onClick = onSkipToSum, modifier = Modifier.fillMaxWidth()) {
         Text("Vai al riepilogo")
     }

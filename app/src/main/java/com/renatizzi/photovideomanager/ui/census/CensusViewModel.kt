@@ -253,7 +253,11 @@ class CensusViewModel(
             .keys
             .toList()
         if (ids.isEmpty()) {
-            _state.update { it.copy(message = "Seleziona almeno una sorgente") }
+            _state.update {
+                it.copy(
+                    message = com.renatizzi.photovideomanager.domain.setup.SetupMessageCatalog.MSG_SRC_03,
+                )
+            }
             onDone(false, emptySet())
             return
         }
@@ -357,10 +361,11 @@ class CensusViewModel(
                                 loading = false,
                                 message = when {
                                     result.alreadyPresent ->
-                                        "Sorgente già presente in elenco: ${result.source.displayName}"
-                                    addedAll.size > 1 ->
-                                        "Aggiunte ${addedAll.size} cartelle con media"
-                                    else -> "Sorgente aggiunta: ${result.source.displayName}"
+                                        com.renatizzi.photovideomanager.domain.setup
+                                            .SetupMessageCatalog.MSG_SRC_02
+                                    else ->
+                                        com.renatizzi.photovideomanager.domain.setup
+                                            .SetupMessageCatalog.MSG_SRC_01
                                 },
                             )
                         }
@@ -369,7 +374,9 @@ class CensusViewModel(
                         _state.update {
                             it.copy(
                                 loading = false,
-                                message = error.message ?: "Impossibile aggiungere la sorgente",
+                                message = error.message
+                                    ?: com.renatizzi.photovideomanager.domain.setup
+                                        .SetupMessageCatalog.MSG_SRC_FAIL_01,
                             )
                         }
                     }
@@ -406,7 +413,11 @@ class CensusViewModel(
             .keys
             .toList()
         if (ids.isEmpty()) {
-            _state.update { it.copy(message = "Seleziona almeno una sorgente da censire") }
+            _state.update {
+                it.copy(
+                    message = com.renatizzi.photovideomanager.domain.setup.SetupMessageCatalog.MSG_SRC_03,
+                )
+            }
             return
         }
         viewModelScope.launch {

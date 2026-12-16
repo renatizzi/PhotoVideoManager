@@ -5,5 +5,5 @@ package com.renatizzi.photovideomanager.domain.device
  * Non creare un profilo PC autonomo.
  */
 class MissingL0SlotException(
-    message: String = "Associa la connessione a un PC già censito, oppure indica che è un PC distinto.",
+    message: String = com.renatizzi.photovideomanager.domain.setup.SetupMessageCatalog.MSG_PC_SLOT_01,
 ) : IllegalStateException(message)
