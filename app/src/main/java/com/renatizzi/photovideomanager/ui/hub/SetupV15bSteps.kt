@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
@@ -14,6 +15,10 @@ import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
@@ -30,21 +35,134 @@ fun SetupPinStep(
     onInizia: () -> Unit,
     onCompleta: () -> Unit,
     onCancel: () -> Unit,
+    onConfirmPrima: (
+        selected: Set<SetupInstanceKind>,
+        seat: SetupInstanceKind,
+        catalogName: String,
+        deviceLabel: String,
+    ) -> Unit = { _, _, _, _ -> },
 ) {
     val hasResume = state.canResumeDraft || state.setupPlan.suspensionA
-    Text(
-        text = if (hasResume) SetupMessageCatalog.MSG_IN_01 else SetupMessageCatalog.MSG_IN_02,
-        style = MaterialTheme.typography.bodyMedium,
-    )
     if (hasResume) {
+        Text(
+            text = SetupMessageCatalog.MSG_IN_01,
+            style = MaterialTheme.typography.bodyMedium,
+        )
         Button(onClick = onCompleta, modifier = Modifier.fillMaxWidth()) {
             Text(SetupMessageCatalog.ACTION_COMPLETA)
         }
+        TextButton(onClick = onCancel) { Text(SetupMessageCatalog.ACTION_ANNULLA) }
+        return
     }
-    Button(onClick = onInizia, modifier = Modifier.fillMaxWidth()) {
-        Text(SetupMessageCatalog.ACTION_INIZIA)
+
+    // Pagina «Setup prima acquisizione» (PPTX / anteprima A2) — casi A/B.
+    var selLocal by remember { mutableStateOf(true) }
+    var selPc by remember { mutableStateOf(false) }
+    var seatLocal by remember { mutableStateOf(true) }
+    var catalogName by remember(state.catalogName) {
+        mutableStateOf(state.catalogName.ifBlank { "MyMedia" })
     }
-    TextButton(onClick = onCancel) { Text(SetupMessageCatalog.ACTION_ANNULLA) }
+    var deviceLabel by remember(state.deviceModel) {
+        mutableStateOf(
+            state.deviceModel.ifBlank { state.setupPlan.deviceLabel }.ifBlank { "MyDevice" },
+        )
+    }
+
+    Text(
+        text = "Setup prima acquisizione",
+        style = MaterialTheme.typography.titleMedium,
+        fontWeight = FontWeight.SemiBold,
+    )
+    Text(
+        text = "Censimento dei dispositivi e setup del Catalogo personale",
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.75f),
+    )
+    Text(
+        text = SetupMessageCatalog.MSG_IN_02,
+        style = MaterialTheme.typography.bodyMedium,
+    )
+
+    Text("Dove hai le tue foto e i video", fontWeight = FontWeight.SemiBold)
+    Text("Seleziona i dispositivi", style = MaterialTheme.typography.bodySmall)
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Checkbox(checked = selLocal, onCheckedChange = { selLocal = it == true })
+        Text("Questo dispositivo")
+    }
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Checkbox(
+            checked = selPc,
+            onCheckedChange = { checked ->
+                selPc = checked == true
+                if (checked != true) seatLocal = true
+            },
+        )
+        Text("PC Windows")
+    }
+
+    Text("Dove vuoi tenere il Catalogo Personale?", fontWeight = FontWeight.SemiBold)
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        RadioButton(
+            selected = seatLocal,
+            onClick = { seatLocal = true },
+            enabled = selLocal,
+        )
+        Text("Questo dispositivo")
+    }
+    if (selPc) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            RadioButton(
+                selected = !seatLocal,
+                onClick = { seatLocal = true }, // casi A/B: sede solo Locale
+                enabled = false,
+            )
+            Text("PC Windows (fuori scope A/B)")
+        }
+    }
+
+    OutlinedTextField(
+        value = catalogName,
+        onValueChange = { catalogName = it },
+        singleLine = true,
+        label = { Text("Come vuoi chiamare il Catalogo?") },
+        supportingText = { Text(SetupMessageCatalog.MSG_F4_01) },
+        modifier = Modifier.fillMaxWidth(),
+    )
+    OutlinedTextField(
+        value = deviceLabel,
+        onValueChange = { deviceLabel = it },
+        singleLine = true,
+        label = { Text(SetupMessageCatalog.MSG_F4_LABEL_01) },
+        modifier = Modifier.fillMaxWidth(),
+    )
+
+    state.errorMessage?.let {
+        Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+    }
+
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+        OutlinedButton(onClick = onCancel, modifier = Modifier.weight(1f)) {
+            Text(SetupMessageCatalog.ACTION_ANNULLA)
+        }
+        Button(
+            onClick = {
+                val selected = buildSet {
+                    if (selLocal) add(SetupInstanceKind.LOCAL)
+                    if (selPc) add(SetupInstanceKind.PC)
+                }
+                onConfirmPrima(
+                    selected,
+                    SetupInstanceKind.LOCAL,
+                    catalogName,
+                    deviceLabel,
+                )
+            },
+            enabled = selLocal,
+            modifier = Modifier.weight(1f),
+        ) {
+            Text("Conferma")
+        }
+    }
 }
 
 @Composable
@@ -313,11 +431,36 @@ fun SetupF7SourcesStep(
     state: CatalogSeatWizardUiState,
     onSkipToSum: () -> Unit,
     onExitA: () -> Unit,
+    onPickLocalSource: () -> Unit = {},
+    onPickPcSource: () -> Unit = {},
+    onOpenCifs: () -> Unit = {},
 ) {
-    Text("F7 — Fonti", fontWeight = FontWeight.SemiBold)
+    Text("F7 — Aggiungi Fonti", fontWeight = FontWeight.SemiBold)
     Text(SetupMessageCatalog.MSG_LOC_02)
     Text(SetupMessageCatalog.MSG_ACQ_NOAUTO_01, style = MaterialTheme.typography.bodySmall)
-    // MSG-ACQ-FILTER-01 = policy (incomplete assenti); nessun badge testuale obbligatorio.
+    state.statusMessage?.takeIf { it.isNotBlank() }?.let {
+        Text(it, style = MaterialTheme.typography.bodySmall)
+    }
+    state.errorMessage?.let {
+        Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+    }
+    val hasLocal = state.setupPlan.instances.any { it.kind == SetupInstanceKind.LOCAL }
+    val hasPc = state.setupPlan.instances.any { it.kind == SetupInstanceKind.PC }
+    if (hasLocal) {
+        Text("Istanza: Questo dispositivo", fontWeight = FontWeight.Medium)
+        Button(onClick = onPickLocalSource, modifier = Modifier.fillMaxWidth()) {
+            Text("Scegli cartella (Fonte locale)")
+        }
+    }
+    if (hasPc) {
+        Text("Istanza: PC Windows", fontWeight = FontWeight.Medium)
+        Button(onClick = onPickPcSource, modifier = Modifier.fillMaxWidth()) {
+            Text("Scegli cartella")
+        }
+        OutlinedButton(onClick = onOpenCifs, modifier = Modifier.fillMaxWidth()) {
+            Text("Nuovo PC / Apri CIFS")
+        }
+    }
     Button(onClick = onSkipToSum, modifier = Modifier.fillMaxWidth()) {
         Text("Vai al riepilogo")
     }

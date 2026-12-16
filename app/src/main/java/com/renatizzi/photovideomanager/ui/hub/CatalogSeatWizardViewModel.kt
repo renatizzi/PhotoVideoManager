@@ -166,6 +166,11 @@ data class CatalogSeatWizardUiState(
     val showExitB: Boolean = false,
     /** Flag BuildConfig.SETUP_V15B attivo in questa sessione. */
     val setupV15b: Boolean = false,
+    /**
+     * F7 Fonti: kind della Fonte in corso di pick SAF (LOCAL/PC).
+     * Null = pick sede / altri flussi.
+     */
+    val pendingF7SourceKind: SetupInstanceKind? = null,
 )
 
 /**
@@ -540,15 +545,17 @@ class CatalogSeatWizardViewModel(
         stopBundleWatch()
         draftStore.clear()
         resetProcedureTracking(keepIdentity = true)
+        val entry = if (BuildConfig.SETUP_V15B) WizardStep.P_IN else WizardStep.S0_START
         _state.update {
             it.copy(
-                step = WizardStep.S0_START,
+                step = entry,
                 canResumeDraft = false,
                 resumeStepLabel = "",
                 errorMessage = null,
                 statusMessage = null,
                 completedSeat = null,
                 busy = false,
+                setupPlan = SetupPlan(),
             )
         }
     }
@@ -1683,6 +1690,86 @@ class CatalogSeatWizardViewModel(
         persistDraft()
     }
 
+    /** Indietro da Attiva sede Locale: torna a Setup prima acquisizione con piano, non Avvio legacy. */
+    fun backFromLocalActivate() {
+        _state.update {
+            it.copy(
+                step = WizardStep.P_IN,
+                errorMessage = null,
+                pendingTreeUri = null,
+                pendingLabel = "",
+                needsAllFilesAccess = false,
+            )
+        }
+        persistDraft()
+    }
+
+    /** Avvia pick SAF per Fonte F7 (casi A/B). */
+    fun beginF7SourcePick(sourceKind: SetupInstanceKind) {
+        _state.update {
+            it.copy(
+                pendingF7SourceKind = sourceKind,
+                errorMessage = null,
+                statusMessage = null,
+            )
+        }
+    }
+
+    /**
+     * F7 Fonti (casi A/B): registra Fonte esplicita da SAF.
+     * [sourceKind] LOCAL o PC; non auto-Fonte dalla sede.
+     */
+    fun registerF7SourceFromSaf(uri: String, label: String, sourceKind: SetupInstanceKind) {
+        viewModelScope.launch {
+            _state.update { it.copy(busy = true, errorMessage = null) }
+            val parsed = runCatching { Uri.parse(uri) }.getOrNull()
+            if (parsed == null) {
+                _state.update {
+                    it.copy(busy = false, errorMessage = SetupMessageCatalog.MSG_PC_B1_03)
+                }
+                return@launch
+            }
+            val addKind = when (sourceKind) {
+                SetupInstanceKind.PC ->
+                    com.renatizzi.photovideomanager.domain.model.AcquisisciAddKind.PC_WINDOWS
+                SetupInstanceKind.LOCAL ->
+                    com.renatizzi.photovideomanager.domain.model.AcquisisciAddKind.THIS_DEVICE
+                else ->
+                    com.renatizzi.photovideomanager.domain.model.AcquisisciAddKind.UNKNOWN
+            }
+            val l0 = _state.value.setupPlan.instances
+                .firstOrNull { it.kind == sourceKind }
+                ?.deviceProfileId
+            val result = withContext(Dispatchers.IO) {
+                runCatching {
+                    catalogFacade.registerSafFolder(parsed, label, addKind, l0)
+                }
+            }
+            result.onSuccess {
+                _state.update {
+                    it.copy(
+                        busy = false,
+                        statusMessage = "Fonte registrata: $label",
+                        errorMessage = null,
+                        setupPlan = it.setupPlan.copy(
+                            incompleteSourceIds = it.setupPlan.incompleteSourceIds
+                                .filterNot { id -> id == label },
+                        ),
+                    )
+                }
+                persistDraft()
+            }.onFailure { err ->
+                _state.update {
+                    it.copy(
+                        busy = false,
+                        errorMessage = err.message
+                            ?: SetupMessageCatalog.MSG_PC_B1_03,
+                    )
+                }
+            }
+        }
+    }
+
     fun goToSummary() {
         _state.update {
             it.copy(
@@ -2403,6 +2490,12 @@ class CatalogSeatWizardViewModel(
      */
     fun onFolderPicked(uri: String, label: String) {
         viewModelScope.launch {
+            val f7Kind = _state.value.pendingF7SourceKind
+            if (_state.value.step == WizardStep.F7_SOURCES && f7Kind != null) {
+                _state.update { it.copy(pendingF7SourceKind = null) }
+                registerF7SourceFromSaf(uri, label, f7Kind)
+                return@launch
+            }
             _state.update {
                 it.copy(
                     busy = true,
@@ -2444,7 +2537,16 @@ class CatalogSeatWizardViewModel(
                     pendingLabel = label,
                     verification = SeatVerificationUi.NONE,
                     errorMessage = null,
+                    selectedKind = if (it.step == WizardStep.W1_CONFIRM) {
+                        CatalogSeatKind.LOCAL_DEVICE
+                    } else {
+                        it.selectedKind
+                    },
                 )
+            }
+            // Anteprima A3: dopo SAF su sede Locale, attiva subito (grant+probe in confirmSeat).
+            if (_state.value.step == WizardStep.W1_CONFIRM) {
+                confirmLocalSeat()
             }
         }
     }
@@ -2467,9 +2569,9 @@ class CatalogSeatWizardViewModel(
     }
 
     /**
-     * LOCK Catalogo senza MediaManager: Questo dispositivo — valida nome (criteri CIFS),
-     * crea `<Nome>` sulla root primaria e attiva senza SAF.
-     * Su Android 11+ la create su root richiede All-files (come diritti pieni sul PC).
+     * LOCK casi A/B · anteprima A3: sede Locale solo via SAF.
+     * Se manca pendingTreeUri, l’UI deve aprire il selettore cartelle (niente All-files).
+     * Con URI: grant (in configureSeat) + probe → Attiva.
      */
     fun confirmLocalSeat() {
         viewModelScope.launch {
@@ -2481,9 +2583,21 @@ class CatalogSeatWizardViewModel(
                     it.copy(
                         busy = false,
                         needsAllFilesAccess = false,
-                        errorMessage =
-                            "Nome non valido: 3–20 caratteri, inizia con una lettera, " +
-                                "solo lettere/numeri/_/- (niente spazi o speciali).",
+                        errorMessage = SetupMessageCatalog.MSG_F4_01,
+                    )
+                }
+                return@launch
+            }
+            val pending = _state.value.pendingTreeUri
+            if (pending.isNullOrBlank()) {
+                _state.update {
+                    it.copy(
+                        catalogName = name,
+                        busy = false,
+                        needsAllFilesAccess = false,
+                        errorMessage = null,
+                        statusMessage = "Scegli la cartella del Catalogo con il selettore Android.",
+                        awaitAccessOutcome = true,
                     )
                 }
                 return@launch
@@ -2491,36 +2605,101 @@ class CatalogSeatWizardViewModel(
             _state.update {
                 it.copy(
                     catalogName = name,
-                    busy = true,
-                    errorMessage = null,
-                    statusMessage = null,
                     needsAllFilesAccess = false,
+                    errorMessage = null,
                 )
-            }
-            val created = withContext(Dispatchers.IO) {
-                createLocalCatalogFolder(name)
-            }
-            if (created == null) {
-                val needsAccess = !hasAllFilesAccess()
-                _state.update {
-                    it.copy(
-                        busy = false,
-                        needsAllFilesAccess = needsAccess,
-                        errorMessage = if (needsAccess) {
-                            SetupMessageCatalog.MSG_LOC_01
-                        } else {
-                            SetupMessageCatalog.MSG_LOC_04
-                        },
-                    )
-                }
-                return@launch
             }
             confirmSeat(
                 kind = CatalogSeatKind.LOCAL_DEVICE,
-                treeUri = null,
-                label = created,
+                treeUri = pending,
+                label = _state.value.pendingLabel.ifBlank { name },
             )
         }
+    }
+
+    /**
+     * Conferma pagina «Setup prima acquisizione» (casi A/B): costruisce piano,
+     * checkpoint, entra in F7 sede Locale senza passare da F1–F6 multi-pagina.
+     */
+    fun confirmPrimaAcquisizione(
+        selectedKinds: Set<SetupInstanceKind>,
+        seatKind: SetupInstanceKind,
+        catalogName: String,
+        deviceLabel: String,
+    ) {
+        if (selectedKinds.isEmpty()) {
+            _state.update { it.copy(errorMessage = SetupMessageCatalog.MSG_F1_01) }
+            return
+        }
+        if (seatKind !in selectedKinds) {
+            _state.update { it.copy(errorMessage = SetupMessageCatalog.MSG_F2_01) }
+            return
+        }
+        // Casi A/B: sede deve essere Locale.
+        if (seatKind != SetupInstanceKind.LOCAL) {
+            _state.update { it.copy(errorMessage = SetupMessageCatalog.MSG_F2_01) }
+            return
+        }
+        val name = catalogName.trim().ifBlank { CatalogSeat.DEFAULT_CATALOG_NAME }
+        val device = deviceLabel.trim()
+        val nameErr = WindowsCatalogSetupScript.validateCatalogNameForPc(name)
+        val v4 = SetupPlanValidator.validateF4(
+            catalogName = name,
+            deviceLabel = device,
+            seatIsPc = false,
+            catalogNameErrorFromScript = nameErr,
+        )
+        if (!v4.ok) {
+            _state.update { it.copy(errorMessage = v4.message) }
+            return
+        }
+        val instances = mutableListOf<SetupPlanInstance>()
+        for (kind in selectedKinds) {
+            if (kind == SetupInstanceKind.LOCAL &&
+                instances.any { it.kind == SetupInstanceKind.LOCAL }
+            ) {
+                continue
+            }
+            val id = java.util.UUID.randomUUID().toString()
+            instances.add(
+                SetupPlanInstance(
+                    id = id,
+                    kind = kind,
+                    label = defaultLabel(kind).let { base ->
+                        if (kind == SetupInstanceKind.LOCAL) {
+                            device.ifBlank { base }
+                        } else {
+                            base
+                        }
+                    },
+                ),
+            )
+        }
+        val seatId = instances.first { it.kind == SetupInstanceKind.LOCAL }.id
+        val plan = SetupPlan(
+            instances = instances,
+            seatInstanceId = seatId,
+            catalogName = name,
+            deviceLabel = device,
+            seatBranch = "LOC",
+            checkpoint1Saved = true,
+            checkpoint2Saved = true,
+        )
+        _state.update {
+            it.copy(
+                setupPlan = plan,
+                catalogName = name,
+                deviceModel = device,
+                selectedKind = CatalogSeatKind.LOCAL_DEVICE,
+                step = WizardStep.W1_CONFIRM,
+                pendingTreeUri = null,
+                pendingLabel = "",
+                needsAllFilesAccess = false,
+                errorMessage = null,
+                statusMessage = null,
+            )
+        }
+        persistDraft()
     }
 
     fun clearNeedsAllFilesAccess() {
@@ -2678,7 +2857,7 @@ class CatalogSeatWizardViewModel(
                         errorMessage = friendlySeatError(raw, unreachable),
                         statusMessage = when (kind) {
                             CatalogSeatKind.LOCAL_DEVICE ->
-                                "Attiva Catalogo di nuovo (la cartella si crea in automatico)."
+                                "Attiva Catalogo di nuovo e scegli la cartella del Catalogo."
                             else ->
                                 "Attiva Catalogo di nuovo e scegli la cartella del Catalogo."
                         },
