@@ -37,8 +37,9 @@
 
 ## 3. Commit e versione
 
-- Commit chiusura: (vedi git log sul branch)  
+- Commit chiusura: `5c34853` (+ eventuale fix conteggi L10)  
 - Versione: **0.16.116-preview** / **157**  
+- Branch: `cursor/setup-blocco1-t1-t6-dbff` · PR #66  
 - APK candidata: `/opt/cursor/artifacts/MediaManager-0.16.116-preview-blocco1-candidate.apk`
 
 ---
@@ -52,12 +53,14 @@
 
 | Area LOCK | Classi / test | Fail |
 |-----------|---------------|------|
-| Acquisisci | 12 classi / 32 test | 0 |
+| Acquisisci | 12 classi / 34 test | 0 |
 | Importa | 1 classe / 2 test | 0 |
-| Pulisci | 4 classi / 10 test | 0 |
+| Pulisci | 4 classi / 9 test | 0 |
 | Cestino | 2 classi / 2 test | 0 |
-| H1 (Catalogo/sede/guard) | 6 classi / 32 test | 0 |
-| B3 (USB/CIFS setup) | 9 classi / 75 test | 0 |
+| H1 (Catalogo/sede/guard) | 16 classi / 86 test | 0 |
+| B3 (USB/CIFS setup) | 17 classi / 116 test | 0 |
+
+Dettaglio classi: `/opt/cursor/artifacts/blocco1_l10_area_breakdown.log`
 
 ### UI Compose manuale
 **Non eseguito** — `adb devices` vuoto; nessun emulatore disponibile nell’ambiente agente.
