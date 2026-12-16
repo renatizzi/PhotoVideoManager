@@ -8,7 +8,7 @@ Dispositivo: S25 Ultra · Catalogo tipico: **MyMedia**
 |---|-------|--------|
 | 1 | Setup → Questo dispositivo; cambia nome (es. `MyMedias`); Attiva | Se chiede accesso a tutti i file: Consenti → attiva → riprova Attiva. Cartella `MyMedias/MediaManager` su root; **un solo** messaggio errore se fallisce; Attiva completa |
 | 2 | Acquisisci con sede sul telefono; elenco con Pictures PC (CIFS) e NAS `MediaManager(sda1)`; + Drive se serve | Pictures = **PC Windows** + `C:\Users\…\Pictures` (niente NAS / niente `\Users\` senza lettera); NAS resta NAS; Drive in elenco; altre sorgenti non Offline solo per il + |
-| 3 | (Chiarimento Nota, non fix) CONFERMA senza Importa | Le foto entrano in Catalogo alla **CONFERMA**; Importa copia nell’archivio personale — comportamento voluto |
+| 3 | (Chiarimento Nota, non fix) CONFERMA senza Importa | Le foto entrano in Catalogo alla **CONFERMA**; Importa copia nello **spazio gestito dall’app** — comportamento voluto |
 
 ## Nota (#1)
 

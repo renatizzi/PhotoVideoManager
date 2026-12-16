@@ -4,10 +4,10 @@ import android.content.Context
 import com.renatizzi.photovideomanager.domain.device.DeviceClassification
 import com.renatizzi.photovideomanager.domain.device.DeviceKindClassifier
 import com.renatizzi.photovideomanager.domain.device.DeviceProfile
+import com.renatizzi.photovideomanager.domain.device.PcAskChoice
 
 /**
- * Device Registry (F1 passivo + F2 lettura UI).
- * Persistenza profili con [DeviceProfile.rootKey] / [DeviceProfile.lastTreeUri].
+ * Device Registry persistente — L0/L1 (T1).
  */
 class DeviceRegistryStore(
     context: Context,
@@ -16,9 +16,69 @@ class DeviceRegistryStore(
 
     fun listProfiles(): List<DeviceProfile> = load().listProfiles()
 
+    fun listPcSlots(): List<DeviceProfile> = load().listPcSlots()
+
     fun findByRootKey(rootKey: String): DeviceProfile? = load().findByRootKey(rootKey)
 
     fun findById(id: String): DeviceProfile? = load().findById(id)
+
+    @Synchronized
+    fun createCensusSlot(
+        displayName: String,
+        classification: DeviceClassification,
+        nowEpochMs: Long = System.currentTimeMillis(),
+    ): DeviceProfile {
+        val registry = load()
+        val profile = registry.createCensusSlot(
+            displayName = displayName,
+            classification = classification,
+            nowEpochMs = nowEpochMs,
+        )
+        persist(registry)
+        return profile
+    }
+
+    @Synchronized
+    fun resolvePcAsk(
+        choice: PcAskChoice,
+        existingSlotId: String? = null,
+        newDisplayName: String = "PC",
+        nowEpochMs: Long = System.currentTimeMillis(),
+    ): DeviceProfile? {
+        val registry = load()
+        val profile = registry.resolvePcAsk(
+            choice = choice,
+            existingSlotId = existingSlotId,
+            newDisplayName = newDisplayName,
+            nowEpochMs = nowEpochMs,
+        )
+        if (profile != null && choice == PcAskChoice.DISTINCT_PC) {
+            persist(registry)
+        }
+        return profile
+    }
+
+    @Synchronized
+    fun bindConnectionToSlot(
+        slotId: String,
+        rootKey: String,
+        lastTreeUri: String? = null,
+        displayName: String? = null,
+        classification: DeviceClassification? = null,
+        nowEpochMs: Long = System.currentTimeMillis(),
+    ): DeviceProfile {
+        val registry = load()
+        val profile = registry.bindConnectionToSlot(
+            slotId = slotId,
+            rootKey = rootKey,
+            lastTreeUri = lastTreeUri,
+            displayName = displayName,
+            classification = classification,
+            nowEpochMs = nowEpochMs,
+        )
+        persist(registry)
+        return profile
+    }
 
     @Synchronized
     fun upsertByRootKey(
@@ -27,6 +87,7 @@ class DeviceRegistryStore(
         classification: DeviceClassification,
         lastTreeUri: String? = null,
         nowEpochMs: Long = System.currentTimeMillis(),
+        l0SlotId: String? = null,
     ): DeviceProfile {
         val registry = load()
         val profile = registry.upsertByRootKey(
@@ -35,11 +96,15 @@ class DeviceRegistryStore(
             classification = classification,
             lastTreeUri = lastTreeUri,
             nowEpochMs = nowEpochMs,
+            l0SlotId = l0SlotId,
         )
         persist(registry)
         return profile
     }
 
+    /**
+     * Dual-write sede: materializza L0+L1 per la sede (scelta sede = intento utente).
+     */
     fun registerFromCatalogSeat(
         seatId: String,
         label: String,
@@ -51,14 +116,43 @@ class DeviceRegistryStore(
         val rootKey = rootKeyHint
             ?: treeUriString?.let { "catalogSeat:$seatId" }
             ?: "catalogSeat:$seatId"
+        val existing = findByRootKey(rootKey)
+        if (existing != null) {
+            return upsertByRootKey(
+                rootKey = rootKey,
+                displayName = label.ifBlank { existing.displayName },
+                classification = seatClass,
+                lastTreeUri = treeUriString,
+                l0SlotId = existing.id,
+            )
+        }
+        if (isPcSeat) {
+            val slot = createCensusSlot(
+                displayName = label.ifBlank { "PC" },
+                classification = seatClass,
+            )
+            return bindConnectionToSlot(
+                slotId = slot.id,
+                rootKey = rootKey,
+                lastTreeUri = treeUriString,
+                displayName = label.ifBlank { "PC" },
+                classification = seatClass,
+            )
+        }
         return upsertByRootKey(
             rootKey = rootKey,
-            displayName = label.ifBlank { if (isPcSeat) "PC" else "NAS" },
+            displayName = label.ifBlank { "NAS" },
             classification = seatClass,
             lastTreeUri = treeUriString,
         )
     }
 
+    /**
+     * Dual-write Fonte SAF.
+     * PC + nuovo rootKey senza [l0SlotId] → [MissingL0SlotException] (anche se non esistono slot).
+     * Nessuna creazione automatica L0 da SAF.
+     */
+    @Synchronized
     fun registerFromSafFolder(
         displayName: String,
         cifsRootKey: String?,
@@ -66,24 +160,20 @@ class DeviceRegistryStore(
         authority: String?,
         treeUriString: String? = null,
         isLegacyPcDisk: Boolean = false,
+        l0SlotId: String? = null,
     ): DeviceProfile {
-        val classification = when {
-            isLegacyPcDisk -> DeviceKindClassifier.fromLegacyPcDiskBinding()
-            !cifsRootKey.isNullOrBlank() || !authority.isNullOrBlank() || !treeIdOrPath.isNullOrBlank() ->
-                DeviceKindClassifier.classify(
-                    displayName = displayName,
-                    treeIdOrPath = treeIdOrPath,
-                    authority = authority,
-                    volumeLabel = displayName,
-                )
-            else -> DeviceKindClassifier.safTreeGeneric()
-        }
-        return upsertByRootKey(
-            rootKey = cifsRootKey,
+        val registry = load()
+        val profile = registry.registerFromSafFolder(
             displayName = displayName,
-            classification = classification,
-            lastTreeUri = treeUriString,
+            cifsRootKey = cifsRootKey,
+            treeIdOrPath = treeIdOrPath,
+            authority = authority,
+            treeUriString = treeUriString,
+            isLegacyPcDisk = isLegacyPcDisk,
+            l0SlotId = l0SlotId,
         )
+        persist(registry)
+        return profile
     }
 
     private fun load(): DeviceRegistry =

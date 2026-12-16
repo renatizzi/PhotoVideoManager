@@ -1,9 +1,12 @@
 package com.renatizzi.photovideomanager.data.hub
 
 import android.content.Context
+import com.renatizzi.photovideomanager.domain.setup.SetupPlan
+import com.renatizzi.photovideomanager.domain.setup.SetupPlanCodec
 
 /**
- * Persistenza bozza Setup Catalogo. Nessuna password.
+ * Persistenza bozza Setup Catalogo. Nessuna password (D4).
+ * Clear azzera solo questa bozza — non DeviceRegistry / sede / Fonti (T16).
  */
 class WizardDraftStore(context: Context) {
     private val prefs = context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
@@ -21,6 +24,8 @@ class WizardDraftStore(context: Context) {
         val setupToken: String = "",
         val pcHostIp: String = "",
         val cifsUserQualified: String = "",
+        /** Piano F1–F6 V1.5b (codec testo). */
+        val setupPlanEncoded: String = "",
     )
 
     fun load(): Draft? {
@@ -42,8 +47,11 @@ class WizardDraftStore(context: Context) {
             setupToken = prefs.getString(KEY_SETUP_TOKEN, "").orEmpty(),
             pcHostIp = prefs.getString(KEY_PC_HOST_IP, "").orEmpty(),
             cifsUserQualified = prefs.getString(KEY_CIFS_USER, "").orEmpty(),
+            setupPlanEncoded = prefs.getString(KEY_SETUP_PLAN, "").orEmpty(),
         )
     }
+
+    fun loadPlan(): SetupPlan = SetupPlanCodec.decode(load()?.setupPlanEncoded)
 
     fun save(draft: Draft) {
         prefs.edit()
@@ -60,12 +68,19 @@ class WizardDraftStore(context: Context) {
             .putString(KEY_SETUP_TOKEN, draft.setupToken)
             .putString(KEY_PC_HOST_IP, draft.pcHostIp)
             .putString(KEY_CIFS_USER, draft.cifsUserQualified)
+            .putString(KEY_SETUP_PLAN, draft.setupPlanEncoded)
             .apply()
     }
 
+    /**
+     * Clear solo bozza di sessione. Non tocca DeviceRegistry / CatalogSeat / SourceRegistry.
+     */
     fun clear() {
         prefs.edit().clear().apply()
     }
+
+    fun hasActiveDraft(): Boolean = prefs.getBoolean(KEY_ACTIVE, false) &&
+        !prefs.getString(KEY_STEP, null).isNullOrBlank()
 
     companion object {
         const val MODE_CREATE = "CREATE"
@@ -85,5 +100,6 @@ class WizardDraftStore(context: Context) {
         private const val KEY_SETUP_TOKEN = "setup_token"
         private const val KEY_PC_HOST_IP = "pc_host_ip"
         private const val KEY_CIFS_USER = "cifs_user_qualified"
+        private const val KEY_SETUP_PLAN = "setup_plan_v15b"
     }
 }

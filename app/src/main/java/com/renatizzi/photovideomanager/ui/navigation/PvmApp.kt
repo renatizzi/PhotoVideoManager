@@ -285,6 +285,7 @@ fun PvmApp(
                             onOpenCatalogUpdate = {
                                 navController.navigate(PvmDestination.CatalogUpdate.route)
                             },
+                            onPcAsk = censusVm::resolvePcAsk,
                             seatConfigured = runCatching {
                                 catalogFacade.catalogSeat().isConfigured
                             }.getOrDefault(false),
@@ -359,6 +360,7 @@ fun PvmApp(
                         onRefreshCifs = wizardVm::refreshCifsInstalled,
                         onRetryVerify = wizardVm::retryPendingFolderVerification,
                         onFolderPicked = wizardVm::onFolderPicked,
+                        onRequestOpenSaf = { onAllowed -> wizardVm.requestOpenSaf(onAllowed) },
                         onAccessYes = wizardVm::acceptAccessYes,
                         onAccessNo = wizardVm::acceptAccessNo,
                         onDone = {
@@ -374,6 +376,34 @@ fun PvmApp(
                         },
                         onCancel = { navController.popBackStack() },
                         onAnnullaProcedura = wizardVm::annullaProceduraToAvvio,
+                        onV15bInizia = wizardVm::startV15bFromPin,
+                        onV15bCompleta = wizardVm::resumeV15bFromPin,
+                        onV15bAddInstance = wizardVm::addSetupInstance,
+                        onV15bLabel = wizardVm::updateInstanceLabel,
+                        onV15bRemove = wizardVm::removeSetupInstance,
+                        onV15bContinueF1 = wizardVm::continueFromF1,
+                        onV15bPcAsk = wizardVm::resolveF1PcAsk,
+                        onV15bSelectSeat = wizardVm::selectSeatInstance,
+                        onV15bContinueF2 = wizardVm::continueFromF2,
+                        onV15bRetryCk1 = wizardVm::runCheckpoint1,
+                        onV15bCatalogName = wizardVm::updateSetupCatalogName,
+                        onV15bDeviceLabel = wizardVm::updateSetupDeviceLabel,
+                        onV15bContinueF4 = wizardVm::continueFromF4,
+                        onV15bNasHost = wizardVm::updateF5NasHost,
+                        onV15bNasShare = wizardVm::updateF5NasShare,
+                        onV15bNasUser = wizardVm::updateF5NasUser,
+                        onV15bPcFolder = wizardVm::updateF5PcFolder,
+                        onV15bBranch = wizardVm::selectSeatBranch,
+                        onV15bMarkC2 = wizardVm::markNasC2Blocked,
+                        onV15bContinueF5 = wizardVm::continueFromF5,
+                        onV15bRetryCk2 = wizardVm::runCheckpoint2,
+                        onV15bSourcesToSum = wizardVm::goToSummary,
+                        onV15bRequestExitA = wizardVm::requestExitA,
+                        onV15bRequestExitB = wizardVm::requestExitB,
+                        onV15bConfirmExitA = wizardVm::confirmExitA,
+                        onV15bConfirmExitB = wizardVm::confirmExitB,
+                        onV15bDismissExit = wizardVm::dismissExitDialogs,
+                        onV15bBackToPin = wizardVm::backToPin,
                     )
                 }
                 composable(PvmDestination.CatalogUpdate.route) {

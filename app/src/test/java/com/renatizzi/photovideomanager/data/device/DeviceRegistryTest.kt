@@ -23,13 +23,14 @@ class DeviceRegistryTest {
     @Test
     fun upsertSameRootKey_doesNotCreateSecondProfile() {
         val reg = DeviceRegistry()
-        val a = reg.upsertByRootKey(
+        val slot = reg.createCensusSlot("PC", pcClass, nowEpochMs = 1000L, idGenerator = { "id-1" })
+        val a = reg.bindConnectionToSlot(
+            slotId = slot.id,
             rootKey = "cifs|uuid-root",
             displayName = "Pictures",
             classification = pcClass,
             lastTreeUri = "content://cifs/tree/a",
             nowEpochMs = 1000L,
-            idGenerator = { "id-1" },
         )
         val b = reg.upsertByRootKey(
             rootKey = "cifs|uuid-root",
@@ -50,13 +51,14 @@ class DeviceRegistryTest {
     @Test
     fun upsertWithoutNewUri_keepsPreviousLastTreeUri() {
         val reg = DeviceRegistry()
-        reg.upsertByRootKey(
+        val slot = reg.createCensusSlot("PC", pcClass, nowEpochMs = 1L, idGenerator = { "x" })
+        reg.bindConnectionToSlot(
+            slotId = slot.id,
             rootKey = "k",
             displayName = "Pictures",
             classification = pcClass,
             lastTreeUri = "content://keep-me",
             nowEpochMs = 1L,
-            idGenerator = { "x" },
         )
         val b = reg.upsertByRootKey(
             rootKey = "k",
@@ -71,12 +73,14 @@ class DeviceRegistryTest {
     @Test
     fun differentRootKeys_createDistinctProfiles() {
         val reg = DeviceRegistry()
-        val pc = reg.upsertByRootKey(
+        // T1: PC richiede slot L0; NAS può ancora crearsi da rootKey.
+        val pcSlot = reg.createCensusSlot("PC", pcClass, nowEpochMs = 1L, idGenerator = { "pc" })
+        val pc = reg.bindConnectionToSlot(
+            slotId = pcSlot.id,
             rootKey = "auth|pc-root",
             displayName = "Pictures",
             classification = pcClass,
             nowEpochMs = 1L,
-            idGenerator = { "pc" },
         )
         val nas = reg.upsertByRootKey(
             rootKey = "auth|nas-root",
@@ -94,7 +98,14 @@ class DeviceRegistryTest {
     @Test
     fun upsertUnknown_doesNotDemoteExistingPc() {
         val reg = DeviceRegistry()
-        reg.upsertByRootKey(
+        val slot = reg.createCensusSlot(
+            "PC",
+            DeviceClassification(DeviceKind.PC_WINDOWS, DeviceClassificationReason.CATALOG_SEAT_PC),
+            nowEpochMs = 1L,
+            idGenerator = { "pc" },
+        )
+        reg.bindConnectionToSlot(
+            slotId = slot.id,
             rootKey = "same",
             displayName = "C:\\TEST",
             classification = DeviceClassification(
@@ -103,7 +114,6 @@ class DeviceRegistryTest {
             ),
             lastTreeUri = "content://cifs/tree/a",
             nowEpochMs = 1L,
-            idGenerator = { "pc" },
         )
         val after = reg.upsertByRootKey(
             rootKey = "same",
@@ -123,13 +133,14 @@ class DeviceRegistryTest {
     @Test
     fun jsonRoundTrip_preservesReasonAndTreeUri() {
         val reg = DeviceRegistry()
-        reg.upsertByRootKey(
+        val slot = reg.createCensusSlot("PC", pcClass, nowEpochMs = 42L, idGenerator = { "x" })
+        reg.bindConnectionToSlot(
+            slotId = slot.id,
             rootKey = "k1",
             displayName = "Pictures",
             classification = pcClass,
             lastTreeUri = "content://cifs/tree/x",
             nowEpochMs = 42L,
-            idGenerator = { "x" },
         )
         val restored = DeviceRegistry.fromJson(reg.toJson())
         val p = restored.findByRootKey("k1")!!

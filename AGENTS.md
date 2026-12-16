@@ -15,6 +15,7 @@ Adottate il 23/10/2026. Valgono per tutte le sessioni. Non basta dichiararle com
 5. **Gate consegna (anti-spreco):** niente richiesta prova telefono senza `versionCode` massimo univoco, unit test pertinenti OK, `assembleDebug` OK, APK in artifact, e controlli/simulazioni possibili in ambiente agente. Percorso PC: `consegna-telefono.bat` → in caso di KO solo `build-consegna.log`.
 6. **Piano:** non alterare ciò che non è richiesto; riprendere dallo stato già raggiunto.
 7. **Documentazione vincolante di prodotto:** `docs/PVM_Nota_Integrata.md`, `docs/TERMINOLOGIA_UI.md`, backlog pertinenti (es. `docs/BACKLOG_WIZARD_UX.md`).
+8. **PDF tablet:** WeasyPrint in `docs/` + `/opt/cursor/artifacts/`; in chat citare il path artifact (apribile dal tablet). Non solo link GitHub (`REGOLE` §10bis).
 
 ## Cursor Cloud specific instructions
 

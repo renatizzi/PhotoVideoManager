@@ -107,7 +107,15 @@ class SourceRegistry(
                 val key = SafTreeIdentity.canonicalKeyFromUriString(location.opaqueLocator)
                 seenSafKeys.add(key)
             }
+        // T15: incomplete della bozza Setup non compaiono come Fonti usabili.
+        val incompleteIds = runCatching {
+            com.renatizzi.photovideomanager.data.hub.WizardDraftStore(appContext)
+                .loadPlan()
+                .incompleteSourceIds
+                .toSet()
+        }.getOrDefault(emptySet())
         return locations.mapNotNull { location ->
+            if (location.id in incompleteIds) return@mapNotNull null
             // Una sola location malformata non deve far fallire tutto Acquisisci.
             runCatching {
                 val availability = if (refreshAvailability) {
@@ -163,6 +171,7 @@ class SourceRegistry(
         treeUri: Uri,
         displayName: String,
         addKind: AcquisisciAddKind = AcquisisciAddKind.UNKNOWN,
+        l0SlotId: String? = null,
     ): RegisterSourceResult {
         require(permissionGate.canMutateCatalog(DomainScope.PERSONAL))
 
@@ -199,13 +208,14 @@ class SourceRegistry(
         }
 
         // LOCK F1 #2c/#2d: dual-write Device Registry su CIFS (stesso rootKey → un profilo).
+        // PC senza L0 → MissingL0SlotException: non creare Fonte (PC-ASK obbligatorio).
         if (SafPathLabels.isCifsDocumentsProviderUri(uriStr)) {
             val rootKey = SafPathLabels.cifsConnectionRootKey(uriStr)
             val auth = SafTreeIdentity.authorityOfLocator(uriStr)
             val doc = SafTreeIdentity.documentIdOfLocator(uriStr)
             val legacyPc = !nasVolume &&
                 (isPcDiskIntent || SafPathLabels.isRememberedPcDiskConnection(uriStr))
-            runCatching {
+            try {
                 deviceRegistryStore?.registerFromSafFolder(
                     displayName = displayName.ifBlank { "CIFS" },
                     cifsRootKey = rootKey,
@@ -213,7 +223,12 @@ class SourceRegistry(
                     authority = auth,
                     treeUriString = uriStr,
                     isLegacyPcDisk = legacyPc,
+                    l0SlotId = l0SlotId,
                 )
+            } catch (e: com.renatizzi.photovideomanager.domain.device.MissingL0SlotException) {
+                throw e
+            } catch (_: Exception) {
+                // Dual-write best-effort per errori non-L0.
             }
         }
 
@@ -466,6 +481,12 @@ class SourceRegistry(
         require(locationId != PERSONAL_LOCATION_ID) { "La sorgente personale integrata non è rimovibile" }
         val location = catalogStore.getStorageLocation(locationId) ?: return
         if (location.adapterKind == StorageAdapterKind.SAF_TREE) {
+            // Mini-LOCK G1 / D-SEATSRC2: sede attiva (treeUri live) — no release/delete.
+            // Non usare matchesCatalogSeatTree (euristiche etichetta PC).
+            val seatUri = catalogSeatTreeUri()?.trim()?.takeIf { it.isNotEmpty() }
+            if (CatalogSeatSourceGuard.isActiveSeatTree(location.opaqueLocator, seatUri)) {
+                throw SeatProtectedSourceRemoval()
+            }
             runCatching {
                 val uri = Uri.parse(location.opaqueLocator)
                 appContext.contentResolver.releasePersistableUriPermission(

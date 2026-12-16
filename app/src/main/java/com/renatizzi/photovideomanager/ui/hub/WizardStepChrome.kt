@@ -30,6 +30,16 @@ object WizardStepChrome {
         }
         return when (step) {
             WizardStep.S0_START -> Subtitle("Avvio procedura")
+            WizardStep.P_IN -> Subtitle("Setup Catalogo personale")
+            WizardStep.F1_INSTANCES -> Subtitle("F1 — Dispositivi")
+            WizardStep.F1_PC_ASK -> Subtitle("F1 — PC già censito o distinto")
+            WizardStep.F2_SEAT -> Subtitle("F2 — Sede del Catalogo")
+            WizardStep.F3_CK1 -> Subtitle("Salvataggio pianificazione")
+            WizardStep.F4_COMMON -> Subtitle("F4 — Dati comuni")
+            WizardStep.F5_DETAILS -> Subtitle("F5 — Dettagli sede")
+            WizardStep.F6_CK2 -> Subtitle("Salvataggio dati sede")
+            WizardStep.F7_SOURCES -> Subtitle("F7 — Fonti")
+            WizardStep.P_SUM -> Subtitle("Riepilogo Setup")
             WizardStep.INTRO -> Subtitle(pc[0])
             WizardStep.W1_CONFIRM -> Subtitle("Attivazione Catalogo su questo dispositivo")
             WizardStep.PC_SHARE_READY -> Subtitle(

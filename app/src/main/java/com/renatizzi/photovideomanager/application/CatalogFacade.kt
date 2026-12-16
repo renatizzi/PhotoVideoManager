@@ -44,6 +44,23 @@ class CatalogFacade(
     fun knownDeviceProfiles(kind: DeviceKind): List<DeviceProfile> =
         listDeviceProfiles().filter { it.kind == kind && !it.rootKey.isNullOrBlank() }
 
+    /** T1/T2: slot L0 PC. */
+    fun listPcSlots(): List<DeviceProfile> =
+        deviceRegistryStore?.listPcSlots().orEmpty()
+
+    fun createCensusSlot(
+        displayName: String,
+        classification: com.renatizzi.photovideomanager.domain.device.DeviceClassification,
+    ): DeviceProfile? =
+        deviceRegistryStore?.createCensusSlot(displayName, classification)
+
+    fun resolvePcAsk(
+        choice: com.renatizzi.photovideomanager.domain.device.PcAskChoice,
+        existingSlotId: String? = null,
+        newDisplayName: String = "PC",
+    ): DeviceProfile? =
+        deviceRegistryStore?.resolvePcAsk(choice, existingSlotId, newDisplayName)
+
     suspend fun configureCatalogSeat(seat: com.renatizzi.photovideomanager.domain.hub.CatalogSeat) =
         catalogHubService.configureSeat(seat).also { result ->
             // Nota ter: modello Setup deve propagarsi alle righe Acquisisci/Importa/Dettaglio.
@@ -174,8 +191,9 @@ class CatalogFacade(
         displayName: String,
         addKind: com.renatizzi.photovideomanager.domain.model.AcquisisciAddKind =
             com.renatizzi.photovideomanager.domain.model.AcquisisciAddKind.UNKNOWN,
+        l0SlotId: String? = null,
     ): RegisterSourceResult =
-        sourceRegistry.registerSafFolder(treeUri, displayName, addKind)
+        sourceRegistry.registerSafFolder(treeUri, displayName, addKind, l0SlotId)
 
     suspend fun removeSource(locationId: String) = sourceRegistry.removeSource(locationId)
 

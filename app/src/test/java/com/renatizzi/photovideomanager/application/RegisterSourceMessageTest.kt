@@ -25,11 +25,14 @@ class RegisterSourceMessageTest {
             alreadyPresent = true,
         )
         val message = if (result.alreadyPresent) {
-            "Sorgente già presente in elenco"
+            com.renatizzi.photovideomanager.domain.setup.SetupMessageCatalog.MSG_SRC_02
         } else {
-            "Sorgente aggiunta: ${result.source.displayName}"
+            com.renatizzi.photovideomanager.domain.setup.SetupMessageCatalog.MSG_SRC_01
         }
-        assertEquals("Sorgente già presente in elenco", message)
+        assertEquals(
+            com.renatizzi.photovideomanager.domain.setup.SetupMessageCatalog.MSG_SRC_02,
+            message,
+        )
     }
 
     @Test

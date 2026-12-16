@@ -8,15 +8,19 @@ import com.renatizzi.photovideomanager.application.CatalogFacade
 import com.renatizzi.photovideomanager.domain.device.AcquisisciKnownDevices
 import com.renatizzi.photovideomanager.domain.device.DeviceKind
 import com.renatizzi.photovideomanager.domain.device.DeviceProfile
+import com.renatizzi.photovideomanager.domain.device.MissingL0SlotException
+import com.renatizzi.photovideomanager.domain.device.PcAskChoice
 import com.renatizzi.photovideomanager.domain.hub.CatalogSeatKindLabels
 import com.renatizzi.photovideomanager.domain.hub.CatalogSeatReachability
 import com.renatizzi.photovideomanager.domain.hub.CatalogSeatStatus
+import com.renatizzi.photovideomanager.domain.model.AcquisisciAddKind
 import com.renatizzi.photovideomanager.domain.model.DashboardSnapshot
 import com.renatizzi.photovideomanager.domain.model.DeviceSourceGroup
 import com.renatizzi.photovideomanager.domain.model.SourceCensusSelection
 import com.renatizzi.photovideomanager.domain.model.SourceSortMode
 import com.renatizzi.photovideomanager.domain.model.SourceSummary
 import com.renatizzi.photovideomanager.domain.model.cycleNext
+import com.renatizzi.photovideomanager.domain.setup.SetupMessageCatalog
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -48,6 +52,8 @@ data class CensusUiState(
     val catalogSeatStatus: CatalogSeatStatus? = null,
     /** LOCK F2: dispositivi censiti (Device Registry). */
     val deviceProfiles: List<DeviceProfile> = emptyList(),
+    /** PC-ASK post-SAF quando manca slot L0. */
+    val showPcAsk: Boolean = false,
     val message: String? = null,
 ) {
     val knownPcDevice: DeviceProfile?
@@ -117,6 +123,9 @@ class CensusViewModel(
 ) : ViewModel() {
     private val _state = MutableStateFlow(CensusUiState())
     val state: StateFlow<CensusUiState> = _state.asStateFlow()
+    private var pendingSafUri: Uri? = null
+    private var pendingSafName: String? = null
+    private var pendingSafKind: AcquisisciAddKind = AcquisisciAddKind.UNKNOWN
     /** LOCK 107 CIFS #2: serializza refresh e add (evita race RESUME che cancella la riga nuova). */
     private val listMutex = Mutex()
 
@@ -253,7 +262,11 @@ class CensusViewModel(
             .keys
             .toList()
         if (ids.isEmpty()) {
-            _state.update { it.copy(message = "Seleziona almeno una sorgente") }
+            _state.update {
+                it.copy(
+                    message = com.renatizzi.photovideomanager.domain.setup.SetupMessageCatalog.MSG_SRC_03,
+                )
+            }
             onDone(false, emptySet())
             return
         }
@@ -304,20 +317,24 @@ class CensusViewModel(
     fun addSafSource(
         uri: Uri,
         displayName: String,
-        addKind: com.renatizzi.photovideomanager.domain.model.AcquisisciAddKind =
-            com.renatizzi.photovideomanager.domain.model.AcquisisciAddKind.UNKNOWN,
+        addKind: AcquisisciAddKind = AcquisisciAddKind.UNKNOWN,
+        l0SlotId: String? = null,
     ) {
         viewModelScope.launch {
             _state.update {
                 it.copy(
                     loading = true,
                     message = "Aggiornamento elenco in corso…",
+                    showPcAsk = false,
                 )
             }
             // LOCK 107 CIFS #2: stesso mutex del refresh RESUME (picker → activity resume).
             listMutex.withLock {
-                runCatching { catalogFacade.registerSafFolder(uri, displayName, addKind) }
+                runCatching {
+                    catalogFacade.registerSafFolder(uri, displayName, addKind, l0SlotId)
+                }
                     .onSuccess { result ->
+                        clearPendingSaf()
                         val addedAll = result.allSources
                         val targetId = result.source.locationId
                         // LOCK 102 #3: niente refresh disponibilità su tutte le sorgenti
@@ -355,26 +372,81 @@ class CensusViewModel(
                                 deviceProfiles = profiles,
                                 catalogSeatStatus = seatStatus ?: current.catalogSeatStatus,
                                 loading = false,
+                                showPcAsk = false,
                                 message = when {
-                                    result.alreadyPresent ->
-                                        "Sorgente già presente in elenco: ${result.source.displayName}"
-                                    addedAll.size > 1 ->
-                                        "Aggiunte ${addedAll.size} cartelle con media"
-                                    else -> "Sorgente aggiunta: ${result.source.displayName}"
+                                    result.alreadyPresent -> SetupMessageCatalog.MSG_SRC_02
+                                    else -> SetupMessageCatalog.MSG_SRC_01
                                 },
                             )
                         }
                     }
                     .onFailure { error ->
-                        _state.update {
-                            it.copy(
-                                loading = false,
-                                message = error.message ?: "Impossibile aggiungere la sorgente",
-                            )
+                        val missingL0 = error is MissingL0SlotException ||
+                            error.cause is MissingL0SlotException
+                        if (missingL0) {
+                            pendingSafUri = uri
+                            pendingSafName = displayName
+                            pendingSafKind = addKind
+                            val profiles = runCatching { catalogFacade.listDeviceProfiles() }
+                                .getOrDefault(emptyList())
+                            _state.update {
+                                it.copy(
+                                    loading = false,
+                                    showPcAsk = true,
+                                    deviceProfiles = profiles,
+                                    message = SetupMessageCatalog.MSG_PC_SLOT_01,
+                                )
+                            }
+                        } else {
+                            _state.update {
+                                it.copy(
+                                    loading = false,
+                                    message = error.message
+                                        ?: SetupMessageCatalog.MSG_SRC_FAIL_01,
+                                )
+                            }
                         }
                     }
             }
         }
+    }
+
+    /**
+     * PC-ASK post-SAF: EXISTING_SLOT / DISTINCT_PC riprovano con l0SlotId;
+     * CANCEL non crea profilo né Fonte.
+     */
+    fun resolvePcAsk(choice: PcAskChoice, existingSlotId: String? = null) {
+        when (choice) {
+            PcAskChoice.CANCEL -> {
+                clearPendingSaf()
+                _state.update { it.copy(showPcAsk = false) }
+            }
+            PcAskChoice.EXISTING_SLOT -> {
+                val id = existingSlotId?.takeIf { it.isNotBlank() } ?: return
+                val uri = pendingSafUri ?: return
+                val name = pendingSafName.orEmpty()
+                val kind = pendingSafKind
+                _state.update { it.copy(showPcAsk = false) }
+                addSafSource(uri, name, kind, l0SlotId = id)
+            }
+            PcAskChoice.DISTINCT_PC -> {
+                val uri = pendingSafUri ?: return
+                val name = pendingSafName.orEmpty()
+                val kind = pendingSafKind
+                val slot = catalogFacade.resolvePcAsk(
+                    PcAskChoice.DISTINCT_PC,
+                    newDisplayName = name.ifBlank { "PC" },
+                ) ?: return
+                _state.update { it.copy(showPcAsk = false) }
+                addSafSource(uri, name, kind, l0SlotId = slot.id)
+            }
+        }
+    }
+
+    private fun clearPendingSaf() {
+        pendingSafUri = null
+        pendingSafName = null
+        pendingSafKind = AcquisisciAddKind.UNKNOWN
     }
 
     fun removeSource(locationId: String) {
@@ -406,7 +478,11 @@ class CensusViewModel(
             .keys
             .toList()
         if (ids.isEmpty()) {
-            _state.update { it.copy(message = "Seleziona almeno una sorgente da censire") }
+            _state.update {
+                it.copy(
+                    message = com.renatizzi.photovideomanager.domain.setup.SetupMessageCatalog.MSG_SRC_03,
+                )
+            }
             return
         }
         viewModelScope.launch {
