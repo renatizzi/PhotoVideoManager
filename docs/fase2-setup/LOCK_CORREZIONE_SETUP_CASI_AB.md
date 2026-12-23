@@ -1,10 +1,11 @@
 # LOCK — Correzione Setup casi A/B (post conformità APK 159)
 
-**Stato:** in attesa OK Renato sulle pagine PDF (gate pre-codice)  
+**Stato:** approvato
+**Approvazione Renato:** 16/12/2026 — OK anteprima (A3 SAF inclusa)  
 **Data:** 2026-12-16  
 **PDF (lettura tablet):** `docs/fase2-setup/PVM_Anteprima_Flusso_Setup_Casi_AB.pdf` · `/opt/cursor/artifacts/PVM_Anteprima_Flusso_Setup_Casi_AB.pdf`  
 **Approvazione di linea:** OK Renato su valutazione conformità + raccomandazioni (PDF pagine; soli casi A/B; altri casi dopo)  
-**Codice:** **bloccato** finché non c’è OK esplicito sul PDF anteprima  
+**Codice:** autorizzato — solo casi A/B e righe LOCK #1–#5  
 
 **Anteprima vincolante:** `docs/fase2-setup/PVM_Anteprima_Flusso_Setup_Casi_AB.pdf`  
 **Artifact:** `/opt/cursor/artifacts/PVM_Anteprima_Flusso_Setup_Casi_AB.pdf`  

@@ -29,6 +29,10 @@ class WizardStepChromeTest {
             WizardStepChrome.subtitle(WizardStep.S0_START, CatalogSeatKind.LOCAL_DEVICE).text,
         )
         assertEquals(
+            "Setup prima acquisizione",
+            WizardStepChrome.subtitle(WizardStep.P_IN, CatalogSeatKind.LOCAL_DEVICE).text,
+        )
+        assertEquals(
             "Attivazione Catalogo su questo dispositivo",
             WizardStepChrome.subtitle(WizardStep.W1_CONFIRM, CatalogSeatKind.LOCAL_DEVICE).text,
         )

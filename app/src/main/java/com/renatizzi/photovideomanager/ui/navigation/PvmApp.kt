@@ -404,6 +404,9 @@ fun PvmApp(
                         onV15bConfirmExitB = wizardVm::confirmExitB,
                         onV15bDismissExit = wizardVm::dismissExitDialogs,
                         onV15bBackToPin = wizardVm::backToPin,
+                        onV15bConfirmPrima = wizardVm::confirmPrimaAcquisizione,
+                        onV15bBackFromLocal = wizardVm::backFromLocalActivate,
+                        onV15bBeginF7Source = wizardVm::beginF7SourcePick,
                     )
                 }
                 composable(PvmDestination.CatalogUpdate.route) {
