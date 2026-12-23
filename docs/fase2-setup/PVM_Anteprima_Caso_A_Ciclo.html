@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8"/>
+<title>MediaManager — Anteprima caso A, ciclo completo (pre-codice)</title>
+<style>
+  :root{--ink:#1a1a1a;--muted:#555;--line:#d0cbc0;--bg:#f4f2ec;--ok:#1b5e20;--accent:#1565c0;--bar:#0d47a1}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Segoe UI",Calibri,system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.35}
+  header,footer,.banner,.sec{max-width:980px;margin:0 auto;padding:0 20px}
+  header{padding-top:22px}
+  h1{font-size:1.2rem;margin:0 0 6px}
+  h2{font-size:1.02rem;border-bottom:2px solid var(--ink);padding-bottom:5px;margin:22px 0 10px}
+  h3{font-size:.9rem;margin:10px 0 6px}
+  p,li{font-size:.86rem}
+  .muted{color:var(--muted);font-size:.82rem}
+  .banner{background:#e8f5e9;border:1px solid #81c784;padding:10px 12px;margin:12px auto;max-width:980px}
+  .banner.warn{background:#fff8e1;border-color:#f0c36d}
+  table{width:100%;border-collapse:collapse;background:#fff;font-size:.78rem;margin:8px 0}
+  th,td{border:1px solid var(--line);padding:6px 8px;vertical-align:top;text-align:left}
+  th{background:#eee}
+  .phones{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-start;margin:10px 0 18px}
+  .phone{background:#fff;border:1px solid var(--line);border-radius:18px;width:280px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.07)}
+  .cap{font-size:.72rem;color:var(--muted);margin:0 0 4px;width:280px}
+  .bar{background:var(--bar);color:#fff;padding:9px 11px;font-size:.72rem;font-weight:700}
+  .bar .nav{opacity:.85;font-weight:500;font-size:.68rem;margin-top:2px}
+  .body{padding:11px 12px 14px;min-height:400px;display:flex;flex-direction:column;gap:7px}
+  .title{font-weight:700;font-size:.9rem;margin:0}
+  .sub{font-size:.74rem;color:var(--muted);font-style:italic;margin:0}
+  .hint{font-size:.7rem;color:#0d47a1;background:#e3f2fd;border:1px solid #90caf9;padding:5px 7px;border-radius:4px}
+  .block{border:1px solid var(--line);border-radius:8px;padding:8px;background:#fafafa}
+  .block .lab{font-size:.72rem;font-weight:700;margin:0 0 5px}
+  .chk{font-size:.74rem;margin:3px 0;display:flex;gap:6px;align-items:flex-start}
+  .chk i{display:inline-block;width:12px;height:12px;border:1.5px solid #666;border-radius:2px;margin-top:2px;flex:0 0 auto}
+  .chk.sel i{background:var(--accent);border-color:var(--accent);box-shadow:inset 0 0 0 2px #fff}
+  .rad.sel i{border-radius:50%;background:var(--accent)}
+  input.fake{width:100%;border:1px solid #bbb;border-radius:4px;padding:7px 8px;font-size:.74rem;background:#fff;color:#333}
+  .btn{display:block;width:100%;text-align:center;border:1px solid #90caf9;background:#e3f2fd;color:#0d47a1;padding:9px 10px;border-radius:6px;font-size:.76rem;font-weight:600}
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+  .btn.outline{background:#fff;border-color:#bbb;color:#333}
+  .row2{display:flex;gap:8px}
+  .row2 .btn{flex:1}
+  .list .row{font-size:.74rem;padding:7px 0;border-bottom:1px solid #eee}
+  .list .row strong{color:var(--accent);font-style:italic}
+  .kpi{font-size:.72rem;color:var(--muted)}
+  .ok{color:var(--ok);font-weight:600;font-size:.74rem}
+  .flow{display:flex;flex-wrap:wrap;gap:5px;align-items:center;font-size:.74rem;margin:8px 0}
+  .flow span{background:#fff;border:1px solid var(--line);padding:4px 7px;border-radius:4px}
+  .flow .a{border:none;background:transparent;color:var(--muted)}
+  .sec{page-break-inside:avoid}
+  .src{font-size:.7rem;color:#555}
+  @media print{
+    body{background:#fff}
+    .sec{page-break-after:always}
+    .sec:last-of-type{page-break-after:auto}
+    .phone{box-shadow:none}
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>Anteprima caso A — ciclo completo (PDF pre-codice)</h1>
+  <p class="muted">23/12/2026 (Europe/Rome) · APK 160 non conforme · <strong>nessun codice finché non autorizzi queste pagine</strong></p>
+  <p class="muted">Fonti testi: PPTX V1.5 slide 8 / 18–20 · Registro messaggi APPROVATO · addendum A3 SAF · anteprima 16/12 (ciclo A)</p>
+</header>
+
+<div class="banner">
+  <strong>Caso A:</strong> Catalogo e Fonte su Questo dispositivo.
+  Ciclo: Acquisisci senza sede → Setup prima acquisizione → Attiva sede SAF → Registra Fonte Locale → Riepilogo → Acquisisci → Home.
+</div>
+<div class="banner warn">
+  <strong>Gate:</strong> OK su queste pagine (o correzioni di testo/ordine) = unico via per il codice.
+  Domanda D-A-CICLO: dopo Conferma si va direttamente ad Attiva sede (questa anteprima) — confermare sì/no.
+</div>
+
+<div class="sec">
+  <h2>0. Regola testi</h2>
+  <table>
+    <tr><th>Ammesso</th><th>Vietato</th></tr>
+    <tr>
+      <td>Etichette PPTX (titoli, sottotitoli, bottoni slide 8/18/19).<br/>Messaggi solo ID Registro (testo integrale).</td>
+      <td>Frasi nuove in codice.<br/>MSG usato fuori dal suo punto.<br/>«Crea», «Fonte registrata», «fuori scope», corpo W1 «creato automaticamente».</td>
+    </tr>
+  </table>
+  <div class="flow">
+    <span>A1 Acquisisci</span><span class="a">→</span>
+    <span>A2 Setup prima acquisizione</span><span class="a">→</span>
+    <span>A3 Attiva sede SAF</span><span class="a">→</span>
+    <span>A4 Registra Fonte</span><span class="a">→</span>
+    <span>A5 Riepilogo</span><span class="a">→</span>
+    <span>A6 Acquisisci</span><span class="a">→</span>
+    <span>A7 Home</span>
+  </div>
+</div>
+
+<div class="sec">
+  <h2>A1 — Primo Acquisisci (Catalogo non definito)</h2>
+  <p class="src">Registro MSG-IN-03 · azione Configura Catalogo · slide 8: pagina dopo il primo Acquisisci</p>
+  <div class="phones">
+    <div>
+      <div class="phone">
+        <div class="bar">MediaManager<div class="nav">Organizza · Acquisisci</div></div>
+        <div class="body">
+          <div class="title">Acquisisci</div>
+          <div class="sub">Acquisizione dei file da dispositivi e cartelle</div>
+          <p style="font-size:.74rem;margin:0">Prima di acquisire foto e video, completa la configurazione del Catalogo.</p>
+          <div class="btn primary">Configura Catalogo</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <p class="muted">Non devono comparire: «Crea»; «Prima di utilizzare questa funzione devi creare il Catalogo personale».</p>
+</div>
+
+<div class="sec">
+  <h2>A2 — Setup prima acquisizione (PPTX slide 8)</h2>
+  <p class="src">Testi letterali slide 8 · caso A: solo Questo dispositivo selezionato · sede Locale</p>
+  <div class="phones">
+    <div>
+      <div class="phone">
+        <div class="bar">MediaManager<div class="nav">Setup Catalogo personale</div></div>
+        <div class="body">
+          <div class="title">Setup prima acquisizione</div>
+          <div class="sub">Censimento dei dispositivi e setup del Catalogo personale</div>
+          <div class="hint">L'intera guida può essere stampata qui [stampa]</div>
+          <p style="font-size:.72rem;margin:0">Questa procedura ti consente di censire i dispositivi dove hai le tue foto / video e di configurare il Catalogo personale dove raccoglierle.</p>
+          <div class="block">
+            <div class="lab">Dove hai le tue foto e i video</div>
+            <div class="lab" style="font-weight:500;color:#555">Seleziona i dispositivi</div>
+            <div class="chk sel"><i></i> Questo dispositivo</div>
+            <div class="chk"><i></i> PC Windows</div>
+            <div class="chk"><i></i> Disco di rete / NAS</div>
+            <div class="chk"><i></i> Cloud</div>
+          </div>
+          <div class="block">
+            <div class="lab">Dove vuoi tenere il Catalogo Personale?</div>
+            <div class="chk rad sel"><i></i> Questo dispositivo</div>
+          </div>
+          <div class="block">
+            <div class="lab">Come vuoi chiamare il Catalogo?</div>
+            <input class="fake" value="MyMedia" readonly/>
+          </div>
+          <div class="block">
+            <div class="lab">Come vuoi chiamare Questo dispositivo?</div>
+            <input class="fake" value="S25 Ultra" readonly/>
+          </div>
+          <div class="row2">
+            <div class="btn outline">Annulla</div>
+            <div class="btn primary">Conferma</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <p class="muted">Non devono comparire: MSG-IN-02; MSG-F4-01 sotto un nome valido; «PC Windows (fuori scope A/B)»; «MyDevice»; Inizia / Completa (salvo ripresa bozza A, fuori da questo primo passaggio).</p>
+  <p class="muted">Tranche caso A: PC / NAS / Cloud restano visibili come nel PPTX; la procedura si chiude solo se è selezionato Questo dispositivo e sede Locale. Istruzioni per gli altri dispositivi = tranche successive, senza testi inventati ora.</p>
+</div>
+
+<div class="sec">
+  <h2>A3 — Attiva sede Locale (solo SAF)</h2>
+  <p class="src">Addendum 16/12 · anteprima A3 · niente All-files · sede ≠ Fonte</p>
+  <div class="phones">
+    <div>
+      <p class="cap">1 · MediaManager</p>
+      <div class="phone">
+        <div class="bar">MediaManager<div class="nav">Setup · sede Locale</div></div>
+        <div class="body">
+          <div class="title">Attivazione Catalogo</div>
+          <div class="sub">Questo dispositivo · nome «MyMedia»</div>
+          <p style="font-size:.72rem;margin:0">Tocca «Attiva Catalogo»: si apre il selettore cartelle Android. Scegli (o crea) la cartella del Catalogo, poi «Usa questa cartella». MediaManager ottiene l'autorizzazione solo su quella cartella.</p>
+          <input class="fake" value="MyMedia" readonly/>
+          <div class="btn primary">Attiva Catalogo</div>
+          <div class="btn outline">Indietro</div>
+        </div>
+      </div>
+    </div>
+    <div>
+      <p class="cap">2 · Selettore Android</p>
+      <div class="phone">
+        <div class="bar" style="background:#424242">File / Archiviazione<div class="nav">Seleziona una cartella</div></div>
+        <div class="body">
+          <div class="title" style="font-size:.82rem">Memoria interna</div>
+          <div class="list">
+            <div class="row">DCIM</div>
+            <div class="row">Download</div>
+            <div class="row"><strong>MyMedia</strong></div>
+            <div class="row">Pictures</div>
+          </div>
+          <div class="btn primary">Usa questa cartella</div>
+          <div class="btn outline">Annulla</div>
+        </div>
+      </div>
+    </div>
+    <div>
+      <p class="cap">3 · Grant + verifica</p>
+      <div class="phone">
+        <div class="bar" style="background:#424242">Android<div class="nav">Autorizzazione cartella</div></div>
+        <div class="body">
+          <div class="title" style="font-size:.82rem">Consentire l'accesso a MyMedia?</div>
+          <p style="font-size:.72rem;margin:0">Accesso solo a questa cartella, non a tutta la memoria.</p>
+          <div class="btn primary">Consenti</div>
+          <div class="btn outline">Nega</div>
+          <div class="ok">Cartella accessibile · grant persistente salvato</div>
+          <div class="btn primary">Attiva Catalogo</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <p class="muted">Se grant negato: MSG-PC-B1-03. Se verifica fallisce: MSG-F7-FINAL-KO-01 o MSG-LOC-04. Non mostrare MSG-LOC-01 («accesso ai file / Consenti» impostazioni). Indietro → A2 con i dati già inseriti.</p>
+</div>
+
+<div class="sec">
+  <h2>A4 — Registra Fonte Locale</h2>
+  <p class="src">PPTX slide 18 · anteprima A4 · Fonte esplicita, non automatica dalla sede</p>
+  <div class="phones">
+    <div>
+      <div class="phone">
+        <div class="bar">MediaManager<div class="nav">Setup · F7 Fonti</div></div>
+        <div class="body">
+          <div class="title">F7 — Aggiungi Fonti</div>
+          <div class="sub">Istanza: Questo dispositivo</div>
+          <p style="font-size:.74rem;margin:0">Scegli una cartella con foto/video da usare in Acquisisci.</p>
+          <div class="btn outline">Scegli cartella</div>
+          <div class="block">
+            <div class="lab">Anteprima</div>
+            <div style="font-size:.74rem">Pictures<br/><span class="muted">Questo dispositivo · lettura OK</span></div>
+          </div>
+          <div class="btn primary">Registra Fonte</div>
+          <div class="btn outline">Vai al riepilogo</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <p class="muted">Dopo Registra Fonte: MSG-SRC-01 «Fonte aggiunta.» Se URI = sede: dialogo MSG-SEATSRC-01. Fallimento: MSG-SRC-FAIL-01. Non registrare al solo pick senza «Registra Fonte».</p>
+  <p class="muted">La frase «Scegli una cartella con foto/video…» è descrittiva di anteprima: se Renato non la conferma, resta solo «Scegli cartella» / «Registra Fonte» senza testo extra.</p>
+</div>
+
+<div class="sec">
+  <h2>A5 — Riepilogo</h2>
+  <p class="src">PPTX slide 19 · MSG-SUM-01 · MSG-ACQ-NOAUTO-01 · exit A/B</p>
+  <div class="phones">
+    <div>
+      <div class="phone">
+        <div class="bar">MediaManager<div class="nav">Setup · Riepilogo</div></div>
+        <div class="body">
+          <div class="title">Riepilogo</div>
+          <p style="font-size:.72rem;margin:0">Catalogo creato non significa configurazione completa. In Acquisisci compaiono solo le Fonti già usabili.</p>
+          <div class="list">
+            <div class="row"><strong>Catalogo</strong><br/>MyMedia · attivo</div>
+            <div class="row"><strong>Sede</strong><br/>Questo dispositivo · OK</div>
+            <div class="row"><strong>Fonti registrate</strong><br/>Pictures · Questo dispositivo · Online</div>
+          </div>
+          <p style="font-size:.72rem;margin:0">Nessuna foto o video viene acquisito automaticamente. Quando vuoi, apri Acquisisci e scegli le Fonti.</p>
+          <div class="btn primary">Vai ad Acquisisci</div>
+          <div class="btn outline">Chiudi definitivamente il censimento</div>
+          <div class="btn outline">Esci e riprendi successivamente</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <p class="muted">Non devono comparire: «Riepilogo Setup»; «Istanze pianificate: N»; «Sede: LOCAL_DEVICE»; «Chiudi» generico.</p>
+</div>
+
+<div class="sec">
+  <h2>A6 — Acquisisci operativo · A7 — Home</h2>
+  <p class="src">PPTX slide 20 · Home con Catalogo definito</p>
+  <div class="phones">
+    <div>
+      <div class="phone">
+        <div class="bar">MediaManager<div class="nav">Organizza · Acquisisci</div></div>
+        <div class="body">
+          <div class="title">Acquisisci</div>
+          <div class="sub">Catalogo MyMedia · sede Questo dispositivo</div>
+          <div class="list">
+            <div class="row"><strong>Questo dispositivo</strong><br/>Pictures · Online</div>
+          </div>
+          <div class="btn primary">CONFERMA</div>
+        </div>
+      </div>
+    </div>
+    <div>
+      <div class="phone">
+        <div class="bar">MediaManager<div class="nav">Home</div></div>
+        <div class="body">
+          <div class="title">Home</div>
+          <div class="block">
+            <div class="lab">Catalogo personale</div>
+            <div style="font-size:.74rem">MyMedia<br/>Sede: Questo dispositivo · Online</div>
+          </div>
+          <div class="btn primary">Acquisisci</div>
+          <div class="btn outline">Aggiorna</div>
+          <div class="kpi">Catalogo definito · Acquisisci operativo</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="sec">
+  <h2>Attesa</h2>
+  <p>OK su queste pagine, oppure correzioni puntuali. Poi LOCK. Poi codice. Nessuna APK in questa consegna.</p>
+</div>
+
+<footer>
+  MediaManager · anteprima caso A · non è un’APK · /opt/cursor/artifacts/PVM_Anteprima_Caso_A_Ciclo.pdf
+</footer>
+</body>
+</html>
