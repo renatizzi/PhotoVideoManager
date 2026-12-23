@@ -4,7 +4,9 @@ All’avvio di ogni sessione, **leggere e applicare** le regole vincolanti:
 
 **→ [`docs/REGOLE_COLLABORAZIONE_MEDIAMANAGER.md`](docs/REGOLE_COLLABORAZIONE_MEDIAMANAGER.md)**
 
-Adottate il 23/10/2026. Valgono per tutte le sessioni. Non basta dichiararle comprese: vanno applicate.
+Adottate il 23/10/2026. Aggiornate il 23/12/2026 con il **§12 cancello inventario pagina**. Valgono per tutte le sessioni. Non basta dichiararle comprese: vanno applicate.
+
+**Causa confermata il 23/12/2026:** l’agente sostituisce la specifica vincolante con una propria sintesi e dichiara fatto senza inventario pagina per pagina. Vietato ripetere questo metodo.
 
 ## Sintesi operativa (non sostituisce il documento completo)
 
@@ -12,11 +14,12 @@ Adottate il 23/10/2026. Valgono per tutte le sessioni. Non basta dichiararle com
 2. **Prima del codice:** coerenza con requisiti e piano; in caso di dubbio che cambia il risultato → chiarire; niente ricicli di analisi, niente scope creep. **Ogni implementazione:** analisi di conformità ai requisiti/vincoli forniti.
 3. **Anteprima PDF pagine (16/12/2026, REGOLE §4bis):** prima di codice UI/flusso, PDF verosimile delle schermate (ingresso → esito); niente codice finché Renato non conferma le pagine. Scope solo casi autorizzati nella tranche.
 4. **Protocollo LOCK (3/11/2026, REGOLE §11):** se Renato manda un elenco di bug/osservazioni → `docs/LOCK_<argomento>.md` da `docs/LOCK_TEMPLATE.md`; **fuori tabella = blocco totale**; nuova APK solo a LOCK chiuso in test. Senza LOCK approvato su elenco punti: bozza + attendere OK, non patchare.
-5. **Test telefono:** non frammentare; una sessione finale per gruppo di lavoro; ogni test con obiettivo, preparazione, passi numerati, atteso, errori, riscontro (checkbox 1:1 sul LOCK se presente).
-6. **Gate consegna (anti-spreco):** niente richiesta prova telefono senza `versionCode` massimo univoco, unit test pertinenti OK, `assembleDebug` OK, APK in artifact, e controlli/simulazioni possibili in ambiente agente. Percorso PC: `consegna-telefono.bat` → in caso di KO solo `build-consegna.log`.
-7. **Piano:** non alterare ciò che non è richiesto; riprendere dallo stato già raggiunto.
-8. **Documentazione vincolante di prodotto:** `docs/PVM_Nota_Integrata.md`, `docs/TERMINOLOGIA_UI.md`, backlog pertinenti (es. `docs/BACKLOG_WIZARD_UX.md`).
-9. **PDF tablet:** WeasyPrint/Chrome print in `docs/` + `/opt/cursor/artifacts/`; in chat citare il path artifact (apribile dal tablet). Non solo link GitHub (`REGOLE` §10bis).
+5. **Cancello inventario pagina (23/12/2026, REGOLE §12):** una sola specifica di pagina; inventario letterale titoli/testi/controlli **prima** del codice (OK Renato); dopo il codice la stessa lista riga per riga OK/KO. Una riga KO → niente «pronta», niente APK, niente prova telefono. Nessuna frase fuori specifica/Registro. Nessun residuo del flusso precedente nel percorso della tranche. Unit/assemble obbligatori; da soli non autorizzano la consegna. Modello: `docs/INVENTARIO_PAGINA_TEMPLATE.md`.
+6. **Test telefono:** non frammentare; una sessione finale per gruppo di lavoro; ogni test con obiettivo, preparazione, passi numerati, atteso, errori, riscontro (checkbox 1:1 sul LOCK se presente).
+7. **Gate consegna (anti-spreco):** niente richiesta prova telefono senza `versionCode` massimo univoco, unit test pertinenti OK, `assembleDebug` OK, APK in artifact, controlli/simulazioni possibili in ambiente agente, **e** inventario §12 tutto OK se la tranche tocca UI/testi/flusso. Percorso PC: `consegna-telefono.bat` → in caso di KO solo `build-consegna.log`.
+8. **Piano:** non alterare ciò che non è richiesto; riprendere dallo stato già raggiunto.
+9. **Documentazione vincolante di prodotto:** `docs/PVM_Nota_Integrata.md`, `docs/TERMINOLOGIA_UI.md`, backlog pertinenti (es. `docs/BACKLOG_WIZARD_UX.md`).
+10. **PDF tablet:** WeasyPrint/Chrome print in `docs/` + `/opt/cursor/artifacts/`; in chat citare il path artifact (apribile dal tablet). Non solo link GitHub (`REGOLE` §10bis).
 
 ## Cursor Cloud specific instructions
 
@@ -25,10 +28,14 @@ Adottate il 23/10/2026. Valgono per tutte le sessioni. Non basta dichiararle com
 1. unit test pertinenti (`:app:testDebugUnitTest` o subset mirato);
 2. `:app:assembleDebug`;
 3. controlli/simulazioni possibili qui (es. asset in APK, script generato, import/parse, overwrite/`(1)/(2)` dove simulabile);
-4. APK in `/opt/cursor/artifacts/` con `versionName`/`versionCode` dichiarati + guida test aggiornata.
+4. APK in `/opt/cursor/artifacts/` con `versionName`/`versionCode` dichiarati + guida test aggiornata;
+5. se la tranche tocca schermate, testi o sequenza: inventario REGOLE §12 tutto **OK** (stessa lista approvata prima del codice).
 
-Solo dopo questi gate si può proporre la prova sul telefono (una sessione, allineata al LOCK se presente). Dettaglio vincolante: `docs/REGOLE_COLLABORAZIONE_MEDIAMANAGER.md` §9.
+Unit test e assemble verdi, da soli, **non** autorizzano la prova telefono.  
+Solo dopo questi gate si può proporre la prova sul telefono (una sessione, allineata al LOCK se presente). Dettaglio vincolante: `docs/REGOLE_COLLABORAZIONE_MEDIAMANAGER.md` §9 e §12.
 
 ## Handoff storico
 
-Per contesto di continuità (può essere datato): `docs/PROMPT_CONTINUITA_AGENTE.md` — le regole in `REGOLE_COLLABORAZIONE_MEDIAMANAGER.md` prevalgono in caso di contrasto su metodo di lavoro.
+Per contesto di continuità (può essere datato): `docs/PROMPT_CONTINUITA_AGENTE.md`.  
+Handoff corrente (23/12/2026): `docs/PROMPT_CONTINUITA_CANCELLO_INVENTARIO.md`.  
+Le regole in `REGOLE_COLLABORAZIONE_MEDIAMANAGER.md` prevalgono in caso di contrasto su metodo di lavoro.

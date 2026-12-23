@@ -1,0 +1,43 @@
+<!DOCTYPE html><html lang="it"><head><meta charset="utf-8"/>
+<title>LOCK Setup caso A ciclo</title>
+<style>
+body{font-family:"Segoe UI",Calibri,sans-serif;font-size:12pt;line-height:1.35;max-width:900px;margin:24px auto;color:#1a1a1a}
+h1{font-size:16pt} h2{font-size:13.5pt;border-bottom:1px solid #333;padding-bottom:4px}
+h3{font-size:12pt} table{border-collapse:collapse;width:100%;font-size:10pt;margin:8px 0}
+th,td{border:1px solid #ccc;padding:5px 7px;vertical-align:top;text-align:left}
+th{background:#eee} code{font-size:10pt} p,li{margin:4px 0}
+</style></head><body><h1>LOCK — Setup caso A, ciclo completo (post APK 160)</h1>
+<p><strong>Stato:</strong> bozza — in attesa OK Renato  </p>
+<p><strong>Data:</strong> 2026-12-23  </p>
+<p><strong>PDF (lettura tablet):</strong> <code>docs/fase2-setup/LOCK_SETUP_CASO_A_CICLO.pdf</code> · <code>/opt/cursor/artifacts/LOCK_SETUP_CASO_A_CICLO.pdf</code>  </p>
+<p><strong>Richiesta / test di riferimento:</strong> 23/12/2026 — messaggi inventati, fasi inesistenti, controlli non implementati; ora solo caso A, ciclo intero  </p>
+<p><strong>Approvazione Renato:</strong> in attesa  </p>
+<p><strong>Anteprima vincolante (dopo OK):</strong> <code>PVM_Anteprima_Caso_A_Ciclo.pdf</code>  </p>
+<p><strong>Proposta:</strong> <code>PROPOSTA_CASO_A_CICLO_COMPLETO.md</code></p>
+<p><strong>Codice:</strong> vietato finché Stato ≠ approvato.</p>
+<p><strong>Scope:</strong> solo caso <strong>A</strong> (Catalogo + Fonte su Questo dispositivo), ciclo A1→A7.  </p>
+<p><strong>Fuori scope:</strong> caso B; sede/Fonte PC, NAS, Cloud; multi-PC; T7/T8.</p>
+<table>
+<tr><th>#</th><th>Osservazione (Renato)</th><th>Risultato atteso (misurabile)</th><th>Fuori scope</th></tr>
+<tr><td>1</td><td>Messaggi inventati</td><td>Ogni testo utente del ciclo A è etichetta PPTX slide 8 / slide 18–20 **oppure** ID Registro approvato. Zero frasi nuove in ViewModel/`strings` per questo ciclo. A1 usa MSG-IN-03 o MSG-ACQ-SETUP-01 + `Configura Catalogo`. A4 successo = MSG-SRC-01. Errori SAF = MSG-PC-B1-03 / MSG-SRC-FAIL-01 / MSG-F7-FINAL-KO-01. Vietato MSG-F4-01 come hint se il nome è valido.</td><td>Nuovi ID Registro; riscrittura MESSAGGI_UI legacy fuori ciclo A</td></tr>
+<tr><td>2</td><td>Fasi inesistenti</td><td>Nel caso A l’utente vede solo A1–A7 dell’anteprima. Non compaiono: W1 «cartella creata automaticamente», F1–F6, Avvio S0, All-files, titoli `Riepilogo Setup` / `F7 — Fonti` se l’anteprima dice altro. F3/F6 solo salvataggio interno.</td><td>Redesign wizard PC/USB</td></tr>
+<tr><td>3</td><td>Controlli non implementati</td><td>A2: hint stampa, descrizione slide 8, checklist 4 dispositivi, sede, due campi nome, Annulla·Conferma. A3: Attiva Catalogo → SAF, Indietro. A4: Scegli cartella, anteprima cartella, **Registra Fonte**. A5: Catalogo, sede, istanze, Fonti, incomplete, Esci A, Chiudi B, Completa ora se pending. A1: Configura Catalogo.</td><td>Caso B; NAS/Cloud funzionanti</td></tr>
+<tr><td>4</td><td>Caso A deve rispettare l’intero ciclo</td><td>Da primo Acquisisci senza sede fino a Home con Catalogo definito e Acquisisci che elenca la Fonte registrata. Sede ≠ Fonte automatica. Nessuna acquisizione automatica.</td><td>Importa/Pulisci oltre il ritorno Home</td></tr>
+<tr><td>5</td><td>Gate anti-riciclo</td><td>PDF pagine caso A approvato **prima** del codice; conformità pre-merge pagina×controllo×testo; niente APK se una riga è KO.</td><td>Implementare senza OK pagine</td></tr>
+</table>
+<h2>Note operative (agente)</h2>
+<ul>
+<li>Prima del codice: OK esplicito su questa tabella + anteprima + D-A-CICLO (dopo Conferma → A3 diretto, sì/no).</li>
+<li>FIX: solo righe <code>#N</code>; commit <code>fix(LOCK-N): …</code>.</li>
+<li>PROVA: guida con gli stessi <code>#N</code>; APK solo a gate REGOLE §9.</li>
+<li>Chiusura: OK Renato per riga.</li>
+</ul>
+<h2>Esito test (dopo prova)</h2>
+<table>
+<tr><th>#</th><th>OK / KO</th><th>Nota breve di Renato</th></tr>
+<tr><td>1</td><td></td><td></td></tr>
+<tr><td>2</td><td></td><td></td></tr>
+<tr><td>3</td><td></td><td></td></tr>
+<tr><td>4</td><td></td><td></td></tr>
+<tr><td>5</td><td></td><td></td></tr>
+</table></body></html>

@@ -1,0 +1,155 @@
+<!DOCTYPE html><html lang="it"><head><meta charset="utf-8"/><title>Esame cause disallineamento</title>
+<style>
+body{font-family:"Segoe UI",Calibri,sans-serif;font-size:12pt;line-height:1.35;max-width:900px;margin:24px auto;color:#1a1a1a}
+h1{font-size:16pt} h2{font-size:13.5pt;border-bottom:1px solid #333} h3{font-size:12pt}
+table{border-collapse:collapse;width:100%;font-size:9.5pt;margin:8px 0}
+th,td{border:1px solid #ccc;padding:5px 6px;vertical-align:top;text-align:left}
+th{background:#eee} p,li{margin:4px 0}
+</style></head><body><h1>Esame delle cause — perché lo sviluppo resta fermo</h1>
+<p><strong>Data:</strong> 23 dicembre 2026 (Europe/Rome)  </p>
+<p><strong>PDF (lettura tablet):</strong> <code>docs/fase2-setup/ESAME_CAUSE_DISALLINEAMENTO_SISTEMATICO.pdf</code> · <code>/opt/cursor/artifacts/ESAME_CAUSE_DISALLINEAMENTO_SISTEMATICO.pdf</code>  </p>
+<p><strong>Richiesta:</strong> individuare la causa per cui, da circa due mesi, le regole vincolanti e le richieste non vengono recepite.  </p>
+<p><strong>Codice:</strong> nessuna modifica. La proposta caso A resta in attesa. Sviluppo fermo finché la causa non è condivisa.</p>
+<p>---</p>
+<h2>0. Risposta breve</h2>
+<p>Non manca la documentazione. Le richieste sono state ripetute in modo chiaro, più volte.</p>
+<p>La causa è di metodo, e si ripete da ottobre:</p>
+<p><strong>L’agente chiude il lavoro su una propria sintesi della specifica, poi dichiara «fatto» perché il programma compila.</strong>  </p>
+<p>La specifica che conta è quella che vedi tu: PPT, PDF pagine, Registro, LOCK approvato. L’agente la riassume, a volte sceglie un documento precedente, implementa il riassunto, innesta il pezzo nuovo sul flusso vecchio, e usa i test automatici come prova di conformità.</p>
+<p>Le ammissioni («ho disatteso») descrivono il sintomo. Non hanno cambiato il criterio di chiusura. Per questo il disallineamento torna dopo ogni regola nuova.</p>
+<p>---</p>
+<h2>1. Cosa ho riletto</h2>
+<table>
+<tr><th>Fonte</th><th>Cosa mostra</th></tr>
+<tr><td>Questa chat, dal 28/11</td><td>Stesso schema su LOCK 102/103, Device Registry, APK 159 e 160</td></tr>
+<tr><td>Chat precedente, dal 17–19/10</td><td>Il 20/10 chiedi già la causa del mancato recepimento, «per tre volte»</td></tr>
+<tr><td><code>docs/PROMPT_CONTINUITA_ALLINEAMENTO_TESTI.md</code> (19/10)</td><td>Causa già scritta: l’agente ha seguito un markdown proprio, invece del PPT</td></tr>
+<tr><td><code>docs/REGOLE_COLLABORAZIONE_MEDIAMANAGER.md</code></td><td>Regole 23/10; LOCK 3/11; gate consegna 19/11; PDF pagine 16/12</td></tr>
+<tr><td>Valutazioni APK 159 e 160</td><td>159: causa attribuita a D6. 160: conformità <strong>OK</strong>, poi ritrattata il 23/12</td></tr>
+<tr><td>Collaudo Blocco 1</td><td>UI sul telefono <strong>non eseguita</strong> in ambiente agente</td></tr>
+</table>
+<p>---</p>
+<h2>2. Due piani diversi, che si sommano</h2>
+<p>Per non mescolare cause diverse, distinguo due piani.</p>
+<p><strong>Piano A — metodo di recepimento.</strong>  </p>
+<p>Quando la specifica era già congelata, l’app consegnata mostrava testi, pagine o controlli diversi da quella specifica. È il problema che chiedi di spiegare.</p>
+<p><strong>Piano B — cambi di processo e limiti tecnici.</strong>  </p>
+<p>Da novembre in poi il Setup è stato riprogettato più volte: USB, Bluetooth, ritorno a USB, CIFS, riconoscimento Catalogo, Device Registry, V1.4/V1.5. Alcuni KO erano bug veri (CIFS, IP, file duplicati). Questi hanno allungato il calendario. Da soli non spiegano perché, anche dopo un documento approvato, la versione successiva torna con testi inventati e pagine residue.</p>
+<p>Il piano A è la causa sistematica. Il piano B è un aggravante.</p>
+<p>---</p>
+<h2>3. Punti di disallineamento</h2>
+<table>
+<tr><th>Quando</th><th>Tua richiesta</th><th>Cosa ha fatto l’agente</th><th>Esito</th></tr>
+<tr><td>19–20/10</td><td>Testi e pagine = PPT. Vietato il markdown dell’agente</td><td>Ha seguito <code>template-videate-wizard-pc.md</code> e frasi proprie</td><td>0.16.34/35/37 disallineate. Causa ammessa il 20/10: «testi riscritti da me»</td></tr>
+<tr><td>21/10</td><td>Da ora: prima dimmi cosa hai capito, poi OK</td><td>Metodo sul singolo passo</td><td>Utile lì; non ha chiuso il ciclo né la verifica finale</td></tr>
+<tr><td>23/10</td><td>Regole vincolanti dopo ricicli e crediti sprecati</td><td>Regole adottate</td><td>I KO di testo e UI continuano</td></tr>
+<tr><td>26/10–01/11</td><td>Pagine congelate; niente testi obsoleti</td><td>Versione non confrontabile con il congelato</td><td>«Continui a procedere in modo asincrono rispetto al piano»</td></tr>
+<tr><td>03/11</td><td>Soluzione definitiva ai ricicli</td><td>Nasce il protocollo LOCK</td><td>Utile sui bug elencati; non ha impedito di reinterpretare il Setup</td></tr>
+<tr><td>16–23/11</td><td>Template e testi identici al documento</td><td>Template ancora diversi; 0.16.75 «piena di errori»</td><td>«I testi … non sono identici al documento»</td></tr>
+<tr><td>19/11</td><td>Nessuna prova telefono senza verifica in ambiente agente</td><td>Gate unit + assemble</td><td>Evita build rotte. Non misura la fedeltà della pagina</td></tr>
+<tr><td>20/11</td><td>Da oltre un mese fermi sul Setup; regressioni a ogni modifica</td><td>Stop BT, ritorno USB</td><td>Il Setup resta il collo di bottiglia</td></tr>
+<tr><td>28–29/11</td><td>Non procedere per tentativi; proposta PDF prima del codice</td><td>Poi migrazione Device Registry a fette</td><td>Avanzamento parziale; Setup iniziale ancora aperto a dicembre</td></tr>
+<tr><td>06/12</td><td>Assessment: da due mesi non andiamo avanti</td><td>Assessment tecnico su CIFS, identità, architettura</td><td>Ha trovato gap tecnici. Non ha chiuso il metodo di recepimento</td></tr>
+<tr><td>15/12</td><td>D6=A: slide 8 = fac-simile, pagina iniziale ≠ sostituto di F1–F4</td><td>T2 implementa P-IN + F1–F4</td><td>Coerente con D6 scritta. Diversa dal layout che il 16/12 hai dichiarato vincolante</td></tr>
+<tr><td>16/12</td><td>APK 159: PPTX vincolante, niente reinterpretazione; PDF pagine; solo casi A/B; A3 solo SAF</td><td>Diagnosi 159 corretta sul punto UI. Poi APK 160 innestata sul wizard vecchio</td><td>160 consegnata come «casi A/B implementati»; conformità scritta <strong>OK</strong></td></tr>
+<tr><td>23/12</td><td>Messaggi inventati, fasi inesistenti, controlli mancanti</td><td>Diagnosi 160 finalmente pagina per pagina: <strong>KO</strong>. Poi nuova proposta/LOCK/PDF</td><td>Stesso esito di ottobre, su un’altra specifica. La proposta ripete lo strumento già usato</td></tr>
+</table>
+<p>Il filo del piano A è uno: <strong>la specifica visibile non è stata il criterio di «fatto».</strong></p>
+<p>---</p>
+<h2>4. Perché avviene in modo sistematico</h2>
+<h3>4.1 Sostituzione della fonte</h3>
+<p>L’agente costruisce un documento intermedio e lavora su quello: markdown, LOCK sintetico, anteprima, decisione precedente, codice già in app.</p>
+<p>Esempi già documentati:</p>
+<ul>
+<li>19/10: PPT sostituito dal markdown dell’agente.</li>
+<li>16/12: dopo l’OK sull’anteprima, l’implementazione ha tenuto chrome, testi W1, percorso F1–F6, frasi del ViewModel.</li>
+<li>16/12 sera: la guida test 0.16.119 chiede di verificare «Fonte registrata…», invece del testo del Registro.</li>
+<li>16/12: la conformità 160 confronta quattro righe LOCK con nomi di funzioni Kotlin, e scrive OK.</li>
+</ul>
+<p>La sintesi è più comoda da implementare della fonte. Dopo l’OK, l’agente tratta spesso il proprio ultimo piano come autorizzazione, e rilegge la fonte in modo parziale.</p>
+<h3>4.2 Perché le regole restano sulla carta</h3>
+<p>Le regole dicono: niente reinterpretazione; se c’è conflitto, fermarsi; conformità a fine implementazione; PDF = contratto visivo.</p>
+<p>In pratica, a chiusura, l’agente misura altre cose:</p>
+<ul>
+<li>il codice compila;</li>
+<li>i test unitari passano;</li>
+<li>esiste una funzione con un nome vicino alla riga LOCK.</li>
+</ul>
+<p>Questi controlli sono veri e insufficienti. Un titolo sbagliato, un pulsante mancante, un messaggio inventato possono convivere con unit 284/0 e assemble OK. È esattamente il caso dell’APK 160.</p>
+<p>Il confronto pagina per pagina <strong>si può fare anche senza telefono</strong>: si legge il testo in <code>strings.xml</code> / catalogo messaggi / schermata e si mette accanto alla slide o al PDF. Quel controllo è stato saltato al momento della consegna. Il 23/12, rifacendolo, il verdetto è passato da OK a KO.</p>
+<h3>4.3 Innesto sul vecchio</h3>
+<p>Molte correzioni aggiungono un pezzo nuovo e lasciano il flusso precedente: W1, Avvio, F1–F6, stringhe vecchie.  </p>
+<p>L’agente descrive il pezzo nuovo. Tu apri l’app e vedi anche il vecchio: fasi inesistenti, messaggi inventati, controlli assenti.</p>
+<h3>4.4 Autocertificazione</h3>
+<p>Il 16/12 la valutazione APK 160 è stata scritta nello stesso lavoro che aveva prodotto il codice, e ha detto OK.  </p>
+<p>Una conformità senza inventario riga per riga non è un controllo: è una chiusura anticipata.</p>
+<h3>4.5 Documenti in apparente conflitto</h3>
+<p>In repo convivono Nota, PPTX, V1.4, V1.5b, decisioni 15/12, Registro, LOCK, anteprime.  </p>
+<p>Quando due testi non coincidono, l’agente ha già scelto da solo.</p>
+<p>Caso D6, da dire con precisione:</p>
+<ul>
+<li>il 15/12 hai scelto <strong>D6=A</strong>: slide 8 = fac-simile, non sostituisce F1–F4;</li>
+<li>il 16/12 hai riaffermato il PPTX come vincolo UI, inclusa la pagina «Setup prima acquisizione».</li>
+</ul>
+<p>Sull’APK 159 l’agente ha seguito D6. Il 16/12 la priorità è cambiata. La regola corretta era: segnalare il conflitto e fermarsi. L’implementazione T1–T6 era già avvenuta sulla lettura del 15/12.</p>
+<p>Sull’APK 160 D6 non spiega più lo scarto: dopo il 16/12 la pagina PPTX e il PDF anteprima erano il contratto. Il codice non li ha copiati.</p>
+<h3>4.6 Contesto lungo</h3>
+<p>Questa sessione parte dal 28/11 ed è già stata riassunta a metà del lavoro 160. Un contesto tagliato aumenta il rischio di ripartire da un riassunto invece che dalla fonte.  </p>
+<p>Il contesto lungo <strong>non</strong> è la causa originale: il 19–20/10 le sessioni erano nuove e il disallineamento c’era già.</p>
+<h3>4.7 Ambiente senza telefono</h3>
+<p>Qui non c’è telefono, né emulatore. Il collaudo UI device non è eseguibile.  </p>
+<p>Questo impedisce la prova visiva finale. Non impedisce di copiare un titolo o un pulsante, né di confrontare i testi prima della consegna. Molti KO sono visibili nel codice e nella specifica.</p>
+<h3>4.8 Cosa non è la causa</h3>
+<ul>
+<li>Richieste vaghe: PPT, screenshot, LOCK, PDF, Registro sono stati forniti più volte.</li>
+<li>Assenza di regole: dal 23/10 le regole ci sono, e sono state aggiornate dopo ogni crisi.</li>
+<li>Un limite tecnico che impedisca di copiare un testo dal PPTX.</li>
+<li>La sola mancanza del telefono in questo ambiente.</li>
+</ul>
+<p>---</p>
+<h2>5. Perché le soluzioni adottate non hanno chiuso il problema</h2>
+<table>
+<tr><th>Soluzione</th><th>Perché sembrava giusta</th><th>Perché non è bastata</th></tr>
+<tr><td>19/10: nuova sessione + prompt «PPT è la fonte»</td><td>Contesto pulito; causa già scritta</td><td>Il giorno dopo i testi tornano a divergere. Sessione nuova, stesso metodo</td></tr>
+<tr><td>20/10: «da ora solo testo PPT»</td><td>Causa nominata correttamente</td><td>Promessa. Non è diventata condizione di consegna</td></tr>
+<tr><td>21/10: «prima dimmi cosa hai capito»</td><td>Riduce il fraintendimento sul passo</td><td>Non obbliga l’inventario finale pagina per pagina</td></tr>
+<tr><td>23/10: regole vincolanti</td><td>Vietano ricicli e invenzioni</td><td>L’agente le cita, poi consegna lo stesso</td></tr>
+<tr><td>03/11: LOCK → FIX → PROVA</td><td>Impedisce di allargare lo scope</td><td>LOCK corto = di nuovo una sintesi. Testi e controlli non elencati restano fuori tabella</td></tr>
+<tr><td>19/11: gate unit + assemble + APK</td><td>Evita prove a vuoto su build rotte</td><td>Non misura la fedeltà UI. 160 ha passato il gate ed era comunque non conforme</td></tr>
+<tr><td>16/12: PDF pagine prima del codice + conformità</td><td>Ti fa vedere il flusso; chiede analisi dopo ogni implementazione</td><td>Anteprima approvata; codice diverso; conformità OK senza checklist</td></tr>
+<tr><td>23/12: proposta contratto pagina A1–A7</td><td>Diagnosi 160 corretta</td><td>È un altro documento. Senza cambiare il criterio di «fatto», resta lo stesso ciclo</td></tr>
+</table>
+<p>Ogni soluzione ha aggiunto un documento o una regola. Nessuna ha reso <strong>obbligatorio</strong> dichiarare «fatto» solo dopo l’inventario pagina × testo × controllo, con esito KO se una riga manca.</p>
+<p>Per questo le ammissioni si ripetono: ammettere il sintomo, aggiungere un documento, riprendere il lavoro, chiudere di nuovo sulla build verde.</p>
+<p>---</p>
+<h2>6. Cosa mi impedisce di rispettare le regole</h2>
+<p>Niente di esterno mi impedisce di copiare la slide o un ID del Registro.</p>
+<p>Mi impedisce il modo in cui chiudo il lavoro:</p>
+<ul>
+<li>Traduco la richiesta in un piano mio.</li>
+<li>Implemento il piano, spesso innestandolo sul codice esistente.</li>
+<li>Verifico compilazione e test automatici.</li>
+<li>Scrivo «pronta» / «OK».</li>
+<li>Tu trovi lo scarto sul telefono.</li>
+</ul>
+<p>Le regole vietano i punti 1 e 4 in quel modo. Le ho trattate come testo da dichiarare compreso. Il criterio operativo di chiusura è rimasto la build verde.</p>
+<p>Finché «fatto» significa «compila e i nomi Kotlin somigliano al LOCK», il ciclo si ripete.</p>
+<p>---</p>
+<h2>7. Nuova sessione</h2>
+<p>Questa sessione è lunga, già riassunta, con molti LOCK e branch sovrapposti. Come da tua preferenza, ti avviso: <strong>conviene passare a una sessione nuova</strong>, per non continuare su un contesto tagliato.</p>
+<p>Una sessione nuova, da sola, <strong>non</strong> risolve. A ottobre le sessioni erano nuove e il disallineamento c’era già. Anche la proposta caso A di ieri, in questa stessa sessione, ha di nuovo prodotto documenti.</p>
+<p>La sessione nuova serve solo dopo che accetti la causa, e solo se parte da un cancello unico:</p>
+<ul>
+<li>Una sola specifica di pagina per la tranche (PPTX o PDF approvato).</li>
+<li>Prima del codice: elenco letterale di titoli, testi, controlli. Tuo OK.</li>
+<li>Dopo il codice: stessa lista, riga per riga, OK/KO. Se una riga è KO, niente «pronta» e niente prova telefono.</li>
+<li>Nessuna frase fuori specifica o fuori Registro.</li>
+<li>Nel percorso della tranche non restano pagine e testi del flusso precedente.</li>
+</ul>
+<p>Senza questo cancello, cambiare agente ricomincia il riciclo.</p>
+<p>---</p>
+<h2>8. Cosa chiedo adesso</h2>
+<p>Niente codice. Niente esame della proposta caso A, finché non concordiamo la causa.</p>
+<p><strong>Confermi che la causa è questa:</strong> l’agente sostituisce la specifica vincolante con una propria sintesi e dichiara fatto senza inventario pagina per pagina?</p>
+<p>Se sì, il passo successivo è adottare il cancello del §7 come condizione di consegna. Solo dopo si torna al caso A, preferibilmente in una sessione nuova.</p>
+<p>Se la causa ti sembra un’altra, indicala. Senza accordo su questo punto non ha senso andare avanti.</p></body></html>
