@@ -1,0 +1,49 @@
+<!DOCTYPE html><html lang="it"><head><meta charset="utf-8"/><title>Prompt continuita cancello inventario</title>
+<style>
+body{font-family:"Segoe UI",Calibri,sans-serif;font-size:12pt;line-height:1.35;max-width:900px;margin:24px auto;color:#1a1a1a}
+h1{font-size:16pt} h2{font-size:13.5pt;border-bottom:1px solid #333} h3{font-size:12pt}
+table{border-collapse:collapse;width:100%;font-size:9.5pt;margin:8px 0}
+th,td{border:1px solid #ccc;padding:5px 6px;vertical-align:top;text-align:left}
+th{background:#eee} p,li{margin:4px 0}
+code{font-size:10.5pt}
+</style></head><body><h1>Prompt di continuità — cancello inventario pagina</h1>
+<p><strong>Data:</strong> 23 dicembre 2026 (Europe/Rome)  </p>
+<p><strong>Uso:</strong> primo messaggio di una <strong>nuova</strong> sessione, un solo agente.  </p>
+<p><strong>PDF (lettura tablet):</strong> <code>docs/PROMPT_CONTINUITA_CANCELLO_INVENTARIO.pdf</code> · <code>/opt/cursor/artifacts/PROMPT_CONTINUITA_CANCELLO_INVENTARIO.pdf</code></p>
+<p>Incolla questo intero documento come primo messaggio. Non spezzare in più agenti.</p>
+<h2>Perché si apre una sessione nuova</h2>
+<p>La sessione precedente è lunga e già riassunta.  </p>
+<p>La causa del fermo, confermata da Renato il 23/12/2026: l’agente sostituisce la specifica vincolante con una propria sintesi e dichiara fatto senza inventario pagina per pagina.</p>
+<p>Una sessione nuova, da sola, non basta. Vale solo con il cancello sotto.</p>
+<h2>Regole da leggere per prime</h2>
+<ol>
+<li><code>AGENTS.md</code></li>
+<li><code>docs/REGOLE_COLLABORAZIONE_MEDIAMANAGER.md</code> — in particolare <strong>§4bis, §9, §11, §12</strong></li>
+<li><code>docs/INVENTARIO_PAGINA_TEMPLATE.md</code></li>
+<li><code>docs/fase2-setup/ESAME_CAUSE_DISALLINEAMENTO_SISTEMATICO.md</code></li>
+</ul>
+<h2>Cancello (obbligatorio)</h2>
+<ol>
+<li>Una sola specifica di pagina per la tranche (PPTX o PDF approvato).</li>
+<li>Prima del codice: inventario letterale di titoli, testi, controlli. Codice solo dopo OK di Renato.</li>
+<li>Dopo il codice: stessa lista, riga per riga, OK/KO.</li>
+<li>Se una riga è KO: niente «pronta», niente APK, niente prova telefono.</li>
+<li>Nessuna frase fuori specifica o fuori Registro.</li>
+<li>Nel percorso della tranche non restano pagine o testi del flusso precedente.</li>
+<li>Unit test e assemble restano obbligatori. Da soli non autorizzano la consegna.</li>
+</ul>
+<h2>Stato prodotto (23/12/2026)</h2>
+<ul>
+<li>App: MediaManager. Candidato non conforme: <strong>0.16.119-preview / versionCode 160</strong> (casi A/B). Conformità del 16/12 dichiarata OK: <strong>ritrattata</strong>, verdetto KO.</li>
+<li>Scope aperto: <strong>solo caso A</strong>, ciclo intero (primo Acquisisci → Setup prima acquisizione → sede SAF → registra Fonte locale → riepilogo → Acquisisci → Home).</li>
+<li>Codice APK 160: branch <code>cursor/fix-setup-casi-ab-saf-9753</code>.</li>
+<li>Proposta / anteprima / LOCK caso A già scritti su <code>cursor/proposta-caso-a-ciclo-9753</code>. <strong>Non implementarli</strong> finché Renato non riapre quel riesame e non approva inventario + pagine.</li>
+<li>Vietato dichiarare fatto sulla sola build verde.</li>
+</ul>
+<h2>Primo compito della nuova sessione</h2>
+<p>Nessun codice. Nessuna APK.</p>
+<ol>
+<li>Confermare di aver letto regole §12 e causa.</li>
+<li>Attendere che Renato dica se riesaminare le pagine del caso A.</li>
+<li>Se autorizza il riesame: inventario <code>docs/INVENTARIO_SETUP_CASO_A.md</code> dalla specifica approvata, PDF tablet, poi stop fino all’OK.</li>
+</ul></body></html>

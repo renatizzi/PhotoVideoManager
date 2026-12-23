@@ -1,9 +1,10 @@
 # Regole vincolanti di collaborazione e sviluppo — MediaManager
 
 **Stato:** vincolanti e permanenti  
-**Data adozione:** 23/10/2026 (aggiornamento §11 Protocollo LOCK: 3/11/2026; §4bis anteprima PDF pagine: 16/12/2026)  
+**Data adozione:** 23/10/2026 (aggiornamento §11 Protocollo LOCK: 3/11/2026; §4bis anteprima PDF pagine: 16/12/2026; §12 cancello inventario pagina: 23/12/2026)  
 **Applicazione:** tutte le sessioni presenti e future (Cursor Cloud / Composer / agenti).  
-**Riferimento di avvio sessione:** anche `AGENTS.md` (radice del repository).
+**Riferimento di avvio sessione:** anche `AGENTS.md` (radice del repository).  
+**PDF (lettura tablet):** `docs/REGOLE_COLLABORAZIONE_MEDIAMANAGER.pdf` · `/opt/cursor/artifacts/REGOLE_COLLABORAZIONE_MEDIAMANAGER.pdf`
 
 Queste disposizioni riducono ripetizioni, interpretazioni errate e consumo di lavoro inutile. Hanno carattere vincolante e vanno **applicate**, non solo dichiarate comprese.
 
@@ -48,7 +49,8 @@ Se la richiesta è chiara e coerente: procedere senza conferme superflue.
 Verifica interna (non una lunga conversazione) su: richiesta e risultato atteso; requisiti e decisioni; piano e posizione dell’attività; documentazione ufficiale e piattaforme/librerie; codice esistente e ciò che deve restare invariato; istruzioni contingenti; rischi di regressione.
 
 Evidenziare a Renato solo i punti che richiedono una sua decisione. Altrimenti procedere.  
-A fine implementazione: verifica in ambiente di sviluppo (coerenza requisiti, no regressioni ragionevoli) **e** analisi di conformità ai requisiti/vincoli forniti (anti-reinterpretazione).
+A fine implementazione: verifica in ambiente di sviluppo (coerenza requisiti, no regressioni ragionevoli) **e** analisi di conformità ai requisiti/vincoli forniti (anti-reinterpretazione).  
+Per schermate, testi o sequenza operativa vale anche il **§12**: la conformità è l’inventario riga per riga, non un riassunto.
 
 ## 4bis. Anteprima PDF delle pagine (obbligatoria prima del codice UI/flusso) — 16/12/2026
 
@@ -57,7 +59,8 @@ Per evitare ricicli e disallineamenti UI, **ogni implementazione** che cambia sc
 1. PDF in `docs/` **e** copia in `/opt/cursor/artifacts/` (come §10bis).  
 2. Il PDF è il contratto visivo della tranche: niente codice finché Renato non conferma le pagine (o corregge testi/ordine).  
 3. Dopo OK: implementazione fedele al PDF + requisiti già approvati; niente reinterpretazioni.  
-4. Scope ristretto ai casi esplicitamente autorizzati per quella tranche (es. Setup casi A/B); gli altri casi restano fuori finché Renato non li condivide.
+4. Scope ristretto ai casi esplicitamente autorizzati per quella tranche (es. Setup casi A/B); gli altri casi restano fuori finché Renato non li condivide.  
+5. Prima e dopo il codice vale il **§12**: inventario letterale pagina × testo × controllo. Il PDF da solo non autorizza la consegna.
 
 ## 5. Sviluppo unitario — senza frammentare i test sul telefono
 
@@ -103,7 +106,8 @@ Vietato chiedere a Renato installazione o prova sul telefono se manca anche uno 
 2. Compilazione interna OK: unit test pertinenti **e** `:app:assembleDebug`.
 3. APK pronto in `/opt/cursor/artifacts/` **oppure** artifact CI «Consegna APK».
 4. Controlli/simulazioni possibili in ambiente agente (asset, script, parse/import, overwrite, rete se pertinente) **prima** del telefono; non chiedere «riprova e spera».
-5. Conferma esplicita in chat che i gate 1–4 sono verdi; solo allora proporre la prova telefono.
+5. Conferma esplicita in chat che i gate 1–4 e, se applicabile, il gate 6 sono verdi.  
+6. Per ogni tranche che tocca schermate, testi o sequenza: inventario **§12** tutto **OK**. Unit test e `assembleDebug` verdi, da soli, **non** autorizzano APK né prova telefono.
 
 Se `consegna-telefono.bat` fallisce: chiedere **solo** il file `build-consegna.log` (o le righe `FAILED` / `e:`), non un nuovo ciclo di ipotesi senza log.
 
@@ -115,10 +119,13 @@ Dopo un KO telefono sullo **stesso** difetto: non rilasciare un’altra build «
 |---|---|
 | `AGENTS.md` | Ingresso obbligatorio per agenti Cursor |
 | `docs/PROMPT_CONTINUITA_AGENTE.md` | Handoff / piano; punta a queste regole |
+| `docs/PROMPT_CONTINUITA_CANCELLO_INVENTARIO.md` | Primo messaggio della sessione nuova dopo il 23/12/2026 |
 | `docs/PVM_Nota_Integrata.md` | Requisiti e decisioni di prodotto |
 | `docs/BACKLOG_WIZARD_UX.md` | Backlog Setup Catalogo / Acquisisci |
 | `docs/TERMINOLOGIA_UI.md` | Terminologia UI |
 | `docs/LOCK_TEMPLATE.md` | Modello obbligatorio protocollo LOCK (§11) |
+| `docs/INVENTARIO_PAGINA_TEMPLATE.md` | Modello obbligatorio inventario pagina (§12) |
+| `docs/fase2-setup/ESAME_CAUSE_DISALLINEAMENTO_SISTEMATICO.md` | Causa confermata 23/12/2026: sintesi al posto della specifica; chiusura su build verde |
 | `consegna-telefono.bat` | Unico percorso PC → APK di prova |
 
 ## 10bis. PDF per lettura su tablet (permanente)
@@ -170,8 +177,76 @@ Se la richiesta contiene un elenco numerato di bug / disallineamenti / osservazi
   1. compilazione e test automatici pertinenti OK;
   2. ogni riga del LOCK ha criterio OK/KO nella guida;
   3. la guida **non** introduce punti extra fuori LOCK.
-- Vale anche il §9 (gate consegna). Dopo KO telefono sullo stesso `#N`: niente build di speranza; solo ripresa di `#N`.
+- Vale anche il §9 (gate consegna) e, per UI/testi/flusso, il **§12** (inventario pagina). Dopo KO telefono sullo stesso `#N`: niente build di speranza; solo ripresa di `#N`.
 
 ### 11.5 Chiusura
 
 Il LOCK si considera chiuso quando Renato conferma OK su tutte le righe (o indica esplicitamente quali restano aperte). Solo allora si possono aprire nuovi punti o un nuovo LOCK.
+
+## 12. Cancello inventario pagina (condizione di consegna) — 23/12/2026
+
+**Causa confermata da Renato il 23/12/2026:** l’agente sostituisce la specifica vincolante con una propria sintesi e dichiara «fatto» senza inventario pagina per pagina.  
+Questo paragrafo rende quel controllo **obbligatorio**. Dichiararlo compreso non basta.
+
+Vale per ogni tranche che cambia schermate, testi, controlli o sequenza operativa (Setup, Acquisisci, wizard, Home, guide in-app, messaggi).
+
+### 12.1 Una sola specifica
+
+Per la tranche esiste **una** specifica di pagina: PPTX o PDF già approvato da Renato, più Registro messaggi e terminologia già approvati.
+
+- LOCK, markdown, riassunto in chat, codice già in app **non** sostituiscono quella specifica.
+- Se due documenti non coincidono e la scelta cambia il risultato: **fermarsi e chiedere**. Vietato scegliere da soli.
+
+### 12.2 Inventario prima del codice
+
+Prima di modificare il codice, l’agente scrive `docs/INVENTARIO_<tranche>.md` dal modello `docs/INVENTARIO_PAGINA_TEMPLATE.md`.
+
+Ogni riga contiene, in forma letterale:
+
+- pagina;
+- titolo, testo o controllo;
+- fonte (slide / PDF / ID Registro);
+- testo o controllo atteso, copiato dalla fonte.
+
+Codice solo dopo **OK esplicito** di Renato su quell’inventario (insieme al PDF pagine del §4bis, se la tranche cambia UI).
+
+### 12.3 Inventario dopo il codice
+
+Dopo il codice, la **stessa** lista, riga per riga:
+
+- cosa risulta in app (testo o controllo effettivamente presente);
+- **OK** oppure **KO**.
+
+Il confronto si fa anche senza telefono: si leggono stringhe, catalogo messaggi e schermate, e si mettono accanto alla fonte.
+
+### 12.4 KO = consegna vietata
+
+Se anche una sola riga è **KO**:
+
+- vietato scrivere «pronta», «OK», «conforme», «allineata»;
+- vietato consegnare APK da provare;
+- vietato chiedere installazione o test sul telefono.
+
+Si corregge e si rifà l’inventario. Poi, solo se tutte le righe sono OK, valgono anche i gate del §9.
+
+### 12.5 Testi ammessi
+
+Nessuna frase in UI, guida di prova o messaggio se non è nella specifica della tranche o nel Registro approvato.  
+Vietato inventare, condensare o «migliorare» i testi.
+
+### 12.6 Niente residui del flusso precedente
+
+Nel percorso della tranche non restano pagine, titoli, pulsanti o testi del flusso precedente che la specifica ha sostituito.  
+Se un residuo è visibile, la riga corrispondente è **KO**.
+
+### 12.7 Build verde non è conformità
+
+Unit test pertinenti e `:app:assembleDebug` restano obbligatori (§9).  
+Da soli non dimostrano che titoli, testi e controlli coincidono con la specifica.  
+Una valutazione di conformità senza inventario riga per riga è **non valida**.
+
+### 12.8 Rapporto con LOCK e PDF
+
+- §4bis resta: PDF pagine prima del codice UI.
+- §11 resta: LOCK su elenco di bug; fuori tabella = blocco.
+- §12 si aggiunge: anche con PDF approvato e LOCK chiuso sulla carta, la consegna UI richiede inventario tutto OK.
