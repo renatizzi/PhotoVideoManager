@@ -1,6 +1,7 @@
 # Inventario pagina — Setup caso A
 
-**Stato:** in attesa OK Renato  
+**Stato:** approvato  
+**Approvazione Renato:** 24/12/2026 — OK inventario  
 **Data:** 2026-12-24  
 **Specifica unica della tranche:** PPTX `docs/reference/Revisione_Setup_Iniziale_integrata_V1.5_336c.pptx` (slide 8 e slide 17–20) + correzioni e testi convalidati da Renato il 24/12/2026  
 **Registro / terminologia:** Registro V1.5b approvato il 15/12/2026, solo per le righe non riscritte; per il caso A i testi riscritti da Renato il 24/12/2026 sostituiscono il Registro. `docs/TERMINOLOGIA_UI.md`  
@@ -10,7 +11,7 @@ Ciclo: primo Acquisisci senza Catalogo → pagina slide 8 → Attiva Catalogo �
 
 Una riga = un titolo, un testo o un controllo visibile. Colonne **In app** e **OK/KO** vuote fino al codice.
 
-REGOLE §12: senza OK su questo inventario non si scrive codice.
+REGOLE §12: inventario approvato. Codice solo dopo OK di Renato anche sul PDF pagine (§4bis).
 
 ## Inventario
 
@@ -110,7 +111,7 @@ REGOLE §12: senza OK su questo inventario non si scrive codice.
 
 ## Note operative (agente)
 
-- Prima del codice: colonne fino ad **Atteso**. Stato `in attesa OK Renato`.
-- Dopo OK: implementare solo queste righe.
+- Inventario approvato il 24/12/2026. Colonne fino ad **Atteso** restano il contratto.
+- Codice solo dopo OK anche sul PDF pagine. Implementare solo queste righe.
 - Dopo il codice: riempire **In app** e **OK/KO**. Qualsiasi KO → niente consegna.
 - Conformità senza questa tabella = non valida (REGOLE §12.7).
