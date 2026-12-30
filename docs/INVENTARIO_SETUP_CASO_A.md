@@ -1,8 +1,9 @@
 # Inventario pagina — Setup caso A
 
-**Stato:** in attesa OK Renato  
+**Stato:** approvato  
+**Approvazione Renato:** 30/12/2026 — PDF revisione approvato; dialogo Annulla approvato; autorizzato lo sviluppo se non restano altre osservazioni  
 **Data:** 2026-12-30  
-**Specifica unica della tranche:** PDF `docs/fase2-setup/RISPOSTA_REVISIONE_TEMPLATE_SETUP_CASO_A.pdf`, approvato da Renato il 30/12/2026 («pdf approvato con le tue osservazioni»). Questo PDF sostituisce, per i testi e i controlli delle pagine A–F, l’inventario approvato il 24/12/2026.  
+**Specifica unica della tranche:** PDF `docs/fase2-setup/RISPOSTA_REVISIONE_TEMPLATE_SETUP_CASO_A.pdf`, approvato da Renato il 30/12/2026 («pdf approvato con le tue osservazioni»), più dialogo Annulla approvato il 30/12/2026. Questo PDF sostituisce, per i testi e i controlli delle pagine A–F, l’inventario approvato il 24/12/2026.  
 **Registro / terminologia:** restano i messaggi di errore già approvati il 24/12/2026, se non contraddetti dal PDF del 30/12/2026. `docs/TERMINOLOGIA_UI.md`  
 **PDF (lettura tablet):** `docs/INVENTARIO_SETUP_CASO_A.pdf` · `/opt/cursor/artifacts/INVENTARIO_SETUP_CASO_A.pdf`
 
@@ -81,26 +82,31 @@ REGOLE §12: codice solo dopo OK di Renato su questo inventario e sul PDF pagine
 | 63 | D Riepilogo | Effetto di Modifica | PDF 30/12/2026, risposta D/8–D/11 | Torna a Setup prima acquisizione con i dati già inseriti | | |
 | 64 | D Riepilogo | Bottone | PDF 30/12/2026, D/9 | Annulla | | |
 | 65 | D Riepilogo | Effetto di Annulla | PDF 30/12/2026, risposta D/8–D/11 | Chiede conferma, annulla la configurazione e riparte dal primo Acquisisci | | |
-| 66 | D Riepilogo | Testo conferma Annulla | PDF 30/12/2026 | Manca il testo letterale del dialogo di conferma. Non inventarlo. | | |
-| 67 | E Acquisisci | Testo stampa | PDF 30/12/2026, E | L'intera guida può essere stampata qui [stampa] | | |
-| 68 | E Acquisisci | Controllo stampa | PDF 30/12/2026, E | [stampa] | | |
-| 69 | E Acquisisci | Titolo | PDF 30/12/2026, E/2 | Acquisisci | | |
-| 70 | E Acquisisci | Riga Catalogo | PDF 30/12/2026, E/3 | Catalogo: MyMedia · S25 Ultra di RENATO | | |
-| 71 | E Acquisisci | Elenco | PDF 30/12/2026, E/4 | Fonti di acquisizione | | |
-| 72 | E Acquisisci | Riga Fonte | PDF 30/12/2026, E/5 | S25 Ultra di RENATO · percorso completo · Online/Offline | | |
-| 73 | E Acquisisci | Controllo | PDF 30/12/2026, E/6 | Selezione della cartella | | |
-| 74 | E Acquisisci | Bottone | PDF 30/12/2026, E/7 | CONFERMA | | |
-| 75 | E Acquisisci | Effetto di CONFERMA | PDF 30/12/2026, risposta E/6 | Avvia il censimento e l’ingresso nel Catalogo | | |
-| 76 | E Acquisisci | Bottone | PDF 30/12/2026, E/8 | Annulla | | |
-| 77 | E Acquisisci | Effetto di Annulla | PDF 30/12/2026, risposta E/6 | Torna al Riepilogo, senza acquisire | | |
-| 78 | E Acquisisci | Nessuna Fonte usabile | Renato 24/12/2026 | Fonti di acquisizione non fruibili. Aggiungine un’altra o completa la configurazione. | | |
-| 79 | F Home | Testo stampa | PDF 30/12/2026, F | L'intera guida può essere stampata qui [stampa] | | |
-| 80 | F Home | Controllo stampa | PDF 30/12/2026, F | [stampa] | | |
-| 81 | F Home | Titolo blocco | PDF 30/12/2026, F/2 | Catalogo personale | | |
-| 82 | F Home | Nome Catalogo | PDF 30/12/2026, F/3 | MyMedia | | |
-| 83 | F Home | Dispositivo e percorso | PDF 30/12/2026, F/4 | Questo dispositivo · S25 Ultra di RENATO · percorso completo | | |
-| 84 | F Home | Stato | PDF 30/12/2026, F/5 | Online | | |
-| 85 | F Home | Stato | PDF 30/12/2026, risposta F/5 | Offline | | |
+| 66 | D Riepilogo | Titolo dialogo Annulla | Renato 30/12/2026 | Conferma annullamento? | | |
+| 67 | D Riepilogo | Testo dialogo Annulla | Renato 30/12/2026 | Se confermi, la configurazione sarà annullata e ripartirai dal primo Acquisisci. | | |
+| 68 | D Riepilogo | Bottone dialogo Annulla | Renato 30/12/2026; TERMINOLOGIA_UI | SÌ | | |
+| 69 | D Riepilogo | Effetto di SÌ | Renato 30/12/2026 | Annulla la configurazione e riparte dal primo Acquisisci | | |
+| 70 | D Riepilogo | Bottone dialogo Annulla | Renato 30/12/2026; TERMINOLOGIA_UI | NO | | |
+| 71 | D Riepilogo | Effetto di NO | Renato 30/12/2026 | Chiude il dialogo e resta sul Riepilogo | | |
+| 72 | E Acquisisci | Testo stampa | PDF 30/12/2026, E | L'intera guida può essere stampata qui [stampa] | | |
+| 73 | E Acquisisci | Controllo stampa | PDF 30/12/2026, E | [stampa] | | |
+| 74 | E Acquisisci | Titolo | PDF 30/12/2026, E/2 | Acquisisci | | |
+| 75 | E Acquisisci | Riga Catalogo | PDF 30/12/2026, E/3 | Catalogo: MyMedia · S25 Ultra di RENATO | | |
+| 76 | E Acquisisci | Elenco | PDF 30/12/2026, E/4 | Fonti di acquisizione | | |
+| 77 | E Acquisisci | Riga Fonte | PDF 30/12/2026, E/5 | S25 Ultra di RENATO · percorso completo · Online/Offline | | |
+| 78 | E Acquisisci | Controllo | PDF 30/12/2026, E/6 | Selezione della cartella | | |
+| 79 | E Acquisisci | Bottone | PDF 30/12/2026, E/7 | CONFERMA | | |
+| 80 | E Acquisisci | Effetto di CONFERMA | PDF 30/12/2026, risposta E/6 | Avvia il censimento e l’ingresso nel Catalogo | | |
+| 81 | E Acquisisci | Bottone | PDF 30/12/2026, E/8 | Annulla | | |
+| 82 | E Acquisisci | Effetto di Annulla | PDF 30/12/2026, risposta E/6 | Torna al Riepilogo, senza acquisire | | |
+| 83 | E Acquisisci | Nessuna Fonte usabile | Renato 24/12/2026 | Fonti di acquisizione non fruibili. Aggiungine un’altra o completa la configurazione. | | |
+| 84 | F Home | Testo stampa | PDF 30/12/2026, F | L'intera guida può essere stampata qui [stampa] | | |
+| 85 | F Home | Controllo stampa | PDF 30/12/2026, F | [stampa] | | |
+| 86 | F Home | Titolo blocco | PDF 30/12/2026, F/2 | Catalogo personale | | |
+| 87 | F Home | Nome Catalogo | PDF 30/12/2026, F/3 | MyMedia | | |
+| 88 | F Home | Dispositivo e percorso | PDF 30/12/2026, F/4 | Questo dispositivo · S25 Ultra di RENATO · percorso completo | | |
+| 89 | F Home | Stato | PDF 30/12/2026, F/5 | Online | | |
+| 90 | F Home | Stato | PDF 30/12/2026, risposta F/5 | Offline | | |
 
 ## Residui vietati nel percorso della tranche
 
@@ -127,13 +133,10 @@ REGOLE §12: codice solo dopo OK di Renato su questo inventario e sul PDF pagine
 | R19 | Fonti già acquisite | Acquisisci | |
 | R20 | Fonti / Cartelle registrate e usabili | Acquisisci | |
 
-## Punto aperto
-
-Riga 66: il PDF approvato dice che **Annulla** sul Riepilogo chiede conferma, ma non riporta il testo del dialogo. Serve il testo letterale da Renato. Fino ad allora niente codice.
-
 ## Note operative (agente)
 
 - Inventario del 24/12/2026 sostituito, per le pagine A–F, dal PDF approvato il 30/12/2026.
-- Prima del codice: OK di Renato su questo inventario e sul PDF pagine.
+- Dialogo Annulla sul Riepilogo approvato il 30/12/2026.
+- Renato 30/12/2026: non occorre rivedere di nuovo i PDF; correggere la documentazione ufficiale; se non restano altre osservazioni, passare allo sviluppo del caso A.
 - Dopo il codice: riempire **In app** e **OK/KO**. Qualsiasi KO → niente consegna.
 - Conformità senza questa tabella = non valida (REGOLE §12.7).
