@@ -33,7 +33,7 @@ class WizardStepChromeTest {
             WizardStepChrome.subtitle(WizardStep.P_IN, CatalogSeatKind.LOCAL_DEVICE).text,
         )
         assertEquals(
-            "Attivazione Catalogo su questo dispositivo",
+            "Sede: Questo dispositivo",
             WizardStepChrome.subtitle(WizardStep.W1_CONFIRM, CatalogSeatKind.LOCAL_DEVICE).text,
         )
         assertEquals(

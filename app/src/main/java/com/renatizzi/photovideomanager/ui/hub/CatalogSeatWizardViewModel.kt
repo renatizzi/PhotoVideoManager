@@ -171,6 +171,12 @@ data class CatalogSeatWizardUiState(
      * Null = pick sede / altri flussi.
      */
     val pendingF7SourceKind: SetupInstanceKind? = null,
+    val pendingF7SourceUri: String? = null,
+    val pendingF7SourceLabel: String = "",
+    val casoASourceFolder: String = "",
+    val casoASeatOnline: Boolean = true,
+    val showCasoACancelDialog: Boolean = false,
+    val casoARestartFirstAcquire: Boolean = false,
 )
 
 /**
@@ -309,7 +315,15 @@ class CatalogSeatWizardViewModel(
         val diskInternal = letterFromPath.isEmpty() || letterFromPath == "C"
         val v15b = BuildConfig.SETUP_V15B
         val plan = SetupPlanCodec.decode(draft?.setupPlanEncoded)
+        val casoAResumeSteps = setOf(
+            WizardStep.P_IN,
+            WizardStep.W1_CONFIRM,
+            WizardStep.F7_SOURCES,
+            WizardStep.P_SUM,
+        )
         val entryStep = when {
+            v15b && canResume && resumeStep != null && resumeStep in casoAResumeSteps &&
+                resumeStep != WizardStep.P_IN -> resumeStep
             v15b && canResume && resumeStep != null && isV15bStep(resumeStep) ->
                 WizardStep.P_IN
             v15b && !seat.isConfigured -> WizardStep.P_IN
@@ -351,6 +365,9 @@ class CatalogSeatWizardViewModel(
                 setupV15b = v15b,
             )
         }
+        if (entryStep == WizardStep.P_SUM) {
+            goToSummary()
+        }
     }
 
     private fun isV15bStep(step: WizardStep): Boolean = when (step) {
@@ -364,6 +381,7 @@ class CatalogSeatWizardViewModel(
         WizardStep.F6_CK2,
         WizardStep.F7_SOURCES,
         WizardStep.P_SUM,
+        WizardStep.W1_CONFIRM,
         -> true
         else -> false
     }
@@ -1239,11 +1257,19 @@ class CatalogSeatWizardViewModel(
         val s = _state.value
         // D5: flusso corto locale/cloud (Avvio → cartella → Riepilogo) = pending solo in sessione.
         // P_IN senza piano attivo: non persistere ancora (salvo sospensione A già marcata).
-        if (s.step == WizardStep.S0_START ||
+        val casoAV15b = s.setupV15b && (
+            s.step == WizardStep.P_IN ||
+                s.step == WizardStep.W1_CONFIRM ||
+                s.step == WizardStep.F7_SOURCES ||
+                s.step == WizardStep.P_SUM
+            )
+        if (!casoAV15b && (
+            s.step == WizardStep.S0_START ||
             s.step == WizardStep.DONE ||
             s.step == WizardStep.W1_CONFIRM ||
             s.step == WizardStep.W3_GUIDE ||
             (s.step == WizardStep.P_IN && !s.setupPlan.suspensionA && s.setupPlan.instances.isEmpty())
+            )
         ) {
             if (s.step == WizardStep.DONE ||
                 s.step == WizardStep.W1_CONFIRM ||
@@ -1251,6 +1277,9 @@ class CatalogSeatWizardViewModel(
             ) {
                 draftStore.clear()
             }
+            return
+        }
+        if (casoAV15b && s.step == WizardStep.P_IN && s.setupPlan.instances.isEmpty()) {
             return
         }
         draftStore.save(
@@ -1683,7 +1712,7 @@ class CatalogSeatWizardViewModel(
         _state.update {
             it.copy(
                 step = WizardStep.F7_SOURCES,
-                statusMessage = SetupMessageCatalog.MSG_LOC_02,
+                statusMessage = null,
                 errorMessage = null,
             )
         }
@@ -1771,14 +1800,196 @@ class CatalogSeatWizardViewModel(
     }
 
     fun goToSummary() {
+        viewModelScope.launch {
+            val sources = withContext(Dispatchers.IO) {
+                runCatching { catalogFacade.listSources(refresh = false) }.getOrDefault(emptyList())
+            }
+            val folder = sources.firstOrNull { !it.isBuiltInPersonal }?.displayName.orEmpty()
+            val online = withContext(Dispatchers.IO) {
+                runCatching { catalogFacade.catalogSeatReachable() }.getOrDefault(true)
+            }
+            _state.update {
+                it.copy(
+                    step = WizardStep.P_SUM,
+                    statusMessage = null,
+                    errorMessage = null,
+                    casoASourceFolder = folder.ifBlank { it.casoASourceFolder },
+                    casoASeatOnline = online,
+                    showCasoACancelDialog = false,
+                )
+            }
+            persistDraft()
+        }
+    }
+
+    fun saveCasoAFonte() {
+        val uri = _state.value.pendingF7SourceUri
+        val label = _state.value.pendingF7SourceLabel
+        if (uri.isNullOrBlank()) {
+            _state.update {
+                it.copy(
+                    errorMessage = com.renatizzi.photovideomanager.domain.setup.SetupCasoACopy.C_CATALOG_NO_SOURCE,
+                    statusMessage = null,
+                )
+            }
+            return
+        }
+        viewModelScope.launch {
+            _state.update { it.copy(busy = true, errorMessage = null, statusMessage = null) }
+            val parsed = runCatching { android.net.Uri.parse(uri) }.getOrNull()
+            if (parsed == null) {
+                _state.update {
+                    it.copy(
+                        busy = false,
+                        errorMessage = com.renatizzi.photovideomanager.domain.setup.SetupCasoACopy.C_FAIL,
+                    )
+                }
+                return@launch
+            }
+            val seatUri = catalogFacade.catalogSeat().treeUri
+            if (!seatUri.isNullOrBlank() &&
+                com.renatizzi.photovideomanager.data.storage.SafTreeIdentity.sameTree(seatUri, uri)
+            ) {
+                _state.update {
+                    it.copy(
+                        busy = false,
+                        errorMessage = com.renatizzi.photovideomanager.domain.setup.SetupCasoACopy.C_SAME_FOLDER,
+                    )
+                }
+                return@launch
+            }
+            val l0 = _state.value.setupPlan.instances
+                .firstOrNull { it.kind == SetupInstanceKind.LOCAL }
+                ?.deviceProfileId
+            val result = withContext(Dispatchers.IO) {
+                runCatching {
+                    catalogFacade.registerSafFolder(
+                        parsed,
+                        label,
+                        com.renatizzi.photovideomanager.domain.model.AcquisisciAddKind.THIS_DEVICE,
+                        l0,
+                    )
+                }
+            }
+            result.onSuccess { registered ->
+                if (registered.alreadyPresent) {
+                    val alreadyShown = _state.value.statusMessage ==
+                        com.renatizzi.photovideomanager.domain.setup.SetupCasoACopy.C_ALREADY
+                    _state.update {
+                        it.copy(
+                            busy = false,
+                            errorMessage = null,
+                            statusMessage = com.renatizzi.photovideomanager.domain.setup.SetupCasoACopy.C_ALREADY,
+                            casoASourceFolder = registered.source.displayName,
+                        )
+                    }
+                    persistDraft()
+                    if (alreadyShown) {
+                        goToSummary()
+                    }
+                } else {
+                    _state.update {
+                        it.copy(
+                            busy = false,
+                            statusMessage = com.renatizzi.photovideomanager.domain.setup.SetupCasoACopy.C_ADDED,
+                            errorMessage = null,
+                            casoASourceFolder = registered.source.displayName.ifBlank { label },
+                            pendingF7SourceUri = null,
+                            pendingF7SourceLabel = "",
+                        )
+                    }
+                    persistDraft()
+                    goToSummary()
+                }
+            }.onFailure { err ->
+                val raw = err.message.orEmpty()
+                val auth = raw.contains("permission", ignoreCase = true) ||
+                    raw.contains("autorizz", ignoreCase = true) ||
+                    err is SecurityException
+                _state.update {
+                    it.copy(
+                        busy = false,
+                        errorMessage = if (auth) {
+                            com.renatizzi.photovideomanager.domain.setup.SetupCasoACopy.ERR_AUTH
+                        } else {
+                            com.renatizzi.photovideomanager.domain.setup.SetupCasoACopy.C_FAIL
+                        },
+                    )
+                }
+            }
+        }
+    }
+
+    fun requestCasoACancel() {
+        _state.update { it.copy(showCasoACancelDialog = true) }
+    }
+
+    fun dismissCasoACancel() {
+        _state.update { it.copy(showCasoACancelDialog = false) }
+    }
+
+    fun confirmCasoACancel() {
+        viewModelScope.launch {
+            withContext(Dispatchers.IO) {
+                runCatching {
+                    catalogFacade.listSources(refresh = false)
+                        .filterNot { it.isBuiltInPersonal }
+                        .forEach { catalogFacade.removeSource(it.locationId) }
+                }
+                runCatching { catalogFacade.clearCatalogSeat() }
+            }
+            draftStore.clear()
+            _state.update {
+                it.copy(
+                    showCasoACancelDialog = false,
+                    setupPlan = SetupPlan(),
+                    seatConfigured = false,
+                    completedSeat = null,
+                    pendingTreeUri = null,
+                    pendingLabel = "",
+                    pendingF7SourceUri = null,
+                    pendingF7SourceLabel = "",
+                    casoASourceFolder = "",
+                    casoARestartFirstAcquire = true,
+                    step = WizardStep.P_IN,
+                    errorMessage = null,
+                    statusMessage = null,
+                    canResumeDraft = false,
+                )
+            }
+        }
+    }
+
+    fun consumeCasoARestart() {
+        _state.update { it.copy(casoARestartFirstAcquire = false) }
+    }
+
+    fun modifyCasoAFromSummary() {
         _state.update {
             it.copy(
-                step = WizardStep.P_SUM,
-                statusMessage = SetupMessageCatalog.MSG_SUM_01,
+                step = WizardStep.P_IN,
                 errorMessage = null,
+                statusMessage = null,
             )
         }
         persistDraft()
+    }
+
+    fun prepareCasoASummaryReturn() {
+        _state.update { it.copy(step = WizardStep.P_SUM, errorMessage = null, statusMessage = null) }
+        persistDraft()
+    }
+
+    private fun casoASeatError(raw: String, unreachable: Boolean): String {
+        val m = raw.lowercase()
+        return when {
+            m.contains("permission") || m.contains("autorizz") || m.contains("security") ->
+                com.renatizzi.photovideomanager.domain.setup.SetupCasoACopy.ERR_AUTH
+            unreachable || m.contains("scriv") || m.contains("read only") || m.contains("writable") ->
+                com.renatizzi.photovideomanager.domain.setup.SetupCasoACopy.ERR_NOT_WRITABLE
+            else ->
+                com.renatizzi.photovideomanager.domain.setup.SetupCasoACopy.ERR_VERIFY
+        }
     }
 
     fun requestExitA() {
@@ -2492,8 +2703,23 @@ class CatalogSeatWizardViewModel(
         viewModelScope.launch {
             val f7Kind = _state.value.pendingF7SourceKind
             if (_state.value.step == WizardStep.F7_SOURCES && f7Kind != null) {
-                _state.update { it.copy(pendingF7SourceKind = null) }
-                registerF7SourceFromSaf(uri, label, f7Kind)
+                val seatUri = catalogFacade.catalogSeat().treeUri
+                val sameAsSeat = !seatUri.isNullOrBlank() &&
+                    com.renatizzi.photovideomanager.data.storage.SafTreeIdentity.sameTree(seatUri, uri)
+                _state.update {
+                    it.copy(
+                        pendingF7SourceKind = null,
+                        pendingF7SourceUri = if (sameAsSeat) null else uri,
+                        pendingF7SourceLabel = if (sameAsSeat) "" else label,
+                        errorMessage = if (sameAsSeat) {
+                            com.renatizzi.photovideomanager.domain.setup.SetupCasoACopy.C_SAME_FOLDER
+                        } else {
+                            null
+                        },
+                        statusMessage = null,
+                    )
+                }
+                persistDraft()
                 return@launch
             }
             _state.update {
@@ -2623,34 +2849,38 @@ class CatalogSeatWizardViewModel(
      */
     fun confirmPrimaAcquisizione(
         selectedKinds: Set<SetupInstanceKind>,
-        seatKind: SetupInstanceKind,
+        seatKind: SetupInstanceKind?,
         catalogName: String,
         deviceLabel: String,
     ) {
         if (selectedKinds.isEmpty()) {
-            _state.update { it.copy(errorMessage = SetupMessageCatalog.MSG_F1_01) }
+            _state.update {
+                it.copy(errorMessage = com.renatizzi.photovideomanager.domain.setup.SetupCasoACopy.ERR_NO_DEVICE)
+            }
             return
         }
-        if (seatKind !in selectedKinds) {
-            _state.update { it.copy(errorMessage = SetupMessageCatalog.MSG_F2_01) }
+        if (seatKind == null || seatKind !in selectedKinds) {
+            _state.update {
+                it.copy(errorMessage = com.renatizzi.photovideomanager.domain.setup.SetupCasoACopy.ERR_NO_SEAT)
+            }
             return
         }
-        // Casi A/B: sede deve essere Locale.
-        if (seatKind != SetupInstanceKind.LOCAL) {
-            _state.update { it.copy(errorMessage = SetupMessageCatalog.MSG_F2_01) }
+        // Questa versione: Catalogo e Fonte solo su questo dispositivo.
+        if (seatKind != SetupInstanceKind.LOCAL || SetupInstanceKind.LOCAL !in selectedKinds) {
             return
         }
-        val name = catalogName.trim().ifBlank { CatalogSeat.DEFAULT_CATALOG_NAME }
+        val name = catalogName.trim()
         val device = deviceLabel.trim()
-        val nameErr = WindowsCatalogSetupScript.validateCatalogNameForPc(name)
-        val v4 = SetupPlanValidator.validateF4(
-            catalogName = name,
-            deviceLabel = device,
-            seatIsPc = false,
-            catalogNameErrorFromScript = nameErr,
-        )
-        if (!v4.ok) {
-            _state.update { it.copy(errorMessage = v4.message) }
+        if (device.isBlank()) {
+            _state.update {
+                it.copy(errorMessage = com.renatizzi.photovideomanager.domain.setup.SetupCasoACopy.ERR_DEVICE_NAME)
+            }
+            return
+        }
+        if (!com.renatizzi.photovideomanager.domain.setup.SetupCasoACopy.catalogNameValid(name)) {
+            _state.update {
+                it.copy(errorMessage = com.renatizzi.photovideomanager.domain.setup.SetupCasoACopy.ERR_CATALOG_NAME)
+            }
             return
         }
         val instances = mutableListOf<SetupPlanInstance>()
@@ -2834,7 +3064,7 @@ class CatalogSeatWizardViewModel(
                         verification = SeatVerificationUi.VERIFIED,
                         awaitAccessOutcome = false,
                         errorMessage = null,
-                        statusMessage = if (v15b) SetupMessageCatalog.MSG_LOC_02 else null,
+                        statusMessage = null,
                         setupPlan = plan,
                     )
                 }
@@ -2854,13 +3084,14 @@ class CatalogSeatWizardViewModel(
                             SeatVerificationUi.FAILED
                         },
                         awaitAccessOutcome = false,
-                        errorMessage = friendlySeatError(raw, unreachable),
-                        statusMessage = when (kind) {
-                            CatalogSeatKind.LOCAL_DEVICE ->
-                                "Attiva Catalogo di nuovo e scegli la cartella del Catalogo."
-                            else ->
-                                "Attiva Catalogo di nuovo e scegli la cartella del Catalogo."
+                        errorMessage = if (_state.value.setupV15b &&
+                            kind == CatalogSeatKind.LOCAL_DEVICE
+                        ) {
+                            casoASeatError(raw, unreachable)
+                        } else {
+                            friendlySeatError(raw, unreachable)
                         },
+                        statusMessage = null,
                         step = when {
                             kind == CatalogSeatKind.LOCAL_DEVICE -> WizardStep.W1_CONFIRM
                             kind == CatalogSeatKind.CLOUD_DRIVE -> WizardStep.W3_GUIDE

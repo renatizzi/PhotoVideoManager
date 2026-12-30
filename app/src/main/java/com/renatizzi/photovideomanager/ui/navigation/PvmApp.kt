@@ -282,6 +282,11 @@ fun PvmApp(
                             onOpenCatalogSeatWizard = {
                                 navController.navigate(PvmDestination.CatalogSeatWizard.route)
                             },
+                            onAnnullaToRiepilogo = {
+                                navController.navigate(PvmDestination.CatalogSeatWizard.route) {
+                                    launchSingleTop = true
+                                }
+                            },
                             onOpenCatalogUpdate = {
                                 navController.navigate(PvmDestination.CatalogUpdate.route)
                             },
@@ -368,13 +373,19 @@ fun PvmApp(
                             navController.popBackStack()
                         },
                         onGoToAcquire = {
+                            wizardVm.prepareCasoASummaryReturn()
                             homeViewModel.refresh()
                             navController.popBackStack()
                             navController.navigate(PvmDestination.Acquire.route) {
                                 launchSingleTop = true
                             }
                         },
-                        onCancel = { navController.popBackStack() },
+                        onCancel = {
+                            navController.navigate(PvmDestination.Home.route) {
+                                popUpTo(PvmDestination.Home.route) { inclusive = false }
+                                launchSingleTop = true
+                            }
+                        },
                         onAnnullaProcedura = wizardVm::annullaProceduraToAvvio,
                         onV15bInizia = wizardVm::startV15bFromPin,
                         onV15bCompleta = wizardVm::resumeV15bFromPin,
@@ -407,7 +418,23 @@ fun PvmApp(
                         onV15bConfirmPrima = wizardVm::confirmPrimaAcquisizione,
                         onV15bBackFromLocal = wizardVm::backFromLocalActivate,
                         onV15bBeginF7Source = wizardVm::beginF7SourcePick,
+                        onV15bSaveFonte = wizardVm::saveCasoAFonte,
+                        onV15bModifySummary = wizardVm::modifyCasoAFromSummary,
+                        onV15bRequestCancelSummary = wizardVm::requestCasoACancel,
+                        onV15bConfirmCancelSummary = wizardVm::confirmCasoACancel,
+                        onV15bDismissCancelSummary = wizardVm::dismissCasoACancel,
+                        onCasoARestartConsumed = wizardVm::consumeCasoARestart,
                     )
+                    LaunchedEffect(wizardState.casoARestartFirstAcquire) {
+                        if (wizardState.casoARestartFirstAcquire) {
+                            wizardVm.consumeCasoARestart()
+                            homeViewModel.refresh()
+                            navController.navigate(PvmDestination.Acquire.route) {
+                                popUpTo(PvmDestination.Home.route)
+                                launchSingleTop = true
+                            }
+                        }
+                    }
                 }
                 composable(PvmDestination.CatalogUpdate.route) {
                     val updateVm: CatalogUpdateViewModel = viewModel(

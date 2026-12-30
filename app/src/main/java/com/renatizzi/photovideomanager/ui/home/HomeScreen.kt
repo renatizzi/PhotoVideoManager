@@ -111,13 +111,46 @@ fun HomeScreen(
             style = MaterialTheme.typography.bodySmall.copy(fontSize = 13.sp),
             color = labelColor.copy(alpha = 0.9f),
         )
-        com.renatizzi.photovideomanager.ui.common.CatalogSeatStatusRow(
-            status = seatStatus,
-            onOpenSeat = onOpenCatalogSeat,
-            compact = true,
-            showWhenMissing = false,
+        com.renatizzi.photovideomanager.ui.common.SetupGuidePrintRow(
             modifier = Modifier.padding(top = 4.dp),
         )
+        if (seatStatus?.configured == true) {
+            val online = seatStatus.reachability ==
+                com.renatizzi.photovideomanager.domain.hub.CatalogSeatReachability.REACHABLE
+            val path = com.renatizzi.photovideomanager.domain.hub.CatalogSeatRowFormatter
+                .displayPath(seatStatus.seat.seatPathForDisplay.ifBlank { seatStatus.label })
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable(onClick = onOpenCatalogSeat)
+                    .padding(top = 4.dp),
+            ) {
+                Text(
+                    text = com.renatizzi.photovideomanager.domain.setup.SetupCasoACopy.F_TITLE,
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.SemiBold,
+                )
+                Text(
+                    text = seatStatus.catalogName,
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+                Text(
+                    text = com.renatizzi.photovideomanager.domain.setup.SetupCasoACopy.homeDevicePath(
+                        seatStatus.deviceModel.ifBlank { seatStatus.seat.effectiveDeviceModel },
+                        path,
+                    ),
+                    style = MaterialTheme.typography.bodySmall,
+                )
+                Text(
+                    text = if (online) {
+                        com.renatizzi.photovideomanager.domain.setup.SetupCasoACopy.ONLINE
+                    } else {
+                        com.renatizzi.photovideomanager.domain.setup.SetupCasoACopy.OFFLINE
+                    },
+                    style = MaterialTheme.typography.bodySmall,
+                )
+            }
+        }
 
         Spacer(modifier = Modifier.height(10.dp))
 

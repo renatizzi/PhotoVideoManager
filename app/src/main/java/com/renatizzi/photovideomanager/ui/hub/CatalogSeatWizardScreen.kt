@@ -165,10 +165,16 @@ fun CatalogSeatWizardScreen(
     onV15bBackToPin: () -> Unit = {},
     onV15bConfirmPrima: (
         selected: Set<com.renatizzi.photovideomanager.domain.setup.SetupInstanceKind>,
-        seat: com.renatizzi.photovideomanager.domain.setup.SetupInstanceKind,
+        seat: com.renatizzi.photovideomanager.domain.setup.SetupInstanceKind?,
         catalogName: String,
         deviceLabel: String,
     ) -> Unit = { _, _, _, _ -> },
+    onV15bSaveFonte: () -> Unit = {},
+    onV15bModifySummary: () -> Unit = {},
+    onV15bRequestCancelSummary: () -> Unit = {},
+    onV15bConfirmCancelSummary: () -> Unit = {},
+    onV15bDismissCancelSummary: () -> Unit = {},
+    onCasoARestartConsumed: () -> Unit = {},
     onV15bBackFromLocal: () -> Unit = {},
     onV15bBeginF7Source: (
         com.renatizzi.photovideomanager.domain.setup.SetupInstanceKind,
@@ -231,7 +237,7 @@ fun CatalogSeatWizardScreen(
             },
         )
     }
-    if (state.showExitA) {
+    if (state.showExitA && !isCasoAWizardStep(state)) {
         AlertDialog(
             onDismissRequest = onV15bDismissExit,
             title = { Text(com.renatizzi.photovideomanager.domain.setup.SetupMessageCatalog.ACTION_ESCI_A) },
@@ -248,7 +254,7 @@ fun CatalogSeatWizardScreen(
             },
         )
     }
-    if (state.showExitB) {
+    if (state.showExitB && !isCasoAWizardStep(state)) {
         val hasIncomplete = state.setupPlan.instances.any {
             it.status != com.renatizzi.photovideomanager.domain.setup.SetupResourceStatus.DONE
         } || state.setupPlan.incompleteSourceIds.isNotEmpty()
@@ -285,33 +291,36 @@ fun CatalogSeatWizardScreen(
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Text(
-            text = stringResource(R.string.hub_wizard_title),
-            style = MaterialTheme.typography.headlineSmall,
-            fontWeight = FontWeight.SemiBold,
-        )
-        run {
-            val sub = WizardStepChrome.subtitle(
-                state.step,
-                state.selectedKind,
-                state.pcLinkMode,
-                state.guidePhaseDone,
-            )
+        val casoA = isCasoAWizardStep(state)
+        if (!casoA) {
             Text(
-                text = sub.text,
-                style = if (sub.isPhaseTitle) {
-                    MaterialTheme.typography.titleLarge
-                } else {
-                    MaterialTheme.typography.titleMedium
-                },
-                fontStyle = androidx.compose.ui.text.font.FontStyle.Italic,
-                fontWeight = if (sub.isPhaseTitle) FontWeight.Bold else FontWeight.Normal,
-                color = if (sub.isPhaseTitle) {
-                    MaterialTheme.colorScheme.primary
-                } else {
-                    MaterialTheme.colorScheme.onSurface.copy(alpha = 0.85f)
-                },
+                text = stringResource(R.string.hub_wizard_title),
+                style = MaterialTheme.typography.headlineSmall,
+                fontWeight = FontWeight.SemiBold,
             )
+            run {
+                val sub = WizardStepChrome.subtitle(
+                    state.step,
+                    state.selectedKind,
+                    state.pcLinkMode,
+                    state.guidePhaseDone,
+                )
+                Text(
+                    text = sub.text,
+                    style = if (sub.isPhaseTitle) {
+                        MaterialTheme.typography.titleLarge
+                    } else {
+                        MaterialTheme.typography.titleMedium
+                    },
+                    fontStyle = androidx.compose.ui.text.font.FontStyle.Italic,
+                    fontWeight = if (sub.isPhaseTitle) FontWeight.Bold else FontWeight.Normal,
+                    color = if (sub.isPhaseTitle) {
+                        MaterialTheme.colorScheme.primary
+                    } else {
+                        MaterialTheme.colorScheme.onSurface.copy(alpha = 0.85f)
+                    },
+                )
+            }
         }
 
         // Chrome USB fisso: sola riga guida stampabile (strip numerica rimossa — REV4).
@@ -320,12 +329,10 @@ fun CatalogSeatWizardScreen(
         }
 
         when (state.step) {
-            WizardStep.P_IN -> SetupPinStep(
+            WizardStep.P_IN -> SetupCasoAPinStep(
                 state = state,
-                onInizia = onV15bInizia,
-                onCompleta = onV15bCompleta,
                 onCancel = onCancel,
-                onConfirmPrima = onV15bConfirmPrima,
+                onConfirm = onV15bConfirmPrima,
             )
             WizardStep.F1_INSTANCES, WizardStep.F1_PC_ASK -> SetupF1Step(
                 state = state,
@@ -374,36 +381,26 @@ fun CatalogSeatWizardScreen(
                 onRetry = onV15bRetryCk2,
                 onCancel = { onGoStep(WizardStep.F5_DETAILS) },
             )
-            WizardStep.F7_SOURCES -> SetupF7SourcesStep(
+            WizardStep.F7_SOURCES -> SetupCasoAFontiStep(
                 state = state,
-                onSkipToSum = onV15bSourcesToSum,
-                onExitA = onV15bRequestExitA,
-                onPickLocalSource = {
-                    if (state.busy) return@SetupF7SourcesStep
+                onPickFolder = {
+                    if (state.busy) return@SetupCasoAFontiStep
                     onV15bBeginF7Source(
                         com.renatizzi.photovideomanager.domain.setup.SetupInstanceKind.LOCAL,
                     )
                     onRequestOpenSaf { initial -> openTree.launch(initial) }
                 },
-                onPickPcSource = {
-                    if (state.busy) return@SetupF7SourcesStep
-                    onV15bBeginF7Source(
-                        com.renatizzi.photovideomanager.domain.setup.SetupInstanceKind.PC,
-                    )
-                    onRequestOpenSaf { initial -> openTree.launch(initial) }
-                },
-                onOpenCifs = {
-                    onRefreshCifs()
-                    NetworkDriveAssistant.openHelperOrStore(context)
-                    onRefreshCifs()
-                },
+                onSaveFonte = onV15bSaveFonte,
             )
-            WizardStep.P_SUM -> SetupSummaryStep(
+            WizardStep.P_SUM -> SetupCasoASummaryStep(
                 state = state,
-                onExitA = onV15bRequestExitA,
-                onExitB = onV15bRequestExitB,
-                onDone = onDone,
-                onGoAcquire = onGoToAcquire,
+                online = state.casoASeatOnline,
+                sourceFolder = state.casoASourceFolder,
+                onContinue = onGoToAcquire,
+                onModify = onV15bModifySummary,
+                onCancel = onV15bRequestCancelSummary,
+                onConfirmCancel = onV15bConfirmCancelSummary,
+                onDismissCancel = onV15bDismissCancelSummary,
             )
             WizardStep.S0_START -> AvvioProceduraStep(
                 state = state,
@@ -429,21 +426,31 @@ fun CatalogSeatWizardScreen(
                 onCancel = onBackS0,
                 busy = state.busy,
             )
-            WizardStep.W1_CONFIRM -> LocalActivateStep(
-                catalogName = state.catalogName.ifBlank {
-                    com.renatizzi.photovideomanager.domain.hub.CatalogSeat.DEFAULT_CATALOG_NAME
-                },
-                busy = state.busy,
-                errorMessage = state.errorMessage,
-                statusMessage = state.statusMessage,
-                onCatalogNameChange = onCatalogNameChange,
-                onActivate = {
-                    if (state.busy) return@LocalActivateStep
-                    // Anteprima A3: Attiva apre il selettore cartelle (SAF), non All-files.
-                    onRequestOpenSaf { initial -> openTree.launch(initial) }
-                },
-                onBack = if (state.setupV15b) onV15bBackFromLocal else onBackS0,
-            )
+            WizardStep.W1_CONFIRM -> if (state.setupV15b) {
+                SetupCasoASedeStep(
+                    state = state,
+                    onActivate = {
+                        if (state.busy) return@SetupCasoASedeStep
+                        onRequestOpenSaf { initial -> openTree.launch(initial) }
+                    },
+                    onBack = onV15bBackFromLocal,
+                )
+            } else {
+                LocalActivateStep(
+                    catalogName = state.catalogName.ifBlank {
+                        com.renatizzi.photovideomanager.domain.hub.CatalogSeat.DEFAULT_CATALOG_NAME
+                    },
+                    busy = state.busy,
+                    errorMessage = state.errorMessage,
+                    statusMessage = state.statusMessage,
+                    onCatalogNameChange = onCatalogNameChange,
+                    onActivate = {
+                        if (state.busy) return@LocalActivateStep
+                        onRequestOpenSaf { initial -> openTree.launch(initial) }
+                    },
+                    onBack = onBackS0,
+                )
+            }
             WizardStep.PC_SHARE_READY -> PcShareReadyStep(
                 kind = state.selectedKind,
                 procedureMode = state.procedureMode,
@@ -608,26 +615,28 @@ fun CatalogSeatWizardScreen(
             )
         }
 
-        state.statusMessage?.let { msg ->
-            // Fase 3+: non mostrare residui della copia USB (Fase 2 già eseguita).
-            val guideIdx = if (state.step == WizardStep.PC_GUIDE) {
-                PcSetupGuideContent.currentGuidePhaseIndex(state.guidePhaseDone)
-            } else {
-                -1
+        if (!casoA) {
+            state.statusMessage?.let { msg ->
+                // Fase 3+: non mostrare residui della copia USB (Fase 2 già eseguita).
+                val guideIdx = if (state.step == WizardStep.PC_GUIDE) {
+                    PcSetupGuideContent.currentGuidePhaseIndex(state.guidePhaseDone)
+                } else {
+                    -1
+                }
+                val staleCopyHint = guideIdx >= 2 && (
+                    msg.contains("pronti per essere copiati", ignoreCase = true) ||
+                        msg.contains("Set inviato", ignoreCase = true) ||
+                        msg.contains("copia sul Desktop", ignoreCase = true)
+                    )
+                if (!staleCopyHint) {
+                    Text(msg, color = MaterialTheme.colorScheme.primary)
+                }
             }
-            val staleCopyHint = guideIdx >= 2 && (
-                msg.contains("pronti per essere copiati", ignoreCase = true) ||
-                    msg.contains("Set inviato", ignoreCase = true) ||
-                    msg.contains("copia sul Desktop", ignoreCase = true)
-                )
-            if (!staleCopyHint) {
-                Text(msg, color = MaterialTheme.colorScheme.primary)
-            }
-        }
-        // LOCK 103 #1: su W1 l’errore è già nel passo locale (niente doppio messaggio).
-        if (state.step != WizardStep.W1_CONFIRM) {
-            state.errorMessage?.let {
-                Text(it, color = MaterialTheme.colorScheme.error)
+            // LOCK 103 #1: su W1 l’errore è già nel passo locale (niente doppio messaggio).
+            if (state.step != WizardStep.W1_CONFIRM) {
+                state.errorMessage?.let {
+                    Text(it, color = MaterialTheme.colorScheme.error)
+                }
             }
         }
         if (state.busy) {
