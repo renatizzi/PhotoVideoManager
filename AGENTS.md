@@ -34,8 +34,10 @@ Adottate il 23/10/2026. Aggiornate il 23/12/2026 con il **§12 cancello inventar
 Unit test e assemble verdi, da soli, **non** autorizzano la prova telefono.  
 Solo dopo questi gate si può proporre la prova sul telefono (una sessione, allineata al LOCK se presente). Dettaglio vincolante: `docs/REGOLE_COLLABORAZIONE_MEDIAMANAGER.md` §9 e §12.
 
-## Handoff storico
+## Handoff
 
-Per contesto di continuità (può essere datato): `docs/PROMPT_CONTINUITA_AGENTE.md`.  
-Handoff corrente (23/12/2026): `docs/PROMPT_CONTINUITA_CANCELLO_INVENTARIO.md`.  
+Handoff corrente (01/01/2027): `docs/HANDOFF_V6_RESET.md`.  
+Nota Integrata vigente: v6.0 (`docs/PVM_Nota_Integrata.md`).  
+Handoff storico (23/12/2026): `docs/PROMPT_CONTINUITA_CANCELLO_INVENTARIO.md`.  
+Per contesto di continuità più vecchio (può essere datato): `docs/PROMPT_CONTINUITA_AGENTE.md`.  
 Le regole in `REGOLE_COLLABORAZIONE_MEDIAMANAGER.md` prevalgono in caso di contrasto su metodo di lavoro.
