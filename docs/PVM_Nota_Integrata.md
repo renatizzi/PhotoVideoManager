@@ -1,3 +1,222 @@
+# Photo&VideoManager — NOTA INTEGRATA v6.0
+
+**STATO: UFFICIALE E VIGENTE.**
+
+Approvazione di Renato Stefanizzi, 01/01/2027.  
+La Nota Integrata **v6.0** è il testo ufficiale vigente.  
+La Nota Integrata **v5.6** è **superata** dalla v6.0 vigente.
+
+- **File di questa Nota:** `docs/PVM_Nota_Integrata_v6.0.md`
+- **Fonte operativa:** `docs/PVM_Nota_Integrata.md` (stesso contenuto ufficiale)
+- **Copia PDF:** `docs/PVM_Nota_Integrata_v6.0.pdf`
+- **Copia storica della v5.6 (non vigente):** `docs/PVM_Nota_Integrata_v5.6.md` e `docs/PVM_Nota_Integrata_v5.6.pdf`
+- **Data di approvazione:** 01/01/2027
+- **Responsabile:** Renato Stefanizzi
+- **Perimetro di questa consegna:** solo documentazione. Nessun codice. Nessun merge. Inventario **non** dichiarato OK. Pacchetto fac-simile **non** dichiarato approvato. I template fac-simile **non** sono adattati in questa consegna.
+
+# 0. Come leggere questa versione (v6.0)
+
+La v6.0 **non cancella** i requisiti originali della Nota.
+
+Sotto, dopo questa parte nuova, è riportato **per intero** il testo della Nota v5.6. Quel testo resta leggibile così com’è, come **testo storico**. Dove la v5.6 descrive USB Only, `DATI_CIFS.json`, CIFS esterno, il divieto di client SMB nativo e il divieto di scansione Wi‑Fi, quei paragrafi restano visibili come fotografia della v5.6. **La v5.6 è superata dalla v6.0 vigente.** Dove il testo storico della v5.6 e la parte nuova della v6.0 divergono, vale la v6.0.
+
+La parte nuova fa tre cose:
+
+1. registra la **revoca formale** di quei vincoli, approvata da Renato il 01/01/2027;
+2. descrive il nuovo processo: scansione Wi‑Fi, login in app, accesso diretto alle cartelle condivise, con le decisioni tecniche approvate;
+3. marca **decisi** i punti della sezione 0.5, alla lettera delle decisioni di Renato, senza inventare.
+
+Questa Nota vigente **non** autorizza ancora lo sviluppo del nuovo flusso: prima di qualsiasi codice, nella sessione successiva, si adatteranno uno per uno i sei documenti fac-simile, per approvazione esplicita di Renato.
+
+Checkpoint di processo: la specifica visiva resta la documentazione ufficiale e i template di Renato (form Immagine/Blocco). Per la v6.0 i documenti confermati il 01/01/2027 sono **fac-simile**, da riapprovare dopo adattamento. Questa Nota non li sostituisce e non li riscrive.
+
+---
+
+# 0.1 Revoca formale (approvata da Renato il 01/01/2027)
+
+Renato ha giudicato troppo complesso il flusso USB Only: cavo, script sul PC, file `DATI_CIFS.json`, app CIFS esterna.
+
+Con l’approvazione della v6.0 sono **revocati in Nota**:
+
+| Vincolo della v5.6 / del flusso attuale | Effetto in v6.0 vigente |
+|---|---|
+| USB Only come percorso del Setup PC | revocato |
+| file `DATI_CIFS.json` | revocato |
+| CIFS esterno + SAF di rete (app CIFS Documents Provider e scelta cartella di sistema per le cartelle di rete) | revocato |
+| divieto di client SMB nativo in app | revocato |
+| divieto di scansione Wi‑Fi / Scan LAN fuori v1 | revocato |
+
+Queste revoche restano visibili nel testo storico della v5.6 solo come fotografia. La v6.0 vigente le supera.
+
+La revoca **non** cancella:
+
+- Catalogo personale unico per utente (H1);
+- distinzione Catalogo / Archivio / Archivio Condiviso;
+- layout congelato `0.14.6-preview`;
+- rami W1–W4 come scelte di Setup già richieste in v1;
+- caso A (Catalogo e Fonte su questo dispositivo), che già non passa da USB né da CIFS.
+
+---
+
+# 0.2 Nuovo processo v6.0 (parole semplici)
+
+Obiettivo: l’utente collega PC e NAS **senza cavo e senza app ponte**.
+
+## (a) Ricerca di PC e NAS sulla rete Wi‑Fi locale
+
+L’app cerca i computer e i NAS **sulla stessa rete Wi‑Fi** del telefono o del tablet.
+
+L’utente vede un elenco di dispositivi trovati e ne sceglie uno.
+
+Trovare un dispositivo in rete **non** basta da solo ad aprire le cartelle. Dopo la scelta serve il login (punto b) e poi l’accesso alle cartelle (punto c).
+
+**Decisione di Renato 01/01/2027 (alla lettera):** Scansione Wi-Fi: NsdManager / mDNS per scoprire PC e NAS, più verifica rapida della porta SMB 445 sulla rete Wi-Fi locale. L’utente può comunque inserire a mano indirizzo IP o nome del PC/NAS se non compare subito.
+
+## (b) Inserimento e protezione delle password di rete dentro l’app
+
+L’utente inserisce **dentro Photo&VideoManager** il nome utente e la password della cartella di rete (account del PC o del NAS).
+
+Le password vanno **protette**. Non devono comparire in chiaro nelle schermate dopo l’inserimento, né nei messaggi di errore.
+
+**Decisione di Renato 01/01/2027 (alla lettera):** Password di rete: custodirla esclusivamente sul dispositivo, in un deposito cifrato protetto dell’app (Android Keystore / EncryptedSharedPreferences) dietro AuthPort. Mai in chiaro, mai fuori dal dispositivo.
+
+**Decisione di Renato 01/01/2027 (alla lettera):** Ricordare la password dopo il primo login riuscito, con un pulsante chiaro «Dimentica credenziali / Disconnetti» nelle impostazioni della fonte.
+
+## (c) Accesso diretto alle cartelle condivise con client SMB integrato
+
+Dopo il login, l’app usa un **client SMB nativo**, cioè un collegamento alle cartelle condivise **dentro** Photo&VideoManager.
+
+L’utente sceglie la cartella dall’app. Non deve installare un’altra app CIFS. Non deve passare dal selettore di sistema per le cartelle di rete.
+
+Le foto e i video restano sul PC o sul NAS. L’app li elenca e li legge secondo le regole già scritte per Acquisisci e Catalogo.
+
+**Decisione di Renato 01/01/2027 (alla lettera):** Client SMB: libreria SMBJ (`com.hierynomus:smbj`, SMBv2/SMBv3) dietro StorageAdapter (`StorageAdapterKind.SMB`).
+
+## (d) Ordine dei passi W2 e W4
+
+**Decisione di Renato 01/01/2027 (alla lettera):** Ordine W2 e W4: (1) Scansione Wi-Fi / scelta dispositivo, (2) Utente e Password, (3) Elenco e scelta della cartella condivisa, (4) Conferma e fine Setup.
+
+I testi e le schermate di questi passi **non** sono adattati in questa consegna. Restano sui fac-simile, da adattare e riapprovare prima del codice.
+
+## (e) W1 e W3
+
+**Decisione di Renato 01/01/2027 (alla lettera):** W1 (Questo dispositivo / Caso A) e W3 (Google Drive / Cloud) restano obbligatori in v1 e mantengono il percorso attuale.
+
+---
+
+# 0.3 Catalogo e Acquisisci: cosa si sgancia, cosa resta
+
+Regola: Catalogo e Acquisisci vanno sganciati dal vecchio flusso USB/CIFS **senza** cambiare funzionamento e aspetto già congelati.
+
+## Cosa resta uguale (congelato)
+
+- Bottom Bar, Home, densità, Accesso rapido.
+- Acquisisci → Importa: processo unico, azioni in alto, riquadro selezione a 3 stati.
+- Aggiorna: ricerca + elenco + Pulisci in alto.
+- Catalogo personale H1: sede, fascicolo, «Aggiorna Catalogo» solo su azione esplicita.
+- Caso A / W1: Catalogo e Fonte su questo dispositivo.
+- Cartelle del dispositivo e SAF **locale** (file già sul telefono o tablet).
+- Cloud W3, se l’utente lo sceglie: resta la scelta cartella già prevista per il cloud. Il nuovo SMB riguarda PC e NAS, non obbliga il cloud.
+- W1 (Questo dispositivo / Caso A) e W3 (Google Drive / Cloud): obbligatori in v1, percorso attuale invariato.
+
+## Cosa si sgancia dal vecchio flusso
+
+**Catalogo (Setup PC e NAS — rami W2 e W4):**
+
+- via il cavo USB, lo script PC, `DATI_CIFS.json`;
+- via l’app CIFS esterna e il SAF di rete;
+- al loro posto: scansione Wi‑Fi / scelta dispositivo, utente e password, elenco e scelta della cartella condivisa con client SMB integrato, conferma e fine Setup.
+
+L’ordine deciso è quello del §0.2 (d). I testi e le schermate restano da adattare **dopo**, sui template fac-simile, senza cambiare l’aspetto congelato delle altre pagine.
+
+**Acquisisci (fonti PC e NAS):**
+
+- via i passi «Apri CIFS» / «Da PC o rete» che oggi mandano all’app esterna;
+- al loro posto: stesso accesso SMB nativo, login in app se serve.
+
+Il processo Acquisisci → Importa, l’elenco fonti, CONFERMA e Importa restano quelli già congelati. Si cambia solo il modo di **raggiungere** le cartelle di rete.
+
+W1 e W3 non sono il percorso USB/CIFS. Questa Nota non li riscrive. Mantengono il percorso attuale.
+
+---
+
+# 0.4 Documenti confermati il 01/01/2027 — solo fac-simile per la v6.0
+
+Renato ha confermato questi documenti come riferimento ufficiale da **preservare e non sostituire**.
+
+Per la v6.0 sono **solo fac-simile** (grafica, struttura delle schermate, tono). **Non** sono approvati in automatico per la v6.0. Renato li approverà solo dopo che saranno contestualizzati e adattati **uno per uno** al nuovo processo Wi‑Fi / SMB nativo.
+
+Questa Nota **non** li riscrive e **non** li adatta. Registra la regola e l’obbligo di adattamento successivo.
+
+**Decisione di Renato 01/01/2027 (alla lettera):** I 6 documenti confermati restano fac-simile. Prima di qualsiasi codice, nella sessione successiva, si adatteranno uno per uno testi e schermate di W2/W4, inclusi i messaggi di errore per Wi-Fi assente, nessun dispositivo trovato o password errata, per approvazione esplicita di Renato. I tre file assenti (Albero_template3, Workflow_Catalogo_e_Sorgenti_v2, integrazione_template.pdf) non sono necessari.
+
+## Pagine
+
+- `docs/reference/Revisione_Setup_Iniziale_integrata_V1.5_336c.pptx`
+- `docs/fase2-setup/RISPOSTA_REVISIONE_TEMPLATE_SETUP_CASO_A.pdf`
+- `docs/fase2-setup/PVM_Anteprima_Pagine_Setup_Caso_A.pdf`
+- `docs/analisi-setup-v15/V1_5b_WORKFLOW_SETUP.md`
+
+## Messaggi
+
+- `docs/fase2-setup/REGISTRO_MESSAGGI_SETUP_V15b_DA_APPROVARE.md` (dentro il file: **APPROVATO 15/12/2026**)
+- `docs/MESSAGGI_UI.md`
+
+I file di ottobre restano **solo storici**.
+
+I tre file `Albero_template3`, `Workflow_Catalogo_e_Sorgenti_v2`, `integrazione_template.pdf` restano assenti. Renato ha deciso che **non sono necessari**.
+
+Il pacchetto fac-simile **non** è dichiarato approvato per la v6.0.
+
+---
+
+# 0.5 Punti della sezione 0.5 — decisi il 01/01/2027
+
+Renato ha approvato la bozza v6.0 e ha sciolto i punti aperti. Sotto, ogni punto è **DECISO** o **CHIUSO**. Dove resta un lavoro successivo (adattamento fac-simile), è registrato come obbligo già deciso, non come punto aperto.
+
+1. **Dove custodire la password di rete.** **DECISO.** Password di rete: custodirla esclusivamente sul dispositivo, in un deposito cifrato protetto dell’app (Android Keystore / EncryptedSharedPreferences) dietro AuthPort. Mai in chiaro, mai fuori dal dispositivo.
+
+2. **Se ricordare la password** dopo il primo login, o chiederla ogni volta. **DECISO.** Ricordare la password dopo il primo login riuscito, con un pulsante chiaro «Dimentica credenziali / Disconnetti» nelle impostazioni della fonte.
+
+3. **Come fare la scansione Wi‑Fi.** **DECISO.** Scansione Wi-Fi: NsdManager / mDNS per scoprire PC e NAS, più verifica rapida della porta SMB 445 sulla rete Wi-Fi locale. L’utente può comunque inserire a mano indirizzo IP o nome del PC/NAS se non compare subito.
+
+4. **Quale libreria** per il client SMB nativo. **DECISO.** Client SMB: libreria SMBJ (`com.hierynomus:smbj`, SMBv2/SMBv3) dietro StorageAdapter (`StorageAdapterKind.SMB`).
+
+5. **Cosa mostrare se la scansione non trova nulla**, se la rete Wi‑Fi manca, o se utente/password sono sbagliati. **DECISO come obbligo di adattamento, non come testi già approvati.** I 6 documenti confermati restano fac-simile. Prima di qualsiasi codice, nella sessione successiva, si adatteranno uno per uno testi e schermate di W2/W4, inclusi i messaggi di errore per Wi-Fi assente, nessun dispositivo trovato o password errata, per approvazione esplicita di Renato. I testi nuovi **non** sono scritti e **non** sono approvati in questa consegna.
+
+6. **Ordine dei passi W2 e W4.** **DECISO.** Ordine W2 e W4: (1) Scansione Wi-Fi / scelta dispositivo, (2) Utente e Password, (3) Elenco e scelta della cartella condivisa, (4) Conferma e fine Setup. I template **non** si riscrivono in questa consegna.
+
+7. **W1 e W3.** **DECISO.** W1 (Questo dispositivo / Caso A) e W3 (Google Drive / Cloud) restano obbligatori in v1 e mantengono il percorso attuale.
+
+8. **Caso B** e Setup PC/NAS oltre il caso A. **DECISO sul processo; schermate ancora da adattare.** Il Setup PC e NAS segue il nuovo processo v6.0 e l’ordine W2/W4 del punto 6. I testi e le schermate del Caso B restano sui fac-simile, da adattare uno per uno nella sessione successiva, prima del codice, per approvazione esplicita di Renato. Questa Nota non inventa pagine nuove.
+
+9. **Adattamento uno per uno** dei sei documenti fac-simile, poi nuova approvazione di Renato. **DECISO come obbligo; lavoro non fatto in questa consegna.** Prima di qualsiasi codice, nella sessione successiva, si adatteranno uno per uno.
+
+10. **Approvazione della v6.0.** **DECISO.** Renato ha approvato la v6.0 il 01/01/2027. La v6.0 è UFFICIALE E VIGENTE. La v5.6 è superata.
+
+11. File ancora assenti (`Albero_template3`, `Workflow_Catalogo_e_Sorgenti_v2`, `integrazione_template.pdf`). **DECISO.** I tre file assenti non sono necessari.
+
+---
+
+# 0.6 Cosa questa consegna non fa
+
+- Non riscrive il testo storico della v5.6, che resta copiato per intero sotto e in `docs/PVM_Nota_Integrata_v5.6.md`.
+- Non modifica codice, Gradle, `strings.xml`, script.
+- Non adatta i template fac-simile.
+- Non dichiara inventario OK.
+- Non dichiara il pacchetto fac-simile approvato per la v6.0.
+- Non autorizza APK né sviluppo del nuovo flusso Wi‑Fi / SMB. Prima di qualsiasi codice: adattamento e riapprovazione uno per uno dei fac-simile.
+
+---
+
+# TESTO INTEGRALE DELLA NOTA v5.6
+
+Il testo che segue è la Nota Integrata **v5.6**, copiata per intero.  
+**La v5.6 è superata dalla v6.0 vigente.**  
+I requisiti originali non sono stati cancellati. I paragrafi su USB Only, CIFS e divieti restano leggibili come fotografia storica della v5.6. Le revoche approvate e le decisioni del 01/01/2027 sono nella parte nuova sopra.
+
+---
+
 # Photo&VideoManager — NOTA INTEGRATA
 
 Documento tecnico, architetturale e funzionale di riferimento (**documento unico**).

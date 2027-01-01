@@ -2,27 +2,28 @@
 
 **Data della decisione:** 01/01/2027  
 **Autore della decisione:** Renato Stefanizzi, responsabile di progetto  
-**Autore di questo handoff:** sessione di sola documentazione (nessuna riscrittura della Nota v5.6)  
-**Aggiornamento di questa copia:** 01/01/2027, dopo la conferma di Renato sui documenti di riferimento  
-**Perimetro:** nessun codice in questa consegna. Non si modificano file Kotlin, `build.gradle`, `strings.xml`, script, asset APK o altro codice. Non si fa merge.  
+**Autore di questo handoff:** sessioni di sola documentazione  
+**Aggiornamento di questa copia:** 01/01/2027, dopo l’approvazione di Renato della Nota v6.0  
+**Perimetro:** nessun codice in questa consegna. Non si modificano file Kotlin, `build.gradle`, `strings.xml`, script, asset APK o altro codice. Non si fa merge. Non si adattano i fac-simile.  
+**Branch di partenza di questa consegna:** `cursor/docs-v6-handoff-nota-8b0e` (PR #74, bozza v6.0).  
 **Branch di partenza del censimento originario:** `cursor/docs-aggiornamento-sessione-656a` (contiene la Nota v5.6). `main` non contiene il progetto: su `main` c’è solo `README.md`.  
 **Build documentata sul branch di partenza:** `0.16.120-preview` / `versionCode` 161 (`app/build.gradle.kts`).
 
-Questo file **non** dichiara inventario OK. **Non** dichiara il pacchetto documenti approvato. I percorsi sotto sono stati controllati uno per uno. Se un file citato nei documenti non c’è, è scritto che non esiste.
+Questo file **non** dichiara inventario OK. **Non** dichiara il pacchetto fac-simile approvato per la v6.0. I percorsi sotto sono stati controllati uno per uno. Se un file citato nei documenti non c’è, è scritto che non esiste.
 
 ---
 
-## 0. Cosa resta vigente, e cosa è solo decisione da consolidare
+## 0. Cosa è vigente, dopo l’approvazione di Renato del 01/01/2027
 
-1. La **Nota Integrata v5.6** resta il testo vigente finché Renato non approva una Nota **v6.0**. Fonte operativa: `docs/PVM_Nota_Integrata.md`. Copia PDF: `docs/PVM_Nota_Integrata_v5.6.pdf`.
-2. Esiste una **bozza** della Nota v6.0: `docs/PVM_Nota_Integrata_v6.0.md`. È in attesa di approvazione. **Non** sostituisce la v5.6.
-3. La decisione di Renato del 01/01/2027 **prevale sui vincoli revocati solo come decisione di Renato da consolidare**. La v5.6 non è stata riscritta.
+1. La **Nota Integrata v6.0** è **UFFICIALE E VIGENTE**. Fonte operativa: `docs/PVM_Nota_Integrata.md`. Testo di versione: `docs/PVM_Nota_Integrata_v6.0.md`. Copia PDF: `docs/PVM_Nota_Integrata_v6.0.pdf`.
+2. La **Nota Integrata v5.6** è **superata** dalla v6.0 vigente. Copia storica markdown: `docs/PVM_Nota_Integrata_v5.6.md`. Copia storica PDF: `docs/PVM_Nota_Integrata_v5.6.pdf`. Il testo storico della v5.6 resta leggibile; **non** è più il testo vigente.
+3. Renato ha approvato la v6.0 e ha sciolto i punti della sezione 0.5. Le decisioni sotto sono recepite alla lettera.
 
-### Decisione già registrata (non da reinterpretare)
+### Revoca approvata (non da reinterpretare)
 
 Il flusso USB Only (cavo, script PC, `DATI_CIFS.json`, app CIFS esterna) è giudicato troppo complesso.
 
-Sono **revocati**, come decisione del 01/01/2027 da consolidare nella Nota v6.0:
+Sono **revocati** nella Nota v6.0 vigente:
 
 - USB Only come percorso obbligatorio;
 - `DATI_CIFS.json`;
@@ -30,17 +31,19 @@ Sono **revocati**, come decisione del 01/01/2027 da consolidare nella Nota v6.0:
 - il divieto di client SMB nativo;
 - il divieto di scansione Wi‑Fi.
 
-In **v6.0**, secondo quella decisione:
-
-- scansione Wi‑Fi locale di PC e NAS;
-- login (utente e password di rete) dentro l’app;
-- client SMB nativo, accesso diretto alle cartelle condivise, senza cavo né app ponte.
-
 Catalogo e Acquisisci vanno sganciati dal vecchio flusso USB/CIFS **senza** alterare funzionamento e aspetto già congelati.
 
-Dettagli tecnici non presenti nella decisione di Renato (libreria SMB, meccanismo esatto di scansione, dove si custodisce la password) **non** sono scelte già fatte. Restano punti aperti nella bozza v6.0. L’handoff originario citava SMBJ, `StorageAdapter` / `AuthPort`, NsdManager e porta 445: quelle citazioni **non** equivalgono a un’approvazione di Renato su quei dettagli.
+### Decisioni di Renato 01/01/2027 (alla lettera)
 
-Finché Renato non approva la v6.0, il codice e i documenti restano quelli del flusso attuale. Questo handoff censisce cosa preservare, cosa non toccare, e cosa andrà rimosso o sostituito dopo consolidamento.
+1. Password di rete: custodirla esclusivamente sul dispositivo, in un deposito cifrato protetto dell’app (Android Keystore / EncryptedSharedPreferences) dietro AuthPort. Mai in chiaro, mai fuori dal dispositivo.
+2. Ricordare la password dopo il primo login riuscito, con un pulsante chiaro «Dimentica credenziali / Disconnetti» nelle impostazioni della fonte.
+3. Scansione Wi-Fi: NsdManager / mDNS per scoprire PC e NAS, più verifica rapida della porta SMB 445 sulla rete Wi-Fi locale. L’utente può comunque inserire a mano indirizzo IP o nome del PC/NAS se non compare subito.
+4. Client SMB: libreria SMBJ (`com.hierynomus:smbj`, SMBv2/SMBv3) dietro StorageAdapter (`StorageAdapterKind.SMB`).
+5. Ordine W2 e W4: (1) Scansione Wi-Fi / scelta dispositivo, (2) Utente e Password, (3) Elenco e scelta della cartella condivisa, (4) Conferma e fine Setup.
+6. W1 (Questo dispositivo / Caso A) e W3 (Google Drive / Cloud) restano obbligatori in v1 e mantengono il percorso attuale.
+7. I 6 documenti confermati restano fac-simile. Prima di qualsiasi codice, nella sessione successiva, si adatteranno uno per uno testi e schermate di W2/W4, inclusi i messaggi di errore per Wi-Fi assente, nessun dispositivo trovato o password errata, per approvazione esplicita di Renato. I tre file assenti (Albero_template3, Workflow_Catalogo_e_Sorgenti_v2, integrazione_template.pdf) non sono necessari.
+
+Il codice resta quello del flusso attuale finché i fac-simile non sono adattati e riapprovati. Questa consegna **non** autorizza sviluppo. Questo handoff censisce cosa preservare, cosa non toccare, e cosa andrà rimosso o sostituito dopo l’adattamento dei fac-simile.
 
 ---
 
@@ -86,39 +89,40 @@ Restano **assenti** dal repository (e dalla storia git già cercata):
 - `Workflow_Catalogo_e_Sorgenti_v2`;
 - `integrazione_template.pdf`.
 
-Questa consegna **non** li ricostruisce e **non** li sostituisce.
+Renato ha deciso il 01/01/2027 che questi tre file **non sono necessari**. Questa consegna **non** li ricostruisce e **non** li sostituisce.
 
-### Cosa questa conferma non chiude
+### Cosa resta da fare prima del codice
 
-- Il pacchetto documenti **non** è dichiarato approvato per la v6.0.
-- L’adattamento uno per uno al processo Wi‑Fi / SMB nativo **non** è iniziato.
-- I punti aperti della bozza v6.0 restano da decidere da Renato.
+- I 6 documenti confermati restano **fac-simile**.
+- Prima di qualsiasi codice, nella sessione successiva, si adatteranno uno per uno testi e schermate di W2/W4, inclusi i messaggi di errore per Wi-Fi assente, nessun dispositivo trovato o password errata, per approvazione esplicita di Renato.
+- Il pacchetto fac-simile **non** è dichiarato approvato per la v6.0.
+- L’adattamento uno per uno **non** è iniziato in questa consegna.
 
 ---
 
 ## 1. Incongruenze aperte (viste in questa consegna)
 
-Questo elenco **non** chiude i punti. Segnala contrasti tra la decisione del 01/01/2027, la Nota v5.6, i documenti e il codice.
+Questo elenco **non** chiude i contrasti tra documenti storici, fac-simile e codice. La Nota v6.0 vigente ha già revocato i vincoli USB/CIFS e ha recepito le decisioni tecniche. Il testo storico della v5.6 resta copiato e **non** è vigente.
 
 | ID | Contrasto | Dove si vede |
 |---|---|---|
-| H-01 | La Nota v5.6 contiene ancora i vincoli revocati: USB Only come percorso Setup PC; CIFS Documents Provider esterno + SAF; niente client SMB nativo in v1; Scan LAN / discovery fuori v1. | `docs/PVM_Nota_Integrata.md` §7.1decies (punti «Cosa resta vigente») e §7.1undecies |
+| H-01 | Il testo storico della v5.6, conservato in coda alla v6.0 e in `docs/PVM_Nota_Integrata_v5.6.md`, contiene ancora i vincoli revocati: USB Only; CIFS esterno + SAF; niente client SMB nativo in v1; Scan LAN fuori v1. La v6.0 vigente li supera. | testo storico v5.6 §7.1decies / §7.1undecies · parte nuova v6.0 §0.1 |
 | H-02 | Il caso A (Catalogo e Fonte su questo dispositivo) non passa da USB né da CIFS. USB Only resta il percorso documentato del Setup PC. I due fili convivono. | `docs/GUIDA_TEST_0.16.120_SETUP_CASO_A.md` · Nota §7.1undecies · incongruenza I-08 in `docs/processo-censimento-v14/INCONGRUENZE_NOTA_INTEGRATA.md` |
-| H-03 | W1–W4 restano obbligatori in v1 nella Nota (12/10/2026). Il lavoro recente documentato è il solo caso A. W3/W4 e il caso B restano aperti. La decisione v6.0 parla di scansione nei rami W2 e W4; W1 e W3 non sono oggetto di quella decisione. | Nota §7.1octies / §7.1decies · guida 0.16.120 · incongruenza I-07 |
-| H-04 | I rami W2/W4 descritti in Nota §7.1septies / §7.1octies usano guida + selettore (`OpenDocumentTree`), non scansione LAN. §7.1quinquies preferisce l’aiuto al selettore, non lo scanner LAN. | `docs/PVM_Nota_Integrata.md` |
-| H-05 | Il codice attuale non ha SMBJ, non ha NsdManager, non implementa l’adapter `StorageAdapterKind.SMB`. `AuthPort` in v1 è `LocalTrustAuthPort`. | `app/build.gradle.kts` · `app/src/main/java/com/renatizzi/photovideomanager/data/storage/StorageAdapterFactory.kt` · `app/src/main/java/com/renatizzi/photovideomanager/domain/policy/LocalTrustAuthPort.kt` · `app/src/main/java/com/renatizzi/photovideomanager/domain/port/AuthPort.kt` |
+| H-03 | W1–W4 restano obbligatori in v1. Renato ha deciso che W1 e W3 mantengono il percorso attuale. W2/W4 seguono l’ordine v6.0. I testi e le schermate W2/W4, incluso il caso B sul nuovo processo, restano da adattare sui fac-simile prima del codice. | Nota v6.0 §0.2 / §0.5 · guida 0.16.120 · incongruenza I-07 |
+| H-04 | Il testo storico v5.6 §7.1septies / §7.1octies / §7.1quinquies descrive ancora guida + selettore e preferisce non fare lo scanner LAN. La v6.0 vigente decide scansione Wi‑Fi NsdManager / mDNS più porta SMB 445, con inserimento manuale di IP o nome. | testo storico v5.6 · Nota v6.0 §0.2 |
+| H-05 | La v6.0 vigente decide SMBJ, NsdManager / mDNS, porta 445 e deposito cifrato dietro AuthPort. Il codice attuale non ha SMBJ, non ha NsdManager, non implementa l’adapter `StorageAdapterKind.SMB`. `AuthPort` in v1 è `LocalTrustAuthPort`. Questa consegna non cambia codice. | `app/build.gradle.kts` · `app/src/main/java/com/renatizzi/photovideomanager/data/storage/StorageAdapterFactory.kt` · `app/src/main/java/com/renatizzi/photovideomanager/domain/policy/LocalTrustAuthPort.kt` · `app/src/main/java/com/renatizzi/photovideomanager/domain/port/AuthPort.kt` |
 | H-06 | Esiste un recupero LAN del bundle CIFS (`SetupLanAnnounce`), distinto dalla scansione Wi‑Fi di PC/NAS chiesta in v6.0. La Nota chiama la LAN «recupero silenzioso, fuori dalla guida». | `app/src/main/java/com/renatizzi/photovideomanager/data/hub/SetupLanAnnounce.kt` · Nota §7.1undecies |
 | H-07 | Catalogo H1 è nell’elenco «non toccare», ma il wizard W2 oggi è USB Only + CIFS. Senza una delimitazione esplicita, «non toccare H1» e «sostituire USB/CIFS in W2/W4» si contraddicono. | package `ui.hub` · `data.hub` · `app/src/main/java/com/renatizzi/photovideomanager/ui/hub/CatalogSeatWizardScreen.kt` |
 | H-08 | Acquisisci è nell’elenco «non toccare», ma le stringhe e i passi «Apri CIFS» per PC/NAS sono nel flusso Acquisisci. | `app/src/main/res/values/strings.xml` · `app/src/main/java/com/renatizzi/photovideomanager/ui/census/CensusViewModel.kt` · `app/src/main/java/com/renatizzi/photovideomanager/ui/preview/StaticPageMocks.kt` |
-| H-09 | I template Immagine/Blocco citano PPTX `Albero_template3` (slide 12–16). **Il file non esiste** nel repository. | `docs/processo-censimento-v14/DOCUMENTO_FUNZIONALE_TEMPLATE_PAGINE.md` · `docs/processo-censimento-v14/DECISIONI_REVISIONE_13_12_2026.md` |
-| H-10 | I documenti citano `Workflow_Catalogo_e_Sorgenti_v2` (DOCX). **Il file non esiste** nel repository. Esiste invece `docs/reference/Workflow_Catalogo_Cartella_Condivisa_d6dc.pdf` (storico). | `docs/processo-censimento-v14/DOCUMENTO_FUNZIONALE_TEMPLATE_PAGINE.md` |
-| H-21 | I documenti di ottobre citano `integrazione_template.pdf`. **Il file non esiste** nel repository né nella storia git già cercata. | backlog ottobre · ricerca documenti 01/01/2027 |
+| H-09 | I template Immagine/Blocco citano PPTX `Albero_template3` (slide 12–16). **Il file non esiste** nel repository. Renato ha deciso che non è necessario. | `docs/processo-censimento-v14/DOCUMENTO_FUNZIONALE_TEMPLATE_PAGINE.md` · `docs/processo-censimento-v14/DECISIONI_REVISIONE_13_12_2026.md` |
+| H-10 | I documenti citano `Workflow_Catalogo_e_Sorgenti_v2` (DOCX). **Il file non esiste** nel repository. Renato ha deciso che non è necessario. Esiste invece `docs/reference/Workflow_Catalogo_Cartella_Condivisa_d6dc.pdf` (storico). | `docs/processo-censimento-v14/DOCUMENTO_FUNZIONALE_TEMPLATE_PAGINE.md` |
+| H-21 | I documenti di ottobre citano `integrazione_template.pdf`. **Il file non esiste** nel repository né nella storia git già cercata. Renato ha deciso che non è necessario. | backlog ottobre · ricerca documenti 01/01/2027 |
 | H-22 | I documenti confermati il 01/01/2027 descrivono ancora, in più punti, CIFS esterno, niente SMB nativo, niente scansione Wi‑Fi. Per la v6.0 sono fac-simile: vanno adattati uno per uno e riapprovati. Questa consegna non li adatta. | file elencati al §0bis · `docs/analisi-setup-v15/V1_5b_WORKFLOW_SETUP.md` §1 · `docs/fase2-setup/REGISTRO_MESSAGGI_SETUP_V15b_DA_APPROVARE.md` |
 | H-11 | `DATI_CIFS.json`, `CONFIGURA.cmd`, `sup.ps1` e `no_pw.json` **non esistono come file versionati**. Sono prodotti a runtime dallo script generato. | ricerca sul branch · `app/src/main/java/com/renatizzi/photovideomanager/data/hub/WindowsCatalogSetupScript.kt` |
-| H-12 | Client SMBJ / dipendenza SMB: **non presente** in `app/build.gradle.kts`. | `app/build.gradle.kts` |
+| H-12 | Client SMBJ / dipendenza SMB: **non presente** in `app/build.gradle.kts`. La v6.0 vigente decide `com.hierynomus:smbj`. Questa consegna non modifica Gradle. | `app/build.gradle.kts` |
 | H-13 | Inventario caso A: il file dichiara «Stato: inventario post-codice OK» e «Nessun KO». Questa consegna **non** rifà il confronto riga per riga con le schermate e **non** conferma quell’esito. | `docs/INVENTARIO_SETUP_CASO_A.md` |
 | H-14 | `docs/fase2-setup/LOCK_SETUP_CASO_A_CICLO.md` è ancora «bozza — in attesa OK». Il 30/12 risultano PDF template approvato e sviluppo caso A. | `docs/fase2-setup/LOCK_SETUP_CASO_A_CICLO.md` · I-04 |
-| H-15 | Store di progetto: ultima Nota lì depositata come operativa di sessione include anche file v5.1; la fonte operativa in repo è v5.6. | I-13 |
+| H-15 | Store di progetto: ultima Nota lì depositata come operativa di sessione include anche file v5.1. La fonte operativa in repo è ora la v6.0 vigente. `README.md` e `AGENTS.md` citano ancora la v5.6 e non sono stati modificati in questa consegna. | I-13 · `README.md` · `AGENTS.md` |
 | H-16 | `docs/NAVIGATION_CONSOLIDATION.md` punta ancora alla Nota v5.3. La Nota corrente in repo è v5.6. | quel file |
 | H-17 | `docs/MESSAGGI_UI.md` è un inventario da `strings.xml` a 0.16.16. Non è il Registro V1.4 né il Registro V1.5b. Renato lo ha confermato il 01/01/2027 come documento di riferimento da preservare; per la v6.0 resta fac-simile, da riapprovare dopo adattamento. | quel file · I-14 · §0bis |
 | H-18 | Aggiorna in codice usa `AggiornaStaticScreen` dentro `StaticPageMocks.kt`, non un file `AggiornaScreen.kt`. Quel mock contiene anche rami CIFS di Acquisisci. | `app/src/main/java/com/renatizzi/photovideomanager/ui/navigation/PvmApp.kt` · `app/src/main/java/com/renatizzi/photovideomanager/ui/preview/StaticPageMocks.kt` |
@@ -133,18 +137,18 @@ Incongruenze già verbalizzate il 01/01/2027 e ancora aperte: I-01 … I-14 in `
 
 Documenti, regole di collaborazione, template UI/PDF/PPTX e vincoli di layout congelato (`0.14.6-preview` / shell condivisa BoxManager). Conteggio voci: **vedi totale in fondo alla sezione**.
 
-### A.1 Specifica di prodotto vigente (finché v6.0 non sostituisce)
+### A.1 Specifica di prodotto vigente
 
 | # | Percorso | Nota |
 |---|---|---|
-| A-01 | `docs/PVM_Nota_Integrata.md` | Nota v5.6, testo vigente |
-| A-02 | `docs/PVM_Nota_Integrata_v5.6.pdf` | copia tablet della Nota v5.6 |
+| A-01 | `docs/PVM_Nota_Integrata.md` | Nota v6.0, testo ufficiale vigente |
+| A-02 | `docs/PVM_Nota_Integrata_v5.6.pdf` | copia storica PDF della Nota v5.6; **non** vigente |
 | A-03 | `docs/PVM_Nota_Integrata_v5.5.pdf` | versione precedente, da non cancellare |
 | A-04 | `docs/PVM_Nota_Integrata_v5.2.docx` | storico navigazione; non è la fonte corrente |
 | A-05 | `docs/PVM_Interlocuzione_Cursor_v3.9.md` | archivio decisioni già recepite |
 | A-06 | `docs/TERMINOLOGIA_UI.md` | lemma vincolante |
 | A-07 | `docs/TERMINOLOGIA_UI.pdf` | copia tablet terminologia |
-| A-08 | `README.md` | puntatore Nota v5.6; non è specifica UI |
+| A-08 | `README.md` | puntatore ancora alla Nota v5.6; **non** aggiornato in questa consegna; la fonte operativa vigente è `docs/PVM_Nota_Integrata.md` (v6.0) |
 
 ### A.2 Regole di collaborazione e processo
 
@@ -224,20 +228,22 @@ I template di Renato restano la specifica visiva. Un markdown o un’anteprima d
 | A-56 | `app/src/main/assets/setup_guide/Guida_Setup_Caso_A.pdf` | guida stampabile caso A in APK |
 | A-62 | `docs/fase2-setup/PVM_Anteprima_Pagine_Setup_Caso_A.pdf` | **FAC-SIMILE v6.0** — confermato 01/01/2027; da preservare; da riapprovare dopo adattamento |
 | A-63 | `docs/MESSAGGI_UI.md` | **FAC-SIMILE v6.0** — confermato 01/01/2027; da preservare; da riapprovare dopo adattamento |
-| A-64 | `docs/PVM_Nota_Integrata_v6.0.md` | **bozza** Nota v6.0; in attesa di approvazione; non è il testo vigente |
+| A-64 | `docs/PVM_Nota_Integrata_v6.0.md` | Nota v6.0 **UFFICIALE E VIGENTE** |
+| A-66 | `docs/PVM_Nota_Integrata_v6.0.pdf` | copia PDF della Nota v6.0 vigente |
+| A-67 | `docs/PVM_Nota_Integrata_v5.6.md` | copia storica markdown della v5.6; **non** vigente |
 
 ### A.5 File citati nei documenti e **assenti** dal repository
 
 | # | Percorso cercato | Esito |
 |---|---|---|
-| A-57 | `docs/reference/Albero_template3.pptx` | **NON ESISTE** — resta assente |
-| A-58 | `docs/reference/Albero_template3.pdf` | **NON ESISTE** — resta assente |
-| A-59 | `docs/Workflow_Catalogo_e_Sorgenti_v2.docx` | **NON ESISTE** — resta assente |
-| A-60 | `docs/reference/Workflow_Catalogo_e_Sorgenti_v2.docx` | **NON ESISTE** — resta assente |
+| A-57 | `docs/reference/Albero_template3.pptx` | **NON ESISTE** — non necessario (decisione Renato 01/01/2027) |
+| A-58 | `docs/reference/Albero_template3.pdf` | **NON ESISTE** — non necessario (decisione Renato 01/01/2027) |
+| A-59 | `docs/Workflow_Catalogo_e_Sorgenti_v2.docx` | **NON ESISTE** — non necessario (decisione Renato 01/01/2027) |
+| A-60 | `docs/reference/Workflow_Catalogo_e_Sorgenti_v2.docx` | **NON ESISTE** — non necessario (decisione Renato 01/01/2027) |
 | A-61 | `docs/HANDOFF_V6_RESET.md` | creato dal censimento originario; aggiornato in questa consegna |
-| A-65 | `integrazione_template.pdf` | **NON ESISTE** — resta assente (citato nei documenti di ottobre) |
+| A-65 | `integrazione_template.pdf` | **NON ESISTE** — non necessario (decisione Renato 01/01/2027) |
 
-**Conteggio sezione A:** 65 voci (A-01 … A-65). Di queste, 5 percorsi citati non esistono (A-57 … A-60 e A-65). A-61 e A-64 sono file di questa linea documentale. Il pacchetto **non** è dichiarato approvato.
+**Conteggio sezione A:** 67 voci (A-01 … A-67). Di queste, 5 percorsi citati non esistono (A-57 … A-60 e A-65) e **non sono necessari**. A-61, A-64, A-66 e A-67 sono file di questa linea documentale. Il pacchetto fac-simile **non** è dichiarato approvato.
 
 ---
 
@@ -270,7 +276,7 @@ Package: `di`, `domain.port`, `domain.policy` (porte), composition root.
 | B-15 | `build.gradle.kts` |
 | B-16 | `app/build.gradle.kts` |
 
-Nota H-05: `AuthPort` è predisposta; l’implementazione v1 è fiducia locale. La decisione v6.0 chiede login in app e client SMB nativo **dopo** consolidamento. Dove custodire la password e quale libreria usare **non** sono decisi in questa consegna. In questa consegna non si cambia codice.
+Nota H-05: `AuthPort` è predisposta; l’implementazione v1 è fiducia locale. La v6.0 vigente decide: password di rete solo sul dispositivo, deposito cifrato (Android Keystore / EncryptedSharedPreferences) dietro AuthPort; client SMBJ dietro StorageAdapter. In questa consegna non si cambia codice. Prima del codice: adattamento e riapprovazione dei fac-simile.
 
 ### B.2 M03 — Modello dati e Catalogo
 
@@ -560,7 +566,7 @@ Accesso CIFS esterno + SAF, guide NAS/PC, wizard W2/W4, stringhe, query Manifest
 | C-38 | `app/src/main/java/com/renatizzi/photovideomanager/ui/hub/SetupV15bSteps.kt` | sostituire i passi CIFS del setup V1.5b |
 | C-39 | `app/src/main/java/com/renatizzi/photovideomanager/ui/hub/SetupKnownDeviceSteps.kt` | sostituire il riuso CIFS dispositivo noto |
 | C-40 | `app/src/main/java/com/renatizzi/photovideomanager/ui/hub/WizardUiContract.kt` | sostituire: contratto dichiarato «USB-only» |
-| C-41 | `app/src/main/java/com/renatizzi/photovideomanager/data/storage/StorageAdapterFactory.kt` | sostituire il ramo `SMB` oggi non implementato, con un client SMB nativo dietro `StorageAdapter` (libreria: punto aperto, non deciso) |
+| C-41 | `app/src/main/java/com/renatizzi/photovideomanager/data/storage/StorageAdapterFactory.kt` | sostituire il ramo `SMB` oggi non implementato, con SMBJ (`com.hierynomus:smbj`, SMBv2/SMBv3) dietro `StorageAdapter` (`StorageAdapterKind.SMB`) |
 | C-42 | `app/src/main/java/com/renatizzi/photovideomanager/domain/policy/LocalTrustAuthPort.kt` | sostituire per le credenziali SMB; la porta `AuthPort` resta |
 | C-43 | `app/src/main/AndroidManifest.xml` | sostituire `<queries>` del package CIFS; aggiungere i permessi di rete che serviranno dopo specifica approvata |
 | C-44 | `app/src/main/res/values/strings.xml` | sostituire le stringhe USB/CIFS/DATI_CIFS (hub PC, Acquisisci PC/NAS) |
@@ -578,8 +584,8 @@ Accesso CIFS esterno + SAF, guide NAS/PC, wizard W2/W4, stringhe, query Manifest
 | C-56 | `app/src/test/java/com/renatizzi/photovideomanager/domain/storage/SafCifsConnectionGateTest.kt` | sostituire |
 | C-57 | `app/src/test/java/com/renatizzi/photovideomanager/data/hub/PcCatalogSeatGateTest.kt` | sostituire |
 | C-58 | `app/src/test/java/com/renatizzi/photovideomanager/ui/hub/SetupKnownDeviceStepsTest.kt` | sostituire |
-| C-59 | `app/build.gradle.kts` | aggiungere la libreria SMB solo dopo specifica v6.0 approvata; oggi **nessuna** libreria SMB. Quale libreria: punto aperto |
-| C-60 | `docs/PVM_Nota_Integrata.md` | la v5.6 resta vigente. I vincoli revocati sono scritti solo nella **bozza** `docs/PVM_Nota_Integrata_v6.0.md`, in attesa di approvazione. Questa consegna non riscrive `docs/PVM_Nota_Integrata.md` |
+| C-59 | `app/build.gradle.kts` | aggiungere `com.hierynomus:smbj` solo dopo adattamento e riapprovazione dei fac-simile; oggi **nessuna** libreria SMB. Questa consegna non modifica Gradle |
+| C-60 | `docs/PVM_Nota_Integrata.md` | fonte operativa della Nota v6.0 vigente. La v5.6 è superata; copia storica in `docs/PVM_Nota_Integrata_v5.6.md` |
 | C-61 | `docs/ARCHITECTURE.md` | aggiornare M04 (oggi: SAF/CIFS esterno) dopo consolidamento |
 | C-62 | `docs/BACKLOG_WIZARD_UX.md` | il corpo dice ancora «Percorso ufficiale Setup PC: USB-only» |
 | C-63 | `docs/fase2-setup/BLOCCO1_PUNTO3_CIFS_SAF_PROPOSTA.md` | proposta CIFS+SAF; da sostituire nella specifica v6 |
@@ -682,7 +688,7 @@ Non riscrivere: riscrivere cancellerebbe la prova delle tranche. Dopo v6.0 resta
 | C-153 | `docs/reference/Guida_wizard_cartella_condivisa.pdf` |
 | C-154 | `docs/reference/Workflow_Catalogo_Cartella_Condivisa_d6dc.pdf` |
 | C-155 | `docs/fase2-setup/BLOCCO1_PUNTO3_CIFS_SAF_PROPOSTA.pdf` |
-| C-156 | `docs/PVM_Nota_Integrata.md` §7.1undecies | testo vigente USB Only / no SMB / no scan LAN, finché Renato non approva la Nota v6.0 |
+| C-156 | testo storico v5.6 §7.1undecies | fotografia USB Only / no SMB / no scan LAN; **superata** dalla v6.0 vigente |
 
 Altre guide test 0.16.51–0.16.64 e 0.16.102–0.16.111 / 0.16.119 restano verbali di tranche (I-11). Non sono state ricopiate tutte qui: esistono nel repository e non vanno riscritte in questa consegna.
 
@@ -696,11 +702,11 @@ Altre guide test 0.16.51–0.16.64 e 0.16.102–0.16.111 / 0.16.119 restano verb
 ## 5. Cosa questa consegna non fa
 
 - Non modifica codice, script, Gradle, Manifest, `strings.xml`, asset.
-- Non riscrive la Nota v5.6 (`docs/PVM_Nota_Integrata.md`).
+- Non riscrive il testo storico della v5.6; lo conserva e lo marca superato.
 - Non dichiara inventario OK.
-- Non dichiara il pacchetto documenti approvato.
+- Non dichiara il pacchetto fac-simile approvato per la v6.0.
 - Non riscrive e non adatta i template fac-simile.
-- Non autorizza sviluppo del client SMB nativo né della scansione Wi‑Fi.
+- Non autorizza sviluppo del client SMB nativo né della scansione Wi‑Fi. Prima di qualsiasi codice: adattamento e riapprovazione uno per uno dei fac-simile.
 - Non unisce la PR.
 - Non usa anteprime o sintesi al posto dei template di Renato.
 
@@ -712,7 +718,7 @@ Checkpoint di processo: la specifica vincolante resta la documentazione ufficial
 
 | Sezione | Voci |
 |---|---|
-| A — preservare | 65 |
+| A — preservare | 67 |
 | B — non toccare | 178 |
 | C — USB/CIFS (rimuovere / sostituire / storico) | 156 |
 | Incongruenze di questo handoff | 22 (H-01 … H-22) |
