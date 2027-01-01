@@ -1,6 +1,7 @@
 # Backlog UX — Wizard Setup Catalogo (PC)
 
 **Aggiornato:** 28/11/2026 — assessment 0.16.101 + piano fasi A–D (`docs/ASSESSMENT_CODICE_0.16.101.md`, Nota v5.4 §7.1novies).  
+**Puntatore 01/01/2027:** Nota Integrata corrente **v5.6**. Il corpo sotto resta il verbale del 28/11; USB Only e scan LAN sono chiariti in Nota §7.1undecies.  
 **Specifica UI:** `docs/reference/videate-utente-setup-catalogo-pc.md`  
 **PPT V2:** `docs/reference/revisione_guida_V2.pptx`  
 **Non usare come specifica:** `docs/reference/template-videate-wizard-pc.md`  
@@ -119,7 +120,7 @@ Non verificato in questa tranche: help contestuale, Configura stile Utility, Clo
 Tranche **0.16.54** ha portato Avvio procedura, RAPIDA/GUIDATA PC/NAS, riga Catalogo Online/Offline/NV, Acquisisci senza Tutti, Componi switch ALBUM/RACCOLTA, `allowBackup=false`.
 
 Aperti:
-- **BL-UI-01** Host: scansione LAN (oggi solo Host manuale)
+- **BL-UI-01** Host: scansione LAN (oggi solo Host manuale). **Chiarimento 01/01/2027:** la scansione LAN/Wi‑Fi resta fuori v1 (Nota §7.1octies e §7.1undecies). Questa voce di backlog non riapre quel requisito.
 - **BL-UI-02** PC non-Windows (macOS/Linux)
 - **BL-UI-03** Configura reorg stile Utility
 - **BL-UI-06** Dettaglio RAPIDA (Host→CIFS→folder) — base in 0.16.54, raffinare testi

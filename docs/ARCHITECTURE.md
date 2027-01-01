@@ -1,6 +1,6 @@
 # Photo&VideoManager — Architettura applicativa (M02)
 
-Baseline: Nota Integrata **v5.3** (`docs/PVM_Nota_Integrata.md`). Decisioni tecniche di implementazione (non consolidano requisiti). Layout UI congelato a `0.14.6-preview` (§5.6).
+Baseline: Nota Integrata **v5.6** (`docs/PVM_Nota_Integrata.md`). Decisioni tecniche di implementazione (non consolidano requisiti). Layout UI congelato a `0.14.6-preview` (§5.6 della Nota).
 
 ## Layer
 
@@ -91,7 +91,7 @@ Baseline: Nota Integrata **v5.3** (`docs/PVM_Nota_Integrata.md`). Decisioni tecn
 - Elenco sorgenti: dispositivo + percorso; selezione ✅/🟩/❌; 🔄 stato; vedi media sola lettura; ordinamento
 - Consultazione media sorgente in sola lettura prima della copia
 
-## Navigazione (Nota Integrata v5.3 — 2026-10-09)
+## Navigazione (Nota Integrata v5.3 — 2026-10-09; puntatore aggiornato a v5.6 il 01/01/2027)
 
 Riferimento unico: `docs/PVM_Nota_Integrata.md` (§5 / §5.6).  
 Bottom Bar: **Home · Organizza · Componi · Utility · Impostazioni**. Selezione elenchi: on/off.  
@@ -100,9 +100,9 @@ Sviluppo corrente: wiring dominio dietro layout congelato.
 Completato in autonomia fino a `0.15.0-preview`: Acquisisci→Importa, browse fonti, Aggiorna Catalogo, Home KPI reali.  
 Stop naturale: Componi / Backup / CONFIGURA (servono specifica/convalida prodotto).
 
-## Processo censimento Catalogo (documentazione vigente — 12/12/2026)
+## Processo censimento Catalogo (verbale 12–13/12/2026; puntatore Nota v5.6)
 
-Pacchetto preparatorio censimento Catalogo (base di lavoro, **non approvato integralmente** al 13/12/2026; **nessuna implementazione codice**):
+Pacchetto preparatorio censimento Catalogo (base di lavoro, **non approvato integralmente** al 13/12/2026; al 13/12 **nessuna implementazione codice** di quel pacchetto):
 
 - Decisioni revisione 13/12: `docs/processo-censimento-v14/DECISIONI_REVISIONE_13_12_2026.md`
 - Indice / stato: `docs/processo-censimento-v14/README.md`
@@ -112,5 +112,5 @@ Pacchetto preparatorio censimento Catalogo (base di lavoro, **non approvato inte
 - Piano macrofasi A–D: `docs/processo-censimento-v14/PIANO_OPERATIVO_MACROFASI_TEST.md`
 
 Sequenza: workflow (Renato) → template → Registro messaggi → riallineamento docs → approvazione → solo dopo eventuale sviluppo.  
-Terminologia ufficiale (Nota **v5.5**): **Catalogo personale** ≠ **Archivio**; vietati «Archivio personale» / «Archivio personale interno» / «Archivio dell’app».  
+Terminologia ufficiale (Nota **v5.5**, confermata in **v5.6**): **Catalogo personale** ≠ **Archivio**; vietati «Archivio personale» / «Archivio personale interno» / «Archivio dell’app».  
 In caso di contrasto prevale sempre `docs/PVM_Nota_Integrata.md`.

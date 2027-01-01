@@ -2,15 +2,27 @@
 
 Documento tecnico, architetturale e funzionale di riferimento (**documento unico**).
 
-- **File:** PVM_Nota_Integrata_v5.5 (fonte operativa: `docs/PVM_Nota_Integrata.md`)
-- **Versione:** 5.5
-- **Data ultima modifica:** 13/12/2026
+- **File:** PVM_Nota_Integrata_v5.6 (fonte operativa: `docs/PVM_Nota_Integrata.md`)
+- **Versione:** 5.6
+- **Data ultima modifica:** 01/01/2027
 - **Responsabile:** Renato Stefanizzi
 - **Delta v5.1 → v5.2:** recepita la revisione di navigazione (proposta Navigazione11 + interlocuzione 08/10/2026). Aggiornati §5 e chiarimenti di collocazione in §6. Nessun nuovo requisito di dominio inventato.
 - **Delta v5.2 → v5.3:** **congelamento layout UI** anteprima `0.14.6-preview` (Dashboard densità BoxManager; Accesso rapido Home fissato; albero §5 confermato). Nessun nuovo requisito di dominio. Affinamenti estetici minori (es. spessore ombre) ammessi in seguito senza riaprire la struttura.
 - **HOLD 0.15.4–0.15.12 chiuso (09–10/10/2026):** Renato ha convalidato KPI/Importa/navigazione; ripresa sviluppo dietro UI congelata da **0.16.0**.
 - **Delta v5.3 → v5.4 (28/11/2026):** assessment codice `0.16.101-preview` + aggiornamento fase corrente / piano (§7.1, §7.1novies, BL-17). **Nessun nuovo requisito di dominio.** Analisi di supporto: `docs/ASSESSMENT_CODICE_0.16.101.md`.
 - **Delta v5.4 → v5.5 (13/12/2026):** sola correzione terminologica (decisioni Renato 13/12). Lemma **Archivio** sostituisce «Archivio personale»; «Archivio personale interno» eliminato. **Catalogo personale** resta distinto da **Archivio**. Nessuna modifica funzionale o architetturale.
+- **Delta v5.5 → v5.6 (01/01/2027):** allineamento documentale su richiesta Renato 01/01/2027. Il testo v5.5 resta integralmente in vigore. Si aggiungono: traccia di quanto è accaduto dopo il 13/12/2026 (§7.1decies); chiarimento già deciso su USB Only e sulla mancata scansione Wi‑Fi (§7.1undecies). **Nessun nuovo requisito di dominio.** I requisiti originali non sono stati cancellati né riscritti.
+
+# 0. Come leggere questa versione (v5.6)
+
+Questa Nota **contiene ancora tutto il testo della v5.5**. Le sezioni da §1 in poi, fino a §7.1novies, roadmap, backlog e TABLE 1, restano il testo precedente.
+
+Ciò che è cambiato **dopo** la v5.5 è scritto in modo esplicito in:
+
+- **§7.1decies** — fatti documentati dal 13/12/2026 al 30/12/2026, più la richiesta del 01/01/2027;
+- **§7.1undecies** — motivo della scelta USB Only e perché non si è fatta la scansione Wi‑Fi di PC e NAS.
+
+Dove il testo precedente descrive uno stato fermo al 28/11/2026 o al 13/12/2026, quel paragrafo **resta** come fotografia storica. Lo stato successivo si legge nel delta, non cancellando la fotografia.
 
 # 1. Scopo del progetto e regole operative
 ## 1.1 Scopo
@@ -609,6 +621,71 @@ Elenco di idee/esigenze emerse in interlocuzione, **non ancora requisiti consoli
 | BL-14 | **Home — allineare KPI al modello A** | **0.16.8–0.16.9**: di cui in Catalogo = Aggiorna; originali = fonti ACTIVE (no Cestino app) e ≥ Catalogo; ingresso = **CONFERMA**. **OK** prova Renato 11/10/2026. | Renato 11/10/2026 |
 | BL-15 | **Pulisci — opzione elimina originali in sorgente + anti re-import** | **OK** prove 0.16.11–0.16.15 (punti 5–9). Checkbox sorgente; esclusioni anti re-import; default solo Catalogo. | Renato 11/10/2026 |
 | BL-16 | **Sync Catalogo personale** | **Assorbita/precisata da H1** (§7.1octies): solo schede; trasporto = sede utente (cartella), non cloud obbligatorio; conflitti espliciti. Implementazione nel perimetro BL-17 / Aggiorna Catalogo. | Renato 11–12/10/2026 |
+
+### 7.1decies Delta documentale dopo la v5.5 — 13/12/2026 → 01/01/2027
+
+**Natura:** traccia di fatti già documentati in repository. **Non** introduce requisiti nuovi. **Non** sostituisce i paragrafi precedenti: li affianca.
+
+La v5.5 (13/12/2026) ha aggiornato solo il lemma **Archivio**. Dopo quella data la Nota non era più stata aggiornata. I fatti sotto sono presi dai documenti citati.
+
+| Quando | Cosa è documentato | Fonte |
+|---|---|---|
+| 13/12/2026 | Nota portata a v5.5 (solo terminologia). Pacchetto V1.4 resta base di lavoro, non approvato integralmente. | `docs/processo-censimento-v14/DECISIONI_REVISIONE_13_12_2026.md` |
+| 13/12/2026 | Lab CIFS `.settings`: evidenza tecnica, **non** autorizzazione a integrarlo in app (poi D7=B il 15/12). | PR #62 · `docs/analisi-setup-v15/DECISIONI_V1_5_RENATO_15_12_2026.md` |
+| 15/12/2026 | Decisioni D1–D7; workflow V1.5b; freeze; assessment Fase 0; roadmap R2 come riferimento operativo **senza** ancora riscrivere §7 della Nota (N7). T0/G1 chiuso. | `docs/analisi-setup-v15/` · `docs/assessment-fase0-setup/` |
+| 15–16/12/2026 | Fase 2: Registro e LOCK V1.5b approvati; Blocco 1 T1–T6 autorizzato e implementato. T7–T8 non anticipati. | `docs/fase2-setup/00_APPROVAZIONE_F2_R_L.md` |
+| 16/12/2026 | APK 159 non conforme al PPTX V1.5. Obbligo anteprima PDF pagine prima del codice UI (§4bis). Scope ristretto ai casi A/B. | `docs/fase2-setup/VALUTAZIONE_CONFORMITA_APK159_SETUP_V15.md` · `docs/REGOLE_COLLABORAZIONE_MEDIAMANAGER.md` |
+| 16/12/2026 | APK 160 / casi A/B. Conformità poi **ritrattata** il 23/12. | `docs/fase2-setup/VALUTAZIONE_CONFORMITA_APK160_SETUP_CASI_AB.md` · `docs/PROMPT_CONTINUITA_CANCELLO_INVENTARIO.md` |
+| 23/12/2026 | Causa confermata: l’agente sostituisce la specifica con una sintesi. Nasce il cancello inventario pagina (§12). Scope: solo caso A, ciclo intero. | `docs/fase2-setup/ESAME_CAUSE_DISALLINEAMENTO_SISTEMATICO.md` · REGOLE §12 |
+| 24/12/2026 | Inventario letterale Setup caso A. | `docs/INVENTARIO_SETUP_CASO_A.md` |
+| 30/12/2026 | PDF revisione template caso A approvato; dialogo Annulla approvato. Codice caso A su `0.16.120-preview` / versionCode 161. | `docs/fase2-setup/RISPOSTA_REVISIONE_TEMPLATE_SETUP_CASO_A.pdf` · `docs/GUIDA_TEST_0.16.120_SETUP_CASO_A.md` · `app/build.gradle.kts` |
+| 01/01/2027 | Renato chiede aggiornamento di tutta la documentazione sulla base della sessione precedente. Nessun codice. Nessun requisito nuovo. Poi si vedrà come proseguire. | richiesta Renato 01/01/2027 |
+
+**Cosa resta vigente dai requisiti già scritti in questa Nota (non riaperti):**
+
+- Catalogo personale unico per utente (H1); Archivio distinto; Archivio Condiviso opzionale.
+- Wizard W1–W4 obbligatori in v1 come requisito consolidato il 12/10/2026 (§7.1octies).
+- Setup PC: percorso USB Only (decisione 20–21/11/2026; dettaglio §7.1undecies).
+- Accesso a cartelle di rete: CIFS Documents Provider esterno + SAF; niente client SMB nativo in v1.
+- Scan LAN / discovery host: fuori v1 (§7.1octies punto 8).
+- Processo UI: specifica = documentazione ufficiale e template di Renato; inventario letterale; confronto riga per riga. Questa v5.6 **non** dichiara inventario OK e **non** autorizza APK.
+
+**Cosa questa v5.6 non chiude:** prova telefono del caso A; casi B/PC/NAS/Cloud; W3/W4; T7–T8; incongruenze elencate in `docs/processo-censimento-v14/INCONGRUENZE_NOTA_INTEGRATA.md` (aggiornato 01/01/2027).
+
+### 7.1undecies Chiarimento — USB Only e scansione Wi‑Fi (già deciso; recepito 01/01/2027)
+
+**Natura:** chiarimento di decisioni già prese. Non è una nuova scelta di prodotto.
+
+#### Perché USB Only (20–21/11/2026)
+
+Il 20/11/2026 è documentata la decisione di prodotto di Renato: abbandono del collegamento Bluetooth per il setup del Catalogo, dopo un ramo BT instabile. Motivi già scritti nella proposta: pairing, cartella di ricezione, Share, file duplicati `(1)/(2)`, differenze tra telefoni (OEM). Ogni giro BT allargava i test.
+
+Il 21/11/2026 Renato ha approvato il LOCK USB Only: «Se non trovi altre cose che non vanno passa allo sviluppo».
+
+Percorso unico documentato:
+
+1. cavo USB;
+2. script sul PC (`CONFIGURA` / `sup`);
+3. file `DATI_CIFS.json`;
+4. app CIFS Documents Provider;
+5. scelta cartella (SAF) e attivazione del Catalogo.
+
+La rete locale (LAN) resta solo come **recupero silenzioso**, **fuori dalla guida** utente. Non è il percorso felice. Fonti: `docs/reference/PVM_Proposta_Setup_USB_ONLY_v1.html` · `docs/LOCK_SETUP_USB_ONLY.md` · `docs/BACKLOG_WIZARD_UX.md`.
+
+USB Only riguarda il **setup PC**. Non cancella i rami W1, W3 e W4 già obbligatori in v1 nella Nota.
+
+#### Perché non si è fatta la scansione / censimento Wi‑Fi di PC e NAS
+
+Trovare un computer o un NAS in Wi‑Fi **non** equivale ad aprirne le cartelle.
+
+- La sola scoperta in rete non autentica l’utente, non elenca le condivisioni e non legge foto o video.
+- In v1 MediaManager **non** ha un client SMB nativo. L’accesso alle cartelle di rete passa da **CIFS Documents Provider** (app esterna) e poi dalla scelta cartella di sistema (SAF). Stesso modello di BoxManager (`docs/PVM_BoxManager_CIFS_Analisi.md`).
+- Il 12/10/2026 la scansione LAN / discovery host è stata messa **fuori v1**: resta guida + selettore (`docs/PVM_Interlocuzione_Cursor_v3.9.md` §7.24; questa Nota §7.1octies punto 8; §7.1quinquies: preferire aiuto al selettore, non scanner LAN).
+- Il 03/11/2026 la proposta di interscambio Wi‑Fi semplice ha escluso di nuovo scansione Wi‑Fi / discovery: instabile, gergo, fuori Nota. Approvazione di direzione lo stesso giorno (`docs/PROPOSTA_INTERSCAMBIO_WIFI_SEMPLICE.md` · `docs/LOCK_INTERSCAMBIO_WIFI_SEMPLICE.md`).
+
+**Distinzione obbligatoria:** la formula «non percorribile» del 12/10/2026 riguardava il **database del Catalogo sulla cartella condivisa** (ipotesi H3 / A3), non la scansione Wi‑Fi. Fonte: interlocuzione §7.20.9 («A3 (DB su share) … non percorribile per il Catalogo») e §7.21 (H3 scartata).
+
+**Non recepito perché non trovato nei documenti:** una prova di laboratorio datata **10/12/2026** sulla scansione Wi‑Fi. Nei documenti risulta invece il lab CIFS `.settings` del **13/12/2026**, che riguarda la generazione del file di connessione CIFS, non il censimento Wi‑Fi di PC e NAS.
 
 Fine documento
 

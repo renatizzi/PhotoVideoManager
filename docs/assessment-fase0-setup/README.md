@@ -17,4 +17,6 @@ PDF in questa cartella e in `/opt/cursor/artifacts/` (lettura tablet da chat).
 
 **Branch codice T0:** `cursor/t0-g1-seat-remove-dbff` @ `7f7abee` — risultato invariato.
 
-**Stop:** T1–T8 non autorizzate. Serve Registro messaggi + approvazione Renato + LOCK generale Setup.
+**Stop al 15/12 (storico di questo verbale):** T1–T8 non autorizzate. Serve Registro messaggi + approvazione Renato + LOCK generale Setup.
+
+**Dopo il 15/12 (solo traccia, file non riscritti):** Registro/LOCK approvati; T1–T6 autorizzati; poi lavoro sul caso A. Nota Integrata corrente: v5.6 (01/01/2027).

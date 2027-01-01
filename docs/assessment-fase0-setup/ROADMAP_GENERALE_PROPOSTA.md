@@ -8,6 +8,8 @@
 **Realtà codice attuale:** `0.16.111-preview` (versionCode **152**) + pacchetto V1.4/V1.5b documentale  
 **Fonti:** Nota v5.5 · V1.4 · V1.5b freeze · `ASSESSMENT_FASE0_COMPLETO.md` · `FASE1_PROGETTO_TECNICO.md` · LOCK Device Registry F0–F3
 
+**Puntatore 01/01/2027:** Nota Integrata corrente **v5.6**. Il testo sopra resta il verbale R2 del 15/12/2026. La v5.6 conserva §7 storico e aggiunge il delta in §7.1decies; non riscrive la roadmap operativa R2.
+
 ---
 
 ## 1. Perché aggiornare

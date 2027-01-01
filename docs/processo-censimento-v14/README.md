@@ -1,16 +1,16 @@
 # Processo censimento Catalogo — documentazione (base di lavoro)
 
 **Stato (13/12/2026):** base documentale **non approvata integralmente**  
-**Branch:** `cursor/docs-censimento-v14-prep-dbff`  
-**Sviluppo codice:** **non autorizzato**  
+**Branch storico del pacchetto:** `cursor/docs-censimento-v14-prep-dbff`  
+**Sviluppo codice al 13/12/2026:** **non autorizzato** (verbale di allora; dopo quella data ci sono state autorizzazioni successive su altri pacchetti — vedi Nota v5.6 §7.1decies)  
 **Decisioni:** `DECISIONI_REVISIONE_13_12_2026.md`  
-**Nota Integrata:** v5.5 — lemma **Archivio** (terminologia aggiornata)
+**Nota Integrata:** v5.6 (01/01/2027). Lemma **Archivio** invariato dalla v5.5.
 
 ## Ordine di prevalenza
 
 | Priorità | Documento | Note |
 |---|---|---|
-| 1 | **Nota Integrata** v5.5 | `docs/PVM_Nota_Integrata.md` |
+| 1 | **Nota Integrata** v5.6 | `docs/PVM_Nota_Integrata.md` |
 | 2 | Terminologia UI | `docs/TERMINOLOGIA_UI.md` |
 | 3 | Decisioni revisione 13/12 | `DECISIONI_REVISIONE_13_12_2026.md` |
 | 4 | Revisione processo V1.4 | `V1_4_FINALE.md` — terminologia allineata |
