@@ -8,7 +8,7 @@ Stile comunicativo: semplice e chiaro, come in BoxManager.
 | Usa sempre | Non usare (evitare) | Significato |
 |---|---|---|
 | **Catalogo** / **Catalogo personale** | Spazio app, spazio interno, archivio personale app, file interno | L’elenco gestito dall’app: foto/video conosciuti e organizzabili. Non è una cartella del telefono. **Catalogo personale** = Catalogo logico dell’utente (≠ **Archivio**). |
-| **Archivio** | Archivio personale, Archivio personale interno, Archivio dell’app | Dominio personale di contenuti e copie (Nota Integrata v5.5). Distinto dal Catalogo personale; **non** è una Fonte di Acquisisci. |
+| **Archivio** | Archivio personale, Archivio personale interno, Archivio dell’app | Dominio personale di contenuti e copie (Nota Integrata v5.5, confermata in v5.6). Distinto dal Catalogo personale; **non** è una Fonte di Acquisisci. |
 | **File del dispositivo** / **originali** (KPI Home) | File interno, «originali» come sinonimo di Catalogo; Cestino app contati come originali | File fisico sulle fonti. KPI: originali ≥ Catalogo; **Cestino app escluso** (≠ cartella Cestino del telefono). |
 | **Cestino** | Soft-delete, trash | Elementi tolti dal Catalogo; si possono ripristinare. |
 | **Dispositivo** | Device, sorgente tecnica | Telefono, tablet, PC, Drive, disco di rete… come li vede l’utente. |

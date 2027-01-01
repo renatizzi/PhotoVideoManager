@@ -5,6 +5,8 @@ Applicazione Android local-first per la gestione dell’archivio personale e fam
 Nome commerciale: **MediaManager** (coerente con la linea *…Manager*, es. BoxManager).  
 Identificativi tecnici invariati: `applicationId` / package `com.renatizzi.photovideomanager`.
 
+Specifica di prodotto: `docs/PVM_Nota_Integrata.md` (**v5.6**, 01/01/2027). Il testo della v5.5 resta nel file; il delta è in testa e in §7.1decies / §7.1undecies.
+
 ## Stack
 
 - Kotlin, Jetpack Compose, Navigation

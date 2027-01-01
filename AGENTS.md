@@ -18,7 +18,7 @@ Adottate il 23/10/2026. Aggiornate il 23/12/2026 con il **§12 cancello inventar
 6. **Test telefono:** non frammentare; una sessione finale per gruppo di lavoro; ogni test con obiettivo, preparazione, passi numerati, atteso, errori, riscontro (checkbox 1:1 sul LOCK se presente).
 7. **Gate consegna (anti-spreco):** niente richiesta prova telefono senza `versionCode` massimo univoco, unit test pertinenti OK, `assembleDebug` OK, APK in artifact, controlli/simulazioni possibili in ambiente agente, **e** inventario §12 tutto OK se la tranche tocca UI/testi/flusso. Percorso PC: `consegna-telefono.bat` → in caso di KO solo `build-consegna.log`.
 8. **Piano:** non alterare ciò che non è richiesto; riprendere dallo stato già raggiunto.
-9. **Documentazione vincolante di prodotto:** `docs/PVM_Nota_Integrata.md`, `docs/TERMINOLOGIA_UI.md`, backlog pertinenti (es. `docs/BACKLOG_WIZARD_UX.md`).
+9. **Documentazione vincolante di prodotto:** `docs/PVM_Nota_Integrata.md` (corrente **v5.6**, 01/01/2027), `docs/TERMINOLOGIA_UI.md`, backlog pertinenti (es. `docs/BACKLOG_WIZARD_UX.md`).
 10. **PDF tablet:** WeasyPrint/Chrome print in `docs/` + `/opt/cursor/artifacts/`; in chat citare il path artifact (apribile dal tablet). Non solo link GitHub (`REGOLE` §10bis).
 
 ## Cursor Cloud specific instructions
