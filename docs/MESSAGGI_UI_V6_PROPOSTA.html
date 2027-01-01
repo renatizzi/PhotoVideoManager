@@ -1,0 +1,48 @@
+<!DOCTYPE html><html lang="it"><head><meta charset="utf-8"/><title>MESSAGGI_UI_V6_PROPOSTA</title>
+<style>
+@page { size: A4; margin: 14mm; }
+body { font-family: "DejaVu Sans", "Liberation Sans", sans-serif; color: #1a1a1a; font-size: 12.5pt; line-height: 1.35; }
+h1 { font-size: 18pt; margin: 0 0 8px; }
+h2 { font-size: 14.5pt; margin: 16px 0 8px; }
+h3 { font-size: 13pt; margin: 12px 0 6px; }
+p, li { margin: 5px 0; }
+.muted { color: #444; font-size: 11pt; }
+table { width: 100%; border-collapse: collapse; font-size: 10.5pt; margin: 8px 0; }
+th, td { border: 1px solid #ccc; padding: 4px 6px; vertical-align: top; }
+th { background: #eee; text-align: left; }
+code { font-size: 10.5pt; }
+</style></head><body><h1>Fac-simile 6 — Messaggi UI v6.0 (proposta, non approvata)</h1>
+<p><strong>PDF (lettura tablet):</strong> <code>docs/MESSAGGI_UI_V6_PROPOSTA.pdf</code> · <code>/opt/cursor/artifacts/MESSAGGI_UI_V6_PROPOSTA.pdf</code></p>
+<p><strong>Originale preservato, non sostituito:</strong> <code>docs/MESSAGGI_UI.md</code>  </p>
+<p>L’originale è un inventario da <code>strings.xml</code> a 0.16.16. I testi USB/CIFS più recenti stanno anche in <code>strings.xml</code> dell’app attuale. Questa copia non modifica l’app.</p>
+<p>1 gennaio 2027. Inventario non OK. Nessun codice.</p>
+<h2>A. Cosa resta</h2>
+<p>Restano i messaggi dell’originale che non riguardano PC, NAS, USB, CIFS o Disco di rete come ponte esterno. Restano Home, Catalogo, Acquisisci caso A, Importa, Cestino, Pulisci, Cloud.</p>
+<h2>B. Righe dell’originale sul percorso PC da non riusare così come sono</h2>
+<p>Nell’originale, Acquisisci da PC dice ancora che l’app non elenca da sola i PC e che bisogna passare da Disco di rete.</p>
+<table>
+<tr><th>Chiave originale</th><th>Trattamento v6.0</th></tr>
+<tr><td><code>acquisisci_da_pc_help_body</code></td><td>Non riusare: parla di Gestione file / Samba e Disco di rete.</td></tr>
+<tr><td><code>acquisisci_da_pc_note</code></td><td>Non riusare: dice che l’app non elenca da sola i PC. In v6.0 l’app cerca PC e NAS sulla Wi‑Fi.</td></tr>
+<tr><td><code>acquisisci_da_pc_step3</code></td><td>Non riusare: apre Disco di rete.</td></tr>
+<tr><td><code>acquisisci_da_pc_rete</code></td><td>Da rivedere: l’ingresso può restare, il percorso interno cambia.</td></tr>
+<tr><td><code>adapter_smb</code></td><td>Oggi: «Tipo: rete / NAS (in arrivo)». In v6.0 l’accesso di rete è previsto. Testo nuovo in bozza sotto.</td></tr>
+</table>
+<p>I testi USB / CIFS / DATI_CIFS presenti in <code>strings.xml</code> e assenti da questo inventario 0.16.16 escono dal percorso utente v6.0. Restano nell’app finché non parte il codice.</p>
+<h2>C. Bozze per Setup e Acquisisci PC/NAS</h2>
+<p>Da approvare in prova telefono. Non sono approvate.</p>
+<ul>
+<li>Titolo passo 1 PC: <code>Scegli il PC</code></li>
+<li>Titolo passo 1 NAS: <code>Scegli il disco di rete / NAS</code></li>
+<li>Titolo passo 2: <code>Accesso al PC</code> / <code>Accesso al NAS</code></li>
+<li>Titolo passo 3: <code>Scegli la cartella del Catalogo</code></li>
+<li>Titolo passo 4: <code>Conferma sede Catalogo</code></li>
+<li>Campo: <code>Se il PC non compare: indirizzo IP o nome</code> (stesso schema per il NAS)</li>
+<li>Errori e cartella mancante: vedi Registro proposto, sezione C</li>
+<li>Impostazioni fonte: <code>Dimentica credenziali / Disconnetti</code></li>
+<li>Tipo fonte rete, bozza: <code>Tipo: rete / NAS</code></li>
+</ul>
+<p>Guida sempre visibile: <code>L&#x27;intera guida può essere stampata qui [stampa]</code></p>
+<p>Nelle schermate utente non compaiono SMBJ, NsdManager, porta 445, CIFS, DATI_CIFS, script.</p>
+<h2>D. Acquisisci</h2>
+<p>Restano elenco Fonti, CONFERMA, Importa. Escono «Apri CIFS» e i passi che mandano all’app esterna. Per aggiungere una cartella PC o NAS si riusa lo stesso accesso: dispositivo, utente e password se serve, elenco cartelle.</p></body></html>

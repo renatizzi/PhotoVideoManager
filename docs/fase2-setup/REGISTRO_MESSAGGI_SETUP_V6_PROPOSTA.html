@@ -1,0 +1,121 @@
+<!DOCTYPE html><html lang="it"><head><meta charset="utf-8"/><title>REGISTRO_MESSAGGI_SETUP_V6_PROPOSTA</title>
+<style>
+@page { size: A4; margin: 14mm; }
+body { font-family: "DejaVu Sans", "Liberation Sans", sans-serif; color: #1a1a1a; font-size: 12.5pt; line-height: 1.35; }
+h1 { font-size: 18pt; margin: 0 0 8px; }
+h2 { font-size: 14.5pt; margin: 16px 0 8px; }
+h3 { font-size: 13pt; margin: 12px 0 6px; }
+p, li { margin: 5px 0; }
+.muted { color: #444; font-size: 11pt; }
+table { width: 100%; border-collapse: collapse; font-size: 10.5pt; margin: 8px 0; }
+th, td { border: 1px solid #ccc; padding: 4px 6px; vertical-align: top; }
+th { background: #eee; text-align: left; }
+code { font-size: 10.5pt; }
+</style></head><body><h1>Fac-simile 5 — Registro messaggi Setup v6.0 (proposta, non approvata)</h1>
+<p><strong>PDF (lettura tablet):</strong> <code>docs/fase2-setup/REGISTRO_MESSAGGI_SETUP_V6_PROPOSTA.pdf</code> · <code>/opt/cursor/artifacts/REGISTRO_MESSAGGI_SETUP_V6_PROPOSTA.pdf</code></p>
+<p><strong>Originale preservato, non sostituito:</strong> <code>docs/fase2-setup/REGISTRO_MESSAGGI_SETUP_V15b_DA_APPROVARE.md</code>  </p>
+<p>Dentro l’originale: <strong>APPROVATO 15/12/2026</strong>. Quell’approvazione resta sull’originale. Questa copia non la estende alla v6.0.</p>
+<p>1 gennaio 2027. Inventario non OK. Nessun codice.</p>
+<h2>A. Messaggi che restano</h2>
+<p>Restano i messaggi dell’originale che non parlano di USB, CIFS, script o DATI_CIFS. Esempi: ingresso Setup, scelta sede, nome Catalogo, caso A / Locale, Cloud, Fonti, riepilogo, Acquisisci senza sede.</p>
+<p>W1 e W3 restano sul percorso attuale.</p>
+<h2>B. Messaggi dell’originale che escono dal percorso PC/NAS v6.0</h2>
+<p>Questi testi restano nell’originale come storia. Nel nuovo Setup PC/NAS non si usano:</p>
+<table>
+<tr><th>ID originale</th><th>Perché esce</th></tr>
+<tr><td>MSG-F5-PWD-01</td><td>Dice che la password si usa solo in CIFS. In v6.0 la password si inserisce nell’app.</td></tr>
+<tr><td>MSG-PC-SLOT-01</td><td>Parla di connessione CIFS.</td></tr>
+<tr><td>MSG-PC-B1-01</td><td>Azioni «Apri CIFS Documents Provider».</td></tr>
+<tr><td>MSG-PC-B2-01</td><td>Istruzione ad aprire CIFS.</td></tr>
+<tr><td>MSG-PC-B2-02</td><td>Check nel provider CIFS.</td></tr>
+<tr><td>MSG-PC-B3-REUSE</td><td>Riuso testi USB.</td></tr>
+<tr><td>MSG-NAS-C2-01</td><td>Guida NAS con ritorno a CIFS. L’invito a creare la cartella resta, senza CIFS. Vedi bozza sotto.</td></tr>
+<tr><td>MSG-NAS-CHECK-01</td><td>Check nel provider CIFS.</td></tr>
+<tr><td>MSG-NAS-D1-01</td><td>Password solo nel provider CIFS.</td></tr>
+<tr><td>MSG-NAS-D1-03</td><td>SAF / autorizzazione di sistema sulla cartella NAS.</td></tr>
+<tr><td>MSG-EXT-01</td><td>Errori grezzi CIFS.</td></tr>
+</table>
+<p>MSG-PC-B1-02, MSG-PC-B2-03 e MSG-NAS-D1-02 (cartella non scrivibile) restano utili come senso: se la cartella non consente di salvare il Catalogo, si sceglie un’altra cartella. Il testo esatto v6.0 è in bozza sotto, senza CIFS e senza SAF di rete.</p>
+<h2>C. Bozze nuove — da approvare in prova telefono</h2>
+<p>Nessuna di queste frasi è approvata. Non sono nell’originale.</p>
+<h3>BOZZA-WIFI-OFF-PC</h3>
+<ul>
+<li><strong>Quando:</strong> Setup PC, telefono non in Wi‑Fi  </li>
+<li><strong>Testo:</strong> <code>Questo dispositivo non è collegato alla rete Wi‑Fi. Collegalo alla stessa rete del PC, poi riprova.</code>  </li>
+<li><strong>Azioni:</strong> <code>Riprova</code> · <code>Indietro</code></li>
+</ul>
+<h3>BOZZA-WIFI-OFF-NAS</h3>
+<ul>
+<li><strong>Quando:</strong> Setup NAS, telefono non in Wi‑Fi  </li>
+<li><strong>Testo:</strong> <code>Questo dispositivo non è collegato alla rete Wi‑Fi. Collegalo alla stessa rete del NAS, poi riprova.</code>  </li>
+<li><strong>Azioni:</strong> <code>Riprova</code> · <code>Indietro</code></li>
+</ul>
+<h3>BOZZA-NO-PC</h3>
+<ul>
+<li><strong>Quando:</strong> ricerca finita, nessun PC trovato  </li>
+<li><strong>Testo:</strong> <code>Non è stato trovato nessun PC. Controlla che sia acceso e sulla stessa rete Wi‑Fi. Puoi anche inserire a mano l’indirizzo IP o il nome.</code>  </li>
+<li><strong>Azioni:</strong> <code>Riprova</code> · <code>Indietro</code></li>
+</ul>
+<h3>BOZZA-NO-NAS</h3>
+<ul>
+<li><strong>Quando:</strong> ricerca finita, nessun NAS trovato  </li>
+<li><strong>Testo:</strong> <code>Non è stato trovato nessun disco di rete / NAS. Controlla che sia acceso e sulla stessa rete Wi‑Fi. Puoi anche inserire a mano l’indirizzo IP o il nome.</code>  </li>
+<li><strong>Azioni:</strong> <code>Riprova</code> · <code>Indietro</code></li>
+</ul>
+<h3>BOZZA-PWD-PC</h3>
+<ul>
+<li><strong>Quando:</strong> utente o password del PC non accettati  </li>
+<li><strong>Testo:</strong> <code>Utente o password non corretti. Controlla i dati di accesso al PC e riprova.</code>  </li>
+<li><strong>Azioni:</strong> <code>Riprova</code> · <code>Indietro</code>  </li>
+<li>La password non compare nel messaggio.</li>
+</ul>
+<h3>BOZZA-PWD-NAS</h3>
+<ul>
+<li><strong>Quando:</strong> utente o password del NAS non accettati  </li>
+<li><strong>Testo:</strong> <code>Utente o password non corretti. Controlla i dati di accesso al NAS e riprova.</code>  </li>
+<li><strong>Azioni:</strong> <code>Riprova</code> · <code>Indietro</code></li>
+</ul>
+<h3>BOZZA-NO-SHARE-PC</h3>
+<ul>
+<li><strong>Quando:</strong> dopo l’accesso, nessuna cartella condivisa sul PC  </li>
+<li><strong>Titolo:</strong> <code>Crea una cartella condivisa sul PC</code>  </li>
+<li><strong>Testo:</strong>  </li>
+</ul>
+<p>  <code>1. Sul PC crea una cartella, ad esempio Foto Catalogo.</code>  </p>
+<p>  <code>2. Condividi quella cartella in rete.</code>  </p>
+<p>  <code>3. Torna su questo telefono e tocca Ho creato la cartella.</code>  </p>
+<ul>
+<li><strong>Azioni:</strong> <code>Ho creato la cartella</code> · <code>Indietro</code></li>
+</ul>
+<h3>BOZZA-NO-SHARE-NAS</h3>
+<ul>
+<li><strong>Quando:</strong> dopo l’accesso, nessuna cartella condivisa sul NAS  </li>
+<li><strong>Titolo:</strong> <code>Crea una cartella condivisa sul NAS</code>  </li>
+<li><strong>Testo:</strong>  </li>
+</ul>
+<p>  <code>1. Apri l’app o il pannello del NAS.</code>  </p>
+<p>  <code>2. Crea la cartella e rendila visibile in rete.</code>  </p>
+<p>  <code>3. Torna su questo telefono e tocca Ho creato la cartella.</code>  </p>
+<ul>
+<li><strong>Azioni:</strong> <code>Ho creato la cartella</code> · <code>Indietro</code></li>
+</ul>
+<h3>BOZZA-WRITE-PC</h3>
+<ul>
+<li><strong>Quando:</strong> cartella PC raggiungibile ma non scrivibile  </li>
+<li><strong>Testo:</strong> <code>La cartella è raggiungibile ma non consente di salvare il Catalogo. Scegli una cartella con permesso di scrittura.</code>  </li>
+<li><strong>Azioni:</strong> <code>Scegli cartella</code></li>
+</ul>
+<h3>BOZZA-WRITE-NAS</h3>
+<ul>
+<li><strong>Quando:</strong> cartella NAS raggiungibile ma non scrivibile  </li>
+<li><strong>Testo:</strong> <code>La cartella sul NAS è raggiungibile in lettura ma non consente di salvare il Catalogo. Controlla i permessi di scrittura e riprova.</code>  </li>
+<li><strong>Azioni:</strong> <code>Scegli cartella</code> · <code>Riprova</code></li>
+</ul>
+<h3>BOZZA-CREDENZIALI</h3>
+<ul>
+<li><strong>Quando:</strong> impostazioni della fonte PC o NAS, dopo login già riuscito  </li>
+<li><strong>Comando deciso:</strong> <code>Dimentica credenziali / Disconnetti</code>  </li>
+<li>Non è una nuova pagina di Setup.</li>
+</ul>
+<h2>D. Cosa non è deciso qui</h2>
+<p>Accesso ospite: nessun messaggio. Punto aperto.</p></body></html>
