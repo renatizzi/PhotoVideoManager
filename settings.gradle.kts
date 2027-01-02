@@ -14,3 +14,4 @@ dependencyResolutionManagement {
 }
 rootProject.name = "PhotoVideoManager"
 include(":app")
+include(":trovapc")
