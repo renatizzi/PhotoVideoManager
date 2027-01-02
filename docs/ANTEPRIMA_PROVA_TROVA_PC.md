@@ -2,9 +2,11 @@
 
 **PDF (lettura tablet):** `docs/ANTEPRIMA_PROVA_TROVA_PC.pdf` · `/opt/cursor/artifacts/ANTEPRIMA_PROVA_TROVA_PC.pdf`
 
-2 gennaio 2027. Solo la prova per trovare il PC. Non è l’app completa. Nessun codice finché Renato non conferma questa pagina.
+2 gennaio 2027. Solo la prova per trovare il PC. Non è l’app completa.
 
-Testi in bozza. La ricerca usa le funzioni Android già decise nella Nota: trovare il PC sulla Wi‑Fi e controllare la condivisione. Se il PC non compare, si può scrivere a mano nome o indirizzo.
+Renato ha dato OK alla pagina. Poi ha chiesto istruzioni più precise se il PC non viene trovato. Questa copia aggiunge quelle istruzioni. Nessun codice finché non conferma anche questa aggiunta.
+
+Testi in bozza. La ricerca usa le funzioni Android già decise nella Nota. Se il PC non compare, si scrive a mano il nome oppure l’indirizzo IP. Utente e password non si scrivono in questa prova.
 
 ## Pagina unica
 
@@ -24,7 +26,15 @@ Se non è in Wi‑Fi: Questo dispositivo non è collegato alla rete Wi‑Fi. Col
 
 Se non trova nulla: Non è stato trovato nessun PC. Controlla che sia acceso e sulla stessa rete Wi‑Fi. Puoi anche inserire a mano l’indirizzo IP o il nome.
 
-Campo: Nome o indirizzo del PC
+Istruzioni se il PC non compare:
+
+1. Sul PC apri Impostazioni.
+2. Per il nome: Sistema → Informazioni. Leggi il nome del dispositivo.
+3. Per l’indirizzo: Rete → Wi‑Fi → proprietà. Leggi IPv4. Esempio: 192.168.1.20.
+4. Sul telefono scrivi uno solo dei due: il nome oppure l’indirizzo.
+5. Non scrivere qui utente e password.
+
+Campo: Se il PC non compare: indirizzo IP o nome
 
 Pulsanti: Riprova · Indietro
 

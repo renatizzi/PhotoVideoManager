@@ -4,24 +4,26 @@
 <meta charset="utf-8"/>
 <title>Anteprima — prova Trova il PC</title>
 <style>
-  @page { size: A4; margin: 14mm; }
-  body { font-family: "DejaVu Sans", "Liberation Sans", sans-serif; color: #1a1a1a; font-size: 12.5pt; line-height: 1.35; }
-  h1 { font-size: 18pt; margin: 0 0 8px; }
-  h2 { font-size: 14pt; margin: 16px 0 8px; }
-  p, li { margin: 5px 0; }
-  .muted { color: #444; font-size: 11pt; }
-  .phone { width: 320px; border: 1px solid #999; padding: 12px; margin-top: 8px; }
+  @page { size: A4; margin: 10mm; }
+  body { font-family: "DejaVu Sans", "Liberation Sans", sans-serif; color: #1a1a1a; font-size: 11pt; line-height: 1.28; }
+  h1 { font-size: 17pt; margin: 0 0 8px; }
+  h2 { font-size: 14pt; margin: 14px 0 8px; }
+  p, li { margin: 4px 0; }
+  .muted { color: #444; font-size: 10.5pt; }
+  .phone { width: 340px; border: 1px solid #999; padding: 8px; margin-top: 6px; }
   .bar { background: #0d47a1; color: #fff; padding: 8px; font-weight: 700; }
   .hint { background: #e3f2fd; padding: 6px; margin: 8px 0; font-size: 11pt; }
   .btn { background: #1565c0; color: #fff; text-align: center; padding: 8px; margin: 8px 0; font-weight: 700; }
   .box { border: 1px solid #bbb; padding: 8px; margin: 8px 0; }
+  ol { padding-left: 20px; }
 </style>
 </head>
 <body>
 <h1>Anteprima — prova Trova il PC</h1>
 <p class="muted">PDF (lettura tablet): docs/ANTEPRIMA_PROVA_TROVA_PC.pdf · /opt/cursor/artifacts/ANTEPRIMA_PROVA_TROVA_PC.pdf</p>
-<p>2 gennaio 2027. Solo la prova per trovare il PC. Non è l’app completa. Nessun codice finché Renato non conferma questa pagina.</p>
-<p>Testi in bozza. La ricerca usa le funzioni Android già decise nella Nota. Se il PC non compare, si può scrivere a mano nome o indirizzo.</p>
+<p>2 gennaio 2027. Solo la prova per trovare il PC. Non è l’app completa.</p>
+<p>Renato ha dato OK alla pagina. Poi ha chiesto istruzioni più precise se il PC non viene trovato. Questa copia aggiunge quelle istruzioni. Nessun codice finché non conferma anche questa aggiunta.</p>
+<p>Se il PC non compare, si scrive a mano il nome oppure l’indirizzo IP. Utente e password non si scrivono in questa prova.</p>
 
 <h2>Pagina unica</h2>
 <div class="phone">
@@ -33,7 +35,15 @@
   <div class="box">Elenco dei PC trovati, ciascuno con il suo nome. Si tocca il PC.</div>
   <p>Se non è in Wi‑Fi: Questo dispositivo non è collegato alla rete Wi‑Fi. Collegalo alla stessa rete del PC, poi riprova.</p>
   <p>Se non trova nulla: Non è stato trovato nessun PC. Controlla che sia acceso e sulla stessa rete Wi‑Fi. Puoi anche inserire a mano l’indirizzo IP o il nome.</p>
-  <div class="box">Nome o indirizzo del PC</div>
+  <p><strong>Se il PC non compare</strong></p>
+  <ol>
+    <li>Sul PC apri Impostazioni.</li>
+    <li>Per il nome: Sistema → Informazioni. Leggi il nome del dispositivo.</li>
+    <li>Per l’indirizzo: Rete → Wi‑Fi → proprietà. Leggi IPv4. Esempio: 192.168.1.20.</li>
+    <li>Sul telefono scrivi uno solo dei due: il nome oppure l’indirizzo.</li>
+    <li>Non scrivere qui utente e password.</li>
+  </ol>
+  <div class="box">Se il PC non compare: indirizzo IP o nome</div>
   <p>Riprova · Indietro</p>
   <p>Esito: PC scelto, con il nome o l’indirizzo usato.</p>
 </div>
