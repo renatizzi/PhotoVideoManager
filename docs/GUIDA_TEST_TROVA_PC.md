@@ -44,3 +44,13 @@ Invia:
 - PC trovato sì/no
 - nome o indirizzo comparso, oppure quello scritto a mano
 - una foto della schermata finale
+
+## Esito della prova di Renato — 2 gennaio 2027
+
+1. Dopo **Cerca il PC** il telefono ha mostrato **192.168.68.59**.
+2. Sul PC, IPv4 era **192.168.68.59**. Rete Wi‑Fi: WINDTRE-FE1BEB.
+3. Dopo il tocco è comparso: **PC scelto, con il nome o l’indirizzo usato.** e sotto **192.168.68.59**.
+4. L’inserimento a mano non è servito.
+5. Il PC è comparso con l’indirizzo, senza il nome del dispositivo.
+
+Esito: positivo per trovare il PC sulla rete di casa. La ricerca non è ancora dentro MediaManager.

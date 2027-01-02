@@ -121,6 +121,9 @@ Dopo un KO telefono sullo **stesso** difetto: non rilasciare un’altra build «
 | `AGENTS.md` | Ingresso obbligatorio per agenti Cursor |
 | `docs/PROMPT_CONTINUITA_AGENTE.md` | Handoff / piano; punta a queste regole |
 | `docs/PROMPT_CONTINUITA_CANCELLO_INVENTARIO.md` | Primo messaggio della sessione nuova dopo il 23/12/2026 |
+| `docs/PROMPT_CONTINUITA_TROVA_PC_V6.md` | Primo messaggio della sessione nuova dopo la prova Trova il PC |
+| `docs/STATO_02_01_2027.md` | Verbale dei fatti del 02/01/2027 |
+| `docs/PIANO_OPERATIVO_SETUP_V6_02_01_2027.md` | Piano operativo proposto dopo le prove del 02/01/2027 |
 | `docs/PVM_Nota_Integrata.md` | Requisiti e decisioni di prodotto |
 | `docs/BACKLOG_WIZARD_UX.md` | Backlog Setup Catalogo / Acquisisci |
 | `docs/TERMINOLOGIA_UI.md` | Terminologia UI |

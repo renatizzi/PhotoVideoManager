@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8"/>
+<title>Stato della sessione — 2 gennaio 2027</title>
+<style>
+  @page { size: A4; margin: 14mm; }
+  body { font-family: "DejaVu Sans", "Liberation Sans", sans-serif; color: #1a1a1a; font-size: 12.5pt; line-height: 1.35; }
+  h1 { font-size: 18pt; margin: 0 0 8px; }
+  h2 { font-size: 14.5pt; margin: 16px 0 8px; }
+  h3 { font-size: 13pt; margin: 12px 0 6px; }
+  p, li { margin: 5px 0; }
+  .muted { color: #444; font-size: 11pt; }
+  ol, ul { padding-left: 22px; }
+  code { font-size: 10.5pt; }
+</style>
+</head>
+<body>
+<h1>Stato della sessione — 2 gennaio 2027</h1>
+<p class="muted">PDF (lettura tablet): docs/STATO_02_01_2027.pdf · /opt/cursor/artifacts/STATO_02_01_2027.pdf</p>
+<p>Verbale dei fatti del 2 gennaio 2027. Non sostituisce la Nota v6.0, i fac-simile o gli inventari. Inventario di prodotto <strong>non</strong> dichiarato OK. Fac-simile <strong>non</strong> dichiarati approvati. Nessun codice di MediaManager in questa consegna.</p>
+
+<h2>1. Specifica vigente</h2>
+<ul>
+  <li>Nota Integrata <strong>v6.0</strong>, ufficiale e vigente dal 01/01/2027: <code>docs/PVM_Nota_Integrata.md</code>.</li>
+  <li>USB Only, <code>DATI_CIFS.json</code>, CIFS esterno, divieto di SMB nativo e divieto di scansione Wi‑Fi: <strong>revocati</strong>.</li>
+  <li>Setup: prima si identificano i dispositivi. W1 e W3 restano sul percorso attuale.</li>
+  <li>W2 e W4, ordine già deciso: (1) scansione Wi‑Fi / scelta dispositivo, (2) utente e password, (3) elenco e scelta della cartella condivisa, (4) conferma e fine Setup.</li>
+  <li>Prima del codice di prodotto: adattare e riapprovare i fac-simile uno per uno.</li>
+</ul>
+
+<h2>2. Cosa è stato fatto oggi</h2>
+<h3>Simulazione web Setup PC</h3>
+<p>Documenti: <code>docs/SIMULAZIONE_SETUP_PC_V6.md</code> · <code>docs/LOCK_SIMULAZIONE_SETUP_PC.md</code></p>
+<ul>
+  <li>Punti 2 e 3: OK.</li>
+  <li>Punto 1: resta aperto. Una pagina sul cloud non può cercare i PC della rete di casa.</li>
+  <li>Quella strada web non risolve l’identificazione del PC.</li>
+  <li>La simulazione <strong>non</strong> approva una modifica della Nota v6.0.</li>
+</ul>
+
+<h3>Annotazione intero PC</h3>
+<p><code>docs/ANNOTAZIONE_CONDIVISIONE_INTERO_PC_V6.md</code>: condividere l’intero PC, dischi interni ed esterni. Solo annotata. Non analizzata. Non decisa. Non modifica la Nota.</p>
+
+<h3>Prova Android Trova il PC</h3>
+<p>App di sola prova, separata da MediaManager.</p>
+<ul>
+  <li>APK: <code>TrovaPC-0.1.0-prova-vc1-debug.apk</code>, versione <code>0.1.0-prova</code>, codice <code>1</code></li>
+  <li>Modulo: <code>:trovapc</code></li>
+  <li>Specifica: <code>docs/ANTEPRIMA_PROVA_TROVA_PC.md</code></li>
+  <li>Inventario: <code>docs/INVENTARIO_PROVA_TROVA_PC.md</code></li>
+  <li>Guida: <code>docs/GUIDA_TEST_TROVA_PC.md</code></li>
+</ul>
+<p>Esito di Renato, 2 gennaio 2027:</p>
+<ol>
+  <li>Dopo <strong>Cerca il PC</strong> il telefono ha mostrato <strong>192.168.68.59</strong>.</li>
+  <li>Sul PC, IPv4 era <strong>192.168.68.59</strong>. Rete Wi‑Fi: WINDTRE-FE1BEB.</li>
+  <li>Dopo il tocco è comparso: <strong>PC scelto, con il nome o l’indirizzo usato.</strong> e sotto <strong>192.168.68.59</strong>.</li>
+  <li>L’inserimento a mano non è servito.</li>
+  <li>Il PC è comparso con l’indirizzo, senza il nome del dispositivo.</li>
+</ol>
+<p>Conclusione: sulla rete di casa il telefono ha trovato il PC. La ricerca Android è utilizzabile come base. Non è ancora dentro MediaManager.</p>
+
+<h3>Aggiornamento della documentazione</h3>
+<p>Dopo le prove, su richiesta di Renato, è stato scritto questo verbale e il piano <code>docs/PIANO_OPERATIVO_SETUP_V6_02_01_2027.md</code>. Sono stati aggiornati i puntatori e i verbali della prova. La Nota v6.0 non è stata riscritta.</p>
+
+<h3>Regola di lettura completa</h3>
+<p>Renato ha chiesto che non si ripeta una lettura incompleta della documentazione. È reduce da uno stallo di oltre due mesi per questa causa.</p>
+<p>Aggiunto il <strong>§13</strong> in <code>docs/REGOLE_COLLABORAZIONE_MEDIAMANAGER.md</code> e il punto 0 in <code>AGENTS.md</code>. Commit: <code>cd97b22</code>.</p>
+
+<h2>3. Cosa resta vero sull’app</h2>
+<p>MediaManager in sviluppo: <code>0.16.120-preview</code> / versionCode 161.</p>
+<ul>
+  <li>Caso A / W1: percorso attuale.</li>
+  <li>Cloud / W3: percorso attuale.</li>
+  <li>Setup PC: ancora USB, script, <code>DATI_CIFS.json</code>, CIFS esterno.</li>
+  <li>Setup NAS: ancora CIFS esterno.</li>
+  <li>L’app non cerca ancora da sola PC e NAS sulla Wi‑Fi.</li>
+  <li>SMBJ non è in <code>app/build.gradle.kts</code>.</li>
+</ul>
+
+<h2>4. Fac-simile</h2>
+<p>Gli originali confermati il 01/01/2027 restano da preservare.</p>
+<p>Le copie v6.0 del 01/01/2027 esistono come <strong>proposte</strong>. Non sono approvate.</p>
+<p>L’handoff del 01/01/2027 diceva che l’adattamento non era iniziato <strong>in quella consegna</strong>. Dopo, le copie sono state preparate. Restano da rivedere e approvare uno per uno, prima del codice.</p>
+
+<h2>5. Punti aperti, non chiusi da soli</h2>
+<ul>
+  <li>Fac-simile v6.0 da approvare.</li>
+  <li>Posizione del campo IP o nome.</li>
+  <li>F1 aggiunta manuale e PC già censito.</li>
+  <li>Se F5 va sostituito.</li>
+  <li>Accesso ospite.</li>
+  <li>Slide 4 Fonti.</li>
+  <li>Nome del dispositivo in elenco: in prova è comparso solo l’indirizzo.</li>
+  <li>Condivisione dell’intero PC: solo annotata.</li>
+  <li>Punto 1 della simulazione web: aperto su quella pagina; la prova Android ha trovato il PC fuori da MediaManager.</li>
+</ul>
+
+<h2>6. Cosa questo verbale non fa</h2>
+<ul>
+  <li>Non modifica la Nota v6.0.</li>
+  <li>Non approva i fac-simile.</li>
+  <li>Non dichiara MediaManager pronta per il Setup PC v6.0.</li>
+  <li>Non integra la ricerca in MediaManager.</li>
+  <li>Non apre la condivisione dell’intero PC.</li>
+</ul>
+</body>
+</html>

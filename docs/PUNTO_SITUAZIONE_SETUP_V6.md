@@ -2,7 +2,8 @@
 
 **PDF (lettura tablet):** `docs/PUNTO_SITUAZIONE_SETUP_V6.pdf` · `/opt/cursor/artifacts/PUNTO_SITUAZIONE_SETUP_V6.pdf`
 
-1 gennaio 2027. Nessun codice nuovo in questo documento. Inventario non OK.
+1 gennaio 2027. Nessun codice nuovo in questo documento. Inventario non OK.  
+Aggiornamento 2 gennaio 2027: `docs/STATO_02_01_2027.md`. La prova Trova il PC ha trovato il PC sulla rete di casa. MediaManager non cerca ancora i dispositivi. I fac-simile v6.0 restano proposte non approvate.
 
 ## 1. Perché siamo qui
 
@@ -65,7 +66,9 @@ Per chi programma, i pezzi tecnici già decisi sono: ricerca in rete Wi‑Fi, co
 
 ## 6. Come intendo procedere, prima del codice
 
-1. Tu leggi questo PDF e mi dici se il quadro è chiaro.
+Il piano aggiornato al 2 gennaio 2027 è in `docs/PIANO_OPERATIVO_SETUP_V6_02_01_2027.md`.
+
+1. Tu leggi il verbale di oggi e il piano, e mi dici se il quadro è chiaro.
 2. Poi, un file alla volta, ti mostro le nuove pagine di Setup PC e NAS, in PDF, con i testi. I messaggi di errore (Wi‑Fi assente, nessun dispositivo, password errata) te li propongo; non sono già approvati.
 3. Solo dopo la tua approvazione delle pagine si scrive il codice.
 4. Dopo il codice: controlli interni, poi inventario riga per riga. Nessuna prova sul telefono finché quei controlli non sono a posto.
@@ -76,6 +79,8 @@ La PR #71 resta aperta e non va unita.
 
 ## 7. Cosa ti chiedo ora
 
-Dimmi solo se questo quadro è chiaro, oppure quale punto non torna.
+Leggi il verbale `docs/STATO_02_01_2027.md` e il piano `docs/PIANO_OPERATIVO_SETUP_V6_02_01_2027.md`.
+
+Dimmi se il quadro è chiaro, oppure quale punto non torna.
 
 Non serve che tu scelga i dettagli tecnici. Quelli restano a me, dentro quanto già approvato nella Nota v6.0.

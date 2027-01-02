@@ -40,4 +40,16 @@ Confronto fatto sulle stringhe dentro l’APK e sul codice della pagina. La rice
 
 - Unit test `:trovapc:testDebugUnitTest`: 2 test, 0 errori.
 - `:trovapc:assembleDebug`: OK.
-- La prova sul telefono resta l’unica verifica della ricerca sulla rete di casa.
+- Inventario post-codice: confronto su stringhe APK e codice pagina.
+
+## Esito prova telefono — 2 gennaio 2027
+
+Renato ha eseguito la guida `docs/GUIDA_TEST_TROVA_PC.md`.
+
+- PC trovato: sì, **192.168.68.59**.
+- Stesso IPv4 sul PC. Rete Wi‑Fi: WINDTRE-FE1BEB.
+- Esito dopo il tocco: **PC scelto, con il nome o l’indirizzo usato.** e sotto **192.168.68.59**.
+- Inserimento a mano: non servito.
+- Nome del dispositivo: non comparso. In elenco c’era l’indirizzo.
+
+Questo esito non mette la ricerca dentro MediaManager e non approva i fac-simile v6.0.

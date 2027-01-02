@@ -40,6 +40,8 @@ Solo dopo questi gate si può proporre la prova sul telefono (una sessione, alli
 ## Handoff
 
 Handoff corrente (01/01/2027): `docs/HANDOFF_V6_RESET.md`.  
+Stato dopo le prove del 02/01/2027: `docs/STATO_02_01_2027.md`.  
+Piano operativo proposto: `docs/PIANO_OPERATIVO_SETUP_V6_02_01_2027.md`.  
 Nota Integrata vigente: v6.0 (`docs/PVM_Nota_Integrata.md`).  
 Handoff storico (23/12/2026): `docs/PROMPT_CONTINUITA_CANCELLO_INVENTARIO.md`.  
 Per contesto di continuità più vecchio (può essere datato): `docs/PROMPT_CONTINUITA_AGENTE.md`.  

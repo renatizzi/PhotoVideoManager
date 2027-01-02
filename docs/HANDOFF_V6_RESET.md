@@ -3,7 +3,8 @@
 **Data della decisione:** 01/01/2027  
 **Autore della decisione:** Renato Stefanizzi, responsabile di progetto  
 **Autore di questo handoff:** sessioni di sola documentazione  
-**Aggiornamento di questa copia:** 01/01/2027, dopo l’approvazione di Renato della Nota v6.0  
+**Aggiornamento di questa copia:** 01/01/2027, dopo l’approvazione di Renato della Nota v6.0.  
+**Aggiornamento successivo:** 02/01/2027, verbale `docs/STATO_02_01_2027.md`. Il censimento sotto resta quello del 01/01/2027.  
 **Perimetro:** nessun codice in questa consegna. Non si modificano file Kotlin, `build.gradle`, `strings.xml`, script, asset APK o altro codice. Non si fa merge. Non si adattano i fac-simile.  
 **Branch di partenza di questa consegna:** `cursor/docs-v6-handoff-nota-8b0e` (PR #74, bozza v6.0).  
 **Branch di partenza del censimento originario:** `cursor/docs-aggiornamento-sessione-656a` (contiene la Nota v5.6). `main` non contiene il progetto: su `main` c’è solo `README.md`.  
@@ -96,7 +97,8 @@ Renato ha deciso il 01/01/2027 che questi tre file **non sono necessari**. Quest
 - I 6 documenti confermati restano **fac-simile**.
 - Prima di qualsiasi codice, nella sessione successiva, si adatteranno uno per uno testi e schermate di W2/W4, inclusi i messaggi di errore per Wi-Fi assente, nessun dispositivo trovato o password errata, per approvazione esplicita di Renato.
 - Il pacchetto fac-simile **non** è dichiarato approvato per la v6.0.
-- L’adattamento uno per uno **non** è iniziato in questa consegna.
+- L’adattamento uno per uno **non** è iniziato in questa consegna del 01/01/2027.
+- Dopo quella consegna esistono copie v6.0 proposte. Non sono approvate. Stato al 02/01/2027: `docs/STATO_02_01_2027.md`.
 
 ---
 
@@ -155,7 +157,7 @@ Documenti, regole di collaborazione, template UI/PDF/PPTX e vincoli di layout co
 | # | Percorso | Nota |
 |---|---|---|
 | A-09 | `AGENTS.md` | istruzioni permanenti; puntatore alle REGOLE |
-| A-10 | `docs/REGOLE_COLLABORAZIONE_MEDIAMANAGER.md` | regole vincolanti, §4bis PDF pagine, §11 LOCK, §12 inventario |
+| A-10 | `docs/REGOLE_COLLABORAZIONE_MEDIAMANAGER.md` | regole vincolanti, §4bis PDF pagine, §11 LOCK, §12 inventario, §13 lettura completa |
 | A-11 | `docs/REGOLE_COLLABORAZIONE_MEDIAMANAGER.pdf` | copia tablet |
 | A-12 | `docs/REGOLE_COLLABORAZIONE_MEDIAMANAGER.html` | copia HTML |
 | A-13 | `docs/LOCK_TEMPLATE.md` | modello LOCK |

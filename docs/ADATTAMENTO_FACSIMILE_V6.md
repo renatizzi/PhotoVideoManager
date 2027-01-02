@@ -2,7 +2,8 @@
 
 **PDF (lettura tablet):** `docs/ADATTAMENTO_FACSIMILE_V6.pdf` · `/opt/cursor/artifacts/ADATTAMENTO_FACSIMILE_V6.pdf`
 
-1 gennaio 2027. Nessun codice. Inventario non OK. Fac-simile non approvati per la v6.0. PR #71 non unita.
+1 gennaio 2027. Nessun codice. Inventario non OK. Fac-simile non approvati per la v6.0. PR #71 non unita.  
+Aggiornamento 2 gennaio 2027: le copie restano proposte. Stato: `docs/STATO_02_01_2027.md`.
 
 Gli originali restano invariati. Ogni adattamento è una copia nuova.
 

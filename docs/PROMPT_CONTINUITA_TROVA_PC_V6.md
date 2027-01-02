@@ -14,7 +14,7 @@ La nuova chat va aperta sul progetto **PhotoVideoManager** (app: MediaManager).
 
 - Repository: `renatizzi/PhotoVideoManager`
 - Branch di lavoro: `cursor/inventario-setup-caso-a-b89a`
-- Ultimo commit di questa sessione: `eff398a` — prova Android Trova il PC sulla rete di casa
+- Ultimo commit di questa sessione: vedere `git log -1` sul branch. Dopo la prova: verbale `docs/STATO_02_01_2027.md`
 
 Non aprire la nuova chat su `main`: su `main` il progetto non c’è.  
 Non continuare nella chat della simulazione web: quella chat non è il progetto PhotoVideoManager.
@@ -31,10 +31,12 @@ La prova sul telefono, per trovare il PC, è conclusa con esito positivo.
 ## Regole da leggere per prime
 
 1. `AGENTS.md`
-2. `docs/REGOLE_COLLABORAZIONE_MEDIAMANAGER.md` — in particolare **§4bis, §9, §11, §12**
+2. `docs/REGOLE_COLLABORAZIONE_MEDIAMANAGER.md` — in particolare **§4bis, §9, §11, §12, §13**
 3. `docs/PVM_Nota_Integrata.md` — Nota Integrata **v6.0**, ufficiale e vigente dal 01/01/2027
 4. `docs/HANDOFF_V6_RESET.md`
 5. `docs/INVENTARIO_PAGINA_TEMPLATE.md`
+6. `docs/STATO_02_01_2027.md`
+7. `docs/PIANO_OPERATIVO_SETUP_V6_02_01_2027.md`
 
 ---
 
@@ -80,12 +82,18 @@ Conclusione di questa prova: sulla rete di casa il telefono ha trovato il PC. La
 
 ---
 
+## Dopo le prove del 2 gennaio 2027
+
+- Documentazione aggiornata: `docs/STATO_02_01_2027.md`.
+- Piano operativo proposto, in attesa di Renato: `docs/PIANO_OPERATIVO_SETUP_V6_02_01_2027.md`.
+- Regola di lettura completa: REGOLE §13.
+
 ## Primo compito della nuova sessione
 
 Nessun codice. Nessuna APK. Nessuna nuova prova sul telefono.
 
-1. Confermare di aver letto le regole e questo stato.
-2. Attendere che Renato dica il passo successivo.
+1. Confermare di aver letto le regole, questo stato e il piano operativo.
+2. Attendere che Renato dica se il piano è chiaro, oppure quale punto non torna.
 3. Non integrare la ricerca in MediaManager, non adattare i fac-simile e non aprire la condivisione dell’intero PC, finché Renato non lo chiede.
 
 ---

@@ -4,7 +4,7 @@
 
 2 gennaio 2027. Solo la prova per trovare il PC. Non è l’app completa.
 
-Renato ha dato OK alla pagina. Poi ha chiesto istruzioni più precise se il PC non viene trovato. Questa copia aggiunge quelle istruzioni. Nessun codice finché non conferma anche questa aggiunta.
+Renato ha dato OK alla pagina. Poi ha chiesto istruzioni più precise se il PC non viene trovato. Questa copia aggiunge quelle istruzioni. Dopo quella conferma è stata fatta la prova sul telefono: esito in `docs/GUIDA_TEST_TROVA_PC.md`.
 
 Testi in bozza. La ricerca usa le funzioni Android già decise nella Nota. Se il PC non compare, si scrive a mano il nome oppure l’indirizzo IP. Utente e password non si scrivono in questa prova.
 
