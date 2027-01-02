@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
+  <title>Simulazione Setup PC</title>
+  <style>
+    :root {
+      --blu: #0d47a1;
+      --blu2: #1565c0;
+      --bg: #eef3f8;
+      --card: #fff;
+      --testo: #1a1a1a;
+      --muted: #444;
+      --ok: #1b5e20;
+      --bordo: #cfd8e3;
+      --err: #b71c1c;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; background: var(--bg); color: var(--testo); font-family: "Segoe UI", Roboto, Arial, sans-serif; }
+    .app { max-width: 430px; margin: 0 auto; min-height: 100vh; background: var(--card); display: flex; flex-direction: column; }
+    header { background: var(--blu); color: #fff; padding: 14px 16px 12px; }
+    header h1 { margin: 0; font-size: 1.15rem; }
+    header p { margin: 4px 0 0; font-size: 0.9rem; opacity: 0.95; }
+    .banner { background: #fff8e1; color: #6d4c00; padding: 8px 16px; font-size: 0.95rem; border-bottom: 1px solid #ffe082; }
+    main { padding: 16px; flex: 1; }
+    h2 { margin: 0 0 8px; font-size: 1.25rem; }
+    p, li { line-height: 1.45; font-size: 1.02rem; }
+    .muted { color: var(--muted); font-size: 1rem; }
+    .hint { background: #e3f2fd; border: 1px solid #90caf9; border-radius: 8px; padding: 10px; font-size: 0.98rem; margin: 0 0 12px; }
+    .hint button { display: inline-block; min-height: 44px; min-width: 88px; border: 0; background: transparent; color: var(--blu); font-weight: 700; font-size: 1.05rem; padding: 8px 4px; text-decoration: underline; }
+    .card { border: 1px solid var(--bordo); border-radius: 12px; padding: 12px; margin: 10px 0; }
+    .addr { font-size: 1.45rem; font-weight: 700; letter-spacing: 0.02em; word-break: break-all; }
+    .lab { font-size: 0.9rem; opacity: 0.85; }
+    label { display: block; font-weight: 700; margin: 12px 0 4px; }
+    input[type=text], input[type=password] { width: 100%; font-size: 1.15rem; padding: 12px; border: 1px solid #90a4ae; border-radius: 8px; }
+    .mostra { display: flex; align-items: center; gap: 10px; margin: 8px 0 4px; font-size: 1.05rem; min-height: 44px; }
+    .mostra input { width: 28px; height: 28px; }
+    .choice { display: block; width: 100%; text-align: left; background: #fff; border: 2px solid var(--bordo); border-radius: 10px; padding: 14px 12px; margin: 8px 0; font-size: 1.05rem; }
+    .choice.on { border-color: var(--blu2); background: #e3f2fd; font-weight: 700; }
+    .btn { display: block; width: 100%; border: 0; border-radius: 10px; padding: 14px; font-size: 1.08rem; font-weight: 700; margin: 8px 0; min-height: 48px; }
+    .btn.pri { background: var(--blu2); color: #fff; }
+    .btn.sec { background: #fff; color: #222; border: 1px solid #b0bec5; }
+    .row { display: flex; gap: 8px; }
+    .row .btn { flex: 1; }
+    .ok { color: var(--ok); font-weight: 700; }
+    .passi { color: var(--muted); font-size: 0.95rem; margin-bottom: 8px; }
+    .errore { background: #ffebee; color: var(--err); border: 1px solid #ef9a9a; border-radius: 8px; padding: 10px; margin: 10px 0; font-weight: 700; }
+    .pcbox { background: #263238; color: #fff; border-radius: 12px; padding: 14px; margin: 10px 0; }
+    .pcbox .big { font-size: 1.7rem; font-weight: 700; margin: 4px 0 12px; }
+    ol.passi-pc { padding-left: 22px; margin: 8px 0 12px; }
+    footer { padding: 10px 16px 18px; color: var(--muted); font-size: 0.9rem; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <h1>MediaManager</h1>
+      <p>Simulazione Setup PC</p>
+    </header>
+    <div class="banner">Simulazione. Non modifica il PC e non è ancora l’app vera.</div>
+    <main id="schermo"></main>
+    <footer>Guida sempre disponibile. Testi in bozza, da valutare in prova.</footer>
+  </div>
+  <script>
+    const stato = {
+      passo: 0,
+      guidaAperta: false,
+      pcScelto: false,
+      pcPronto: false,
+      utente: "",
+      password: "",
+      mostraPassword: false,
+      cartella: "",
+      errore: ""
+    };
+    const DEMO = { utente: "MediaManager", password: "Casa-4821" };
+
+    function guida() {
+      const testo = stato.guidaAperta
+        ? '<div class="hint"><strong>Guida</strong><br>1. Telefono e PC sulla stessa Wi‑Fi.<br>2. Scegli il PC trovato.<br>3. Sul PC scrivi l’indirizzo e apri il file PreparaPC.<br>4. Sul telefono scrivi utente e password comparsi sul PC.<br>5. Scegli la cartella e conferma.<br><button type="button" onclick="chiudiGuida()">Chiudi guida</button></div>'
+        : '<div class="hint">L\'intera guida può essere stampata qui <button type="button" onclick="apriGuida()">[stampa]</button></div>';
+      return testo;
+    }
+
+    function erroreHtml() {
+      return stato.errore ? '<div class="errore" role="alert">' + stato.errore + '</div>' : '';
+    }
+
+    function vai(n) {
+      stato.passo = n;
+      stato.errore = "";
+      stato.guidaAperta = false;
+      disegna();
+      window.scrollTo(0, 0);
+    }
+
+    function apriGuida() { stato.guidaAperta = true; disegna(); }
+    function chiudiGuida() { stato.guidaAperta = false; disegna(); }
+
+    function disegna() {
+      const s = document.getElementById("schermo");
+      const p = stato.passo;
+      if (p === 0) {
+        s.innerHTML = guida() +
+          '<div class="passi">Passo 1 di 6</div>' +
+          '<h2>Prepariamo il PC</h2>' +
+          '<p>Telefono e PC devono essere sulla stessa rete Wi‑Fi di casa. Il PC resta acceso.</p>' +
+          '<p class="muted">In questa prova non serve il cavo USB e non si copia nessun file a mano.</p>' +
+          '<button class="btn pri" onclick="vai(1)">Il PC è acceso</button>';
+      } else if (p === 1) {
+        s.innerHTML = guida() +
+          '<div class="passi">Passo 2 di 6</div>' +
+          '<h2>Scegli il PC</h2>' +
+          '<p>Tocca il PC trovato sulla rete Wi‑Fi.</p>' +
+          '<button class="choice' + (stato.pcScelto ? ' on' : '') + '" onclick="scegliPc()">PC-STUDIO</button>' +
+          erroreHtml() +
+          '<div class="row"><button class="btn sec" onclick="vai(0)">Indietro</button><button class="btn pri" onclick="controllaPcScelto()">Continua</button></div>';
+      } else if (p === 2) {
+        s.innerHTML = guida() +
+          '<div class="passi">Passo 3 di 6</div>' +
+          '<h2>Prepara il PC</h2>' +
+          '<p>Sul PC apri il browser e scrivi:</p>' +
+          '<div class="card"><div class="addr">192.168.1.24</div></div>' +
+          '<p>Poi scarica e apri <strong>PreparaPC</strong>. Windows chiede Sì. Leggi utente e password sullo schermo del PC e torna qui.</p>' +
+          '<p class="muted">In questa prova il PC vero non serve.</p>' +
+          '<button class="btn sec" onclick="mostraPc()">Apri la vista del PC, per questa prova</button>' +
+          erroreHtml() +
+          '<div class="row"><button class="btn sec" onclick="vai(1)">Indietro</button><button class="btn pri" onclick="controllaPc()">Continua</button></div>';
+      } else if (p === 3) {
+        s.innerHTML = guida() +
+          '<div class="passi">Vista PC · solo per la prova</div>' +
+          '<h2>Schermo del PC</h2>' +
+          '<div class="pcbox">' +
+          '<div>Preparazione completata</div>' +
+          '<div class="lab">Utente</div><div class="big">' + DEMO.utente + '</div>' +
+          '<div class="lab">Password</div><div class="big">' + DEMO.password + '</div>' +
+          '</div>' +
+          '<p>Scrivi questi due valori sul telefono. Non sono il PIN e non sono la password di Windows.</p>' +
+          '<button class="btn pri" onclick="pcFatto()">Ho visto i dati, torno al telefono</button>';
+      } else if (p === 4) {
+        const tipo = stato.mostraPassword ? 'text' : 'password';
+        s.innerHTML = guida() +
+          '<div class="passi">Passo 4 di 6</div>' +
+          '<h2>Accesso al PC</h2>' +
+          '<p>Dispositivo: PC-STUDIO</p>' +
+          '<p>Scrivi utente e password comparsi sullo schermo del PC.</p>' +
+          '<label for="utente">Utente</label>' +
+          '<input id="utente" type="text" autocomplete="username" value="' + stato.utente + '" oninput="pulisciErrore()"/>' +
+          '<label for="password">Password</label>' +
+          '<input id="password" type="' + tipo + '" autocomplete="current-password" value="' + stato.password + '" oninput="pulisciErrore()"/>' +
+          '<label class="mostra"><input type="checkbox"' + (stato.mostraPassword ? ' checked' : '') + ' onchange="cambiaMostra(this.checked)"/> Mostra password</label>' +
+          erroreHtml() +
+          '<div class="row"><button class="btn sec" onclick="vai(2)">Indietro</button><button class="btn pri" onclick="controllaAccesso()">Continua</button></div>';
+      } else if (p === 5) {
+        s.innerHTML = guida() +
+          '<div class="passi">Passo 5 di 6</div>' +
+          '<h2>Scegli la cartella del Catalogo</h2>' +
+          '<p>Dispositivo: PC-STUDIO</p>' +
+          '<p>Tocca la cartella da usare.</p>' +
+          '<button class="choice' + (stato.cartella === 'Foto Catalogo' ? ' on' : '') + '" onclick="scegliCartella(\'Foto Catalogo\')">Foto Catalogo</button>' +
+          erroreHtml() +
+          '<div class="row"><button class="btn sec" onclick="vai(4)">Indietro</button><button class="btn pri" onclick="controllaCartella()">Continua</button></div>';
+      } else if (p === 6) {
+        s.innerHTML = guida() +
+          '<div class="passi">Passo 6 di 6</div>' +
+          '<h2>Conferma sede Catalogo</h2>' +
+          '<div class="card">' +
+          '<div>Catalogo: MyMedia</div>' +
+          '<div>Dispositivo: PC-STUDIO</div>' +
+          '<div>Cartella: Foto Catalogo</div>' +
+          '<div>Percorso: PC-STUDIO / Foto Catalogo</div>' +
+          '</div>' +
+          '<div class="row"><button class="btn sec" onclick="vai(5)">Indietro</button><button class="btn pri" onclick="vai(7)">Conferma</button></div>';
+      } else {
+        s.innerHTML = guida() +
+          '<h2>Prova completata</h2>' +
+          '<p class="ok">Il telefono ha finito la routine PC.</p>' +
+          '<p>Hai aperto l’indirizzo sul PC, hai letto utente e password dallo schermo del PC, li hai scritti sul telefono, hai scelto la cartella e hai confermato.</p>' +
+          '<p class="muted">Dimmi se qualche passaggio sul telefono è scomodo o poco chiaro.</p>' +
+          '<button class="btn sec" onclick="ricomincia()">Rifai la prova</button>';
+      }
+    }
+
+    function scegliPc() { stato.pcScelto = true; stato.errore = ""; disegna(); }
+    function controllaPcScelto() {
+      if (!stato.pcScelto) {
+        stato.errore = "Tocca il PC da usare, poi premi Continua.";
+        disegna();
+        return;
+      }
+      vai(2);
+    }
+    function mostraPc() { vai(3); }
+    function pcFatto() { stato.pcPronto = true; vai(4); }
+    function controllaPc() {
+      if (!stato.pcPronto) {
+        stato.errore = "Prima prepara il PC. In questa prova tocca «Apri la vista del PC».";
+        disegna();
+        return;
+      }
+      vai(4);
+    }
+    function pulisciErrore() {
+      if (!stato.errore) return;
+      stato.errore = "";
+      const box = document.querySelector(".errore");
+      if (box) box.remove();
+    }
+    function cambiaMostra(val) {
+      stato.utente = document.getElementById("utente").value;
+      stato.password = document.getElementById("password").value;
+      stato.mostraPassword = val;
+      disegna();
+    }
+    function controllaAccesso() {
+      stato.utente = document.getElementById("utente").value.trim();
+      stato.password = document.getElementById("password").value;
+      if (stato.utente !== DEMO.utente || stato.password !== DEMO.password) {
+        stato.password = "";
+        stato.errore = "Utente o password non corretti. Controlla i dati comparsi sul PC e riprova.";
+        disegna();
+        return;
+      }
+      vai(5);
+    }
+    function scegliCartella(nome) { stato.cartella = nome; stato.errore = ""; disegna(); }
+    function controllaCartella() {
+      if (!stato.cartella) {
+        stato.errore = "Tocca la cartella del Catalogo, poi premi Continua.";
+        disegna();
+        return;
+      }
+      vai(6);
+    }
+    function ricomincia() {
+      stato.passo = 0;
+      stato.guidaAperta = false;
+      stato.pcScelto = false;
+      stato.pcPronto = false;
+      stato.utente = "";
+      stato.password = "";
+      stato.mostraPassword = false;
+      stato.cartella = "";
+      stato.errore = "";
+      disegna();
+    }
+    disegna();
+  </script>
+</body>
+</html>
