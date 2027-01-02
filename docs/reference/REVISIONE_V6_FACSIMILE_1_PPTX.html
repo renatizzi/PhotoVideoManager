@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8"/>
+<title>Revisione v6.0 — fac-simile 1 PPTX</title>
+<style>
+  @page { size: A4 landscape; margin: 10mm; }
+  body { font-family: "DejaVu Sans", "Liberation Sans", sans-serif; color: #1a1a1a; font-size: 12pt; }
+  h1 { font-size: 16pt; margin: 0 0 6px; }
+  h2 { font-size: 13pt; margin: 0 0 8px; page-break-before: always; }
+  h2.first { page-break-before: auto; }
+  p { margin: 4px 0; }
+  .muted { color: #444; font-size: 10.5pt; }
+  .pair { display: flex; gap: 12px; align-items: flex-start; }
+  .left, .right { width: 50%; }
+  .phone { border: 1px solid #bbb; border-radius: 12px; background: #fff; padding: 8px; }
+  .blk { border: 1px solid #ccc; border-radius: 8px; padding: 6px 8px; margin: 6px 0; }
+  .num { display: inline-block; min-width: 22px; font-weight: 700; color: #0d47a1; }
+  .obs { border: 1px solid #ccc; border-radius: 8px; padding: 8px; background: #fafafa; }
+  .open { color: #8a4b08; }
+  table { width: 100%; border-collapse: collapse; font-size: 10.5pt; }
+  th, td { border: 1px solid #ccc; padding: 4px 6px; vertical-align: top; }
+  th { background: #eee; text-align: left; }
+</style>
+</head>
+<body>
+<h1>Form Immagine/Blocco — fac-simile 1</h1>
+<p class="muted">PDF (lettura tablet): docs/reference/REVISIONE_V6_FACSIMILE_1_PPTX.pdf · /opt/cursor/artifacts/REVISIONE_V6_FACSIMILE_1_PPTX.pdf</p>
+<p>File originale preservato: <code>docs/reference/Revisione_Setup_Iniziale_integrata_V1.5_336c.pptx</code></p>
+<p>Copia proposta, non sostitutiva: <code>docs/reference/Revisione_Setup_Iniziale_integrata_V1.5_336c_V6_PROPOSTA.pptx</code> · /opt/cursor/artifacts/Revisione_Setup_Iniziale_integrata_V1.5_336c_V6_PROPOSTA.pptx</p>
+<p>Stato: proposta da approvare. Inventario non OK. Fac-simile non approvati per la v6.0. Nessun codice. PR #71 non unita.</p>
+<p>I template mostrano solo il corpo pagina, senza Top Bar e senza Bottom Bar. I numeri coincidono con i blocchi della copia PPTX.</p>
+<p>W1 e W3 restano sul percorso attuale. Questa proposta riguarda W2 e W4, ordine già deciso: (1) scansione Wi‑Fi / scelta dispositivo, (2) utente e password, (3) elenco e scelta della cartella condivisa, (4) conferma.</p>
+
+<h2 class="first">Punti ancora aperti — da definire strada facendo</h2>
+<table>
+  <tr><th>#</th><th>Punto</th><th>Trattamento in questa proposta</th></tr>
+  <tr><td>1</td><td>Quali pagine del PPTX</td><td>Proposta: slide 3 (blocco PC/NAS), slide 5 (PC/NAS), slide 17 F7 PC/NAS, più schermate nuove W2/W4. Non è una decisione chiusa.</td></tr>
+  <tr><td>2</td><td>Se F5 va sostituito</td><td>Testo F5 originale lasciato, senza sovrascrivere la slide. Punto aperto.</td></tr>
+  <tr><td>3</td><td>Se resta l’aggiunta manuale di F1</td><td>Slide F1 originale lasciata.</td></tr>
+  <tr><td>4</td><td>Guida o errore se manca la cartella condivisa</td><td>Bozza: invito a creare la cartella, con passi piccoli. Testo da approvare in prova telefono. Pagine W2-E4 e W4-E4.</td></tr>
+  <tr><td>5</td><td>Dove sta il campo IP o nome</td><td>Capacità già decisa. In proposta il campo è sul passo 1. Posizione DA DEFINIRE.</td></tr>
+  <tr><td>6</td><td>Accesso ospite</td><td>Nessun comando ospite. Punto aperto.</td></tr>
+  <tr><td>7</td><td>Se la slide 4 delle Fonti rientra in questo file</td><td>Slide 4 originale lasciata.</td></tr>
+</table>
+<p>Osservazione di metodo: lasciare F5 con host/cartella/utente CIFS mentre F7 segue l’ordine v6.0 crea due descrizioni diverse dello stesso Setup PC/NAS. Non chiudo F5 da solo. Serve la definizione strada facendo.</p>
+<p>Suggerimento: W2 e W4 usano gli stessi quattro passi; cambiano solo le parole PC oppure NAS. Nelle schermate utente non compaiono SMBJ, NsdManager o porta 445.</p>
+
+<h2>W2-1 — PC, passo 1</h2>
+<div class="pair">
+  <div class="left">
+    <div class="phone">
+      <div class="blk"><span class="num">1</span> L'intera guida può essere stampata qui [stampa]</div>
+      <div class="blk"><span class="num">2</span> Setup Catalogo personale</div>
+      <div class="blk"><span class="num">3</span> Scegli il PC</div>
+      <div class="blk"><span class="num">4</span> Telefono e PC sulla stessa rete Wi‑Fi. Il PC resta acceso.</div>
+      <div class="blk"><span class="num">5</span> Dispositivi trovati<br/>○ PC-STUDIO<br/>○ PC-SALOTTO</div>
+      <div class="blk"><span class="num">6</span> Se il PC non compare: indirizzo IP o nome<br/>[ campo ]</div>
+      <div class="blk"><span class="num">7</span> Indietro · Continua</div>
+    </div>
+  </div>
+  <div class="right obs">
+    <p><strong>Osservazione originale di Renato:</strong> «Se il dispositivo non compare, si può inserire a mano IP o nome.»</p>
+    <p><strong>Risposta punto 1–5:</strong> il passo 1 segue l’ordine già deciso. I nomi PC-STUDIO e PC-SALOTTO sono esempi, non requisiti.</p>
+    <p><strong>Osservazione originale:</strong> «dove sta il campo IP o nome» resta da definire strada facendo.</p>
+    <p><strong>Risposta punto 6:</strong> in questa proposta il campo è sul passo 1. La posizione resta DA DEFINIRE e non è chiusa.</p>
+    <p><strong>Risposta punto 7:</strong> Indietro / Continua sono proposta di comando, da approvare con la pagina.</p>
+  </div>
+</div>
+
+<h2>W2-2 — PC, passo 2</h2>
+<div class="pair">
+  <div class="left">
+    <div class="phone">
+      <div class="blk"><span class="num">1</span> L'intera guida può essere stampata qui [stampa]</div>
+      <div class="blk"><span class="num">2</span> Setup Catalogo personale</div>
+      <div class="blk"><span class="num">3</span> Accesso al PC</div>
+      <div class="blk"><span class="num">4</span> Dispositivo: PC-STUDIO</div>
+      <div class="blk"><span class="num">5</span> Utente [ campo ]</div>
+      <div class="blk"><span class="num">6</span> Password [ campo nascosto ]</div>
+      <div class="blk"><span class="num">7</span> Indietro · Continua</div>
+    </div>
+  </div>
+  <div class="right obs">
+    <p><strong>Osservazione originale:</strong> W2 segue utente e password come secondo passo.</p>
+    <p><strong>Risposta:</strong> la password non si mostra in chiaro. Non è scritta nei messaggi di errore.</p>
+    <p><strong>Osservazione originale:</strong> «accesso ospite» resta da definire strada facendo.</p>
+    <p><strong>Risposta:</strong> in questa pagina non c’è un comando ospite. Il punto resta aperto.</p>
+    <p>Il pulsante «Dimentica credenziali / Disconnetti» è deciso per le impostazioni della fonte. Non è stato aggiunto come nuova pagina di Setup.</p>
+  </div>
+</div>
+
+<h2>W2-3 — PC, passo 3</h2>
+<div class="pair">
+  <div class="left">
+    <div class="phone">
+      <div class="blk"><span class="num">1</span> L'intera guida può essere stampata qui [stampa]</div>
+      <div class="blk"><span class="num">2</span> Setup Catalogo personale</div>
+      <div class="blk"><span class="num">3</span> Scegli la cartella del Catalogo</div>
+      <div class="blk"><span class="num">4</span> Dispositivo: PC-STUDIO</div>
+      <div class="blk"><span class="num">5</span> Cartelle condivise<br/>○ Foto Catalogo<br/>○ Foto famiglia</div>
+      <div class="blk"><span class="num">6</span> Indietro · Continua</div>
+    </div>
+  </div>
+  <div class="right obs">
+    <p><strong>Osservazione originale:</strong> terzo passo = elenco e scelta della cartella condivisa.</p>
+    <p><strong>Risposta punto 5:</strong> elenco proposto. I nomi cartella sono esempi.</p>
+    <p><strong>Osservazione originale:</strong> se manca la cartella condivisa, invitare a crearla con istruzioni.</p>
+    <p><strong>Risposta:</strong> se l’elenco è vuoto si apre la pagina W2-E4. Il testo è una bozza. L’approvazione avverrà in prova sul telefono.</p>
+  </div>
+</div>
+
+<h2>W2-4 — PC, passo 4</h2>
+<div class="pair">
+  <div class="left">
+    <div class="phone">
+      <div class="blk"><span class="num">1</span> L'intera guida può essere stampata qui [stampa]</div>
+      <div class="blk"><span class="num">2</span> Setup Catalogo personale</div>
+      <div class="blk"><span class="num">3</span> Conferma sede Catalogo</div>
+      <div class="blk"><span class="num">4</span> Catalogo: MyMedia</div>
+      <div class="blk"><span class="num">5</span> Dispositivo: PC-STUDIO</div>
+      <div class="blk"><span class="num">6</span> Cartella: Foto Catalogo<br/>Percorso: PC-STUDIO / Foto Catalogo</div>
+      <div class="blk"><span class="num">7</span> Indietro · Conferma</div>
+    </div>
+  </div>
+  <div class="right obs">
+    <p><strong>Osservazione originale:</strong> quarto passo = conferma e fine Setup.</p>
+    <p><strong>Risposta:</strong> il riepilogo mostra Catalogo, nome dispositivo, cartella e percorso. MyMedia è un esempio già usato nel caso A, non un nuovo nome obbligatorio.</p>
+  </div>
+</div>
+
+<h2>W2-E1 — Wi‑Fi assente (testo proposto, da approvare)</h2>
+<div class="pair">
+  <div class="left">
+    <div class="phone">
+      <div class="blk"><span class="num">1</span> L'intera guida può essere stampata qui [stampa]</div>
+      <div class="blk"><span class="num">2</span> Setup Catalogo personale</div>
+      <div class="blk"><span class="num">3</span> Scegli il PC</div>
+      <div class="blk"><span class="num">4</span> Questo dispositivo non è collegato alla rete Wi‑Fi. Collegalo alla stessa rete del PC, poi riprova.</div>
+      <div class="blk"><span class="num">5</span> Riprova · Indietro</div>
+    </div>
+  </div>
+  <div class="right obs">
+    <p><strong>Osservazione originale di Renato:</strong> «I testi di errore per Wi‑Fi assente, nessun dispositivo e password errata si propongono sul fac-simile e restano da approvare. Non sono già approvati.»</p>
+    <p><strong>Risposta:</strong> il testo del blocco 4 è una proposta. Non è nel Registro V1.5b. Non è approvato.</p>
+  </div>
+</div>
+
+<h2>W2-E2 — nessun dispositivo (testo proposto, da approvare)</h2>
+<div class="pair">
+  <div class="left">
+    <div class="phone">
+      <div class="blk"><span class="num">1</span> L'intera guida può essere stampata qui [stampa]</div>
+      <div class="blk"><span class="num">2</span> Setup Catalogo personale</div>
+      <div class="blk"><span class="num">3</span> Scegli il PC</div>
+      <div class="blk"><span class="num">4</span> Non è stato trovato nessun PC. Controlla che sia acceso e sulla stessa rete Wi‑Fi. Puoi anche inserire a mano l’indirizzo IP o il nome.</div>
+      <div class="blk"><span class="num">5</span> Riprova · Indietro</div>
+    </div>
+  </div>
+  <div class="right obs">
+    <p><strong>Osservazione originale:</strong> testi di errore da proporre e da approvare.</p>
+    <p><strong>Risposta:</strong> proposta non approvata. Richiama l’inserimento a mano, già deciso come possibilità. Non decide dove sta il campo.</p>
+  </div>
+</div>
+
+<h2>W2-E4 — nessuna cartella sul PC (testo proposto, da approvare)</h2>
+<div class="pair">
+  <div class="left">
+    <div class="phone">
+      <div class="blk"><span class="num">1</span> L'intera guida può essere stampata qui [stampa]</div>
+      <div class="blk"><span class="num">2</span> Setup Catalogo personale</div>
+      <div class="blk"><span class="num">3</span> Crea una cartella condivisa sul PC</div>
+      <div class="blk"><span class="num">4</span> Dispositivo: PC-STUDIO</div>
+      <div class="blk"><span class="num">5</span> 1. Sul PC crea una cartella, ad esempio Foto Catalogo.<br/>2. Condividi quella cartella in rete.<br/>3. Torna su questo telefono e tocca Ho creato la cartella.</div>
+      <div class="blk"><span class="num">6</span> Ho creato la cartella · Indietro</div>
+    </div>
+  </div>
+  <div class="right obs">
+    <p><strong>Osservazione originale:</strong> se manca la cartella, invitare a crearla con istruzioni. Utenza inesperta: guida sempre disponibile e passi piccoli.</p>
+    <p><strong>Risposta:</strong> bozza. Niente cavo USB, niente script, niente file da copiare. Nomi di esempio.</p>
+  </div>
+</div>
+
+<h2>W2-E3 — password errata (testo proposto, da approvare)</h2>
+<div class="pair">
+  <div class="left">
+    <div class="phone">
+      <div class="blk"><span class="num">1</span> L'intera guida può essere stampata qui [stampa]</div>
+      <div class="blk"><span class="num">2</span> Setup Catalogo personale</div>
+      <div class="blk"><span class="num">3</span> Accesso al PC</div>
+      <div class="blk"><span class="num">4</span> Utente o password non corretti. Controlla i dati di accesso al PC e riprova.</div>
+      <div class="blk"><span class="num">5</span> Riprova · Indietro</div>
+    </div>
+  </div>
+  <div class="right obs">
+    <p><strong>Osservazione originale:</strong> testo password errata da proporre e da approvare.</p>
+    <p><strong>Risposta:</strong> proposta non approvata. La password non compare nel messaggio.</p>
+  </div>
+</div>
+
+<h2>W4-1 — NAS, passo 1</h2>
+<div class="pair">
+  <div class="left">
+    <div class="phone">
+      <div class="blk"><span class="num">1</span> L'intera guida può essere stampata qui [stampa]</div>
+      <div class="blk"><span class="num">2</span> Setup Catalogo personale</div>
+      <div class="blk"><span class="num">3</span> Scegli il disco di rete / NAS</div>
+      <div class="blk"><span class="num">4</span> Telefono e NAS sulla stessa rete Wi‑Fi. Il NAS resta acceso.</div>
+      <div class="blk"><span class="num">5</span> Dispositivi trovati<br/>○ NAS-CASA<br/>○ NAS-STUDIO</div>
+      <div class="blk"><span class="num">6</span> Se il NAS non compare: indirizzo IP o nome<br/>[ campo ]</div>
+      <div class="blk"><span class="num">7</span> Indietro · Continua</div>
+    </div>
+  </div>
+  <div class="right obs">
+    <p><strong>Osservazione originale:</strong> W4 segue lo stesso ordine di W2. Se il dispositivo non compare, IP o nome a mano.</p>
+    <p><strong>Risposta:</strong> stessa struttura del passo 1 PC, con le parole del NAS. Posizione del campo ancora aperta. Nomi NAS di esempio.</p>
+  </div>
+</div>
+
+<h2>W4-2 — NAS, passo 2</h2>
+<div class="pair">
+  <div class="left">
+    <div class="phone">
+      <div class="blk"><span class="num">1</span> L'intera guida può essere stampata qui [stampa]</div>
+      <div class="blk"><span class="num">2</span> Setup Catalogo personale</div>
+      <div class="blk"><span class="num">3</span> Accesso al NAS</div>
+      <div class="blk"><span class="num">4</span> Dispositivo: NAS-CASA</div>
+      <div class="blk"><span class="num">5</span> Utente [ campo ]</div>
+      <div class="blk"><span class="num">6</span> Password [ campo nascosto ]</div>
+      <div class="blk"><span class="num">7</span> Indietro · Continua</div>
+    </div>
+  </div>
+  <div class="right obs">
+    <p><strong>Osservazione originale:</strong> secondo passo = utente e password. Accesso ospite da definire.</p>
+    <p><strong>Risposta:</strong> nessun comando ospite. Password non in chiaro.</p>
+  </div>
+</div>
+
+<h2>W4-3 — NAS, passo 3</h2>
+<div class="pair">
+  <div class="left">
+    <div class="phone">
+      <div class="blk"><span class="num">1</span> L'intera guida può essere stampata qui [stampa]</div>
+      <div class="blk"><span class="num">2</span> Setup Catalogo personale</div>
+      <div class="blk"><span class="num">3</span> Scegli la cartella del Catalogo</div>
+      <div class="blk"><span class="num">4</span> Dispositivo: NAS-CASA</div>
+      <div class="blk"><span class="num">5</span> Cartelle condivise<br/>○ Foto famiglia<br/>○ Archivio foto</div>
+      <div class="blk"><span class="num">6</span> Indietro · Continua</div>
+    </div>
+  </div>
+  <div class="right obs">
+    <p><strong>Osservazione originale:</strong> se manca la cartella condivisa, invitare a crearla con istruzioni.</p>
+    <p><strong>Risposta:</strong> se l’elenco è vuoto si apre la pagina W4-E4. Il testo è una bozza, analoga alla guida NAS già prevista, senza app CIFS. L’approvazione avverrà in prova sul telefono.</p>
+  </div>
+</div>
+
+<h2>W4-4 — NAS, passo 4</h2>
+<div class="pair">
+  <div class="left">
+    <div class="phone">
+      <div class="blk"><span class="num">1</span> L'intera guida può essere stampata qui [stampa]</div>
+      <div class="blk"><span class="num">2</span> Setup Catalogo personale</div>
+      <div class="blk"><span class="num">3</span> Conferma sede Catalogo</div>
+      <div class="blk"><span class="num">4</span> Catalogo: MyMedia</div>
+      <div class="blk"><span class="num">5</span> Dispositivo: NAS-CASA</div>
+      <div class="blk"><span class="num">6</span> Cartella: Foto famiglia<br/>Percorso: NAS-CASA / Foto famiglia</div>
+      <div class="blk"><span class="num">7</span> Indietro · Conferma</div>
+    </div>
+  </div>
+  <div class="right obs">
+    <p><strong>Osservazione originale:</strong> quarto passo = conferma.</p>
+    <p><strong>Risposta:</strong> riepilogo con nome dispositivo. Esempi non approvati come testi v6.0.</p>
+  </div>
+</div>
+
+<h2>W4-E1 — Wi‑Fi assente (testo proposto, da approvare)</h2>
+<div class="pair">
+  <div class="left">
+    <div class="phone">
+      <div class="blk"><span class="num">1</span> L'intera guida può essere stampata qui [stampa]</div>
+      <div class="blk"><span class="num">2</span> Setup Catalogo personale</div>
+      <div class="blk"><span class="num">3</span> Scegli il disco di rete / NAS</div>
+      <div class="blk"><span class="num">4</span> Questo dispositivo non è collegato alla rete Wi‑Fi. Collegalo alla stessa rete del NAS, poi riprova.</div>
+      <div class="blk"><span class="num">5</span> Riprova · Indietro</div>
+    </div>
+  </div>
+  <div class="right obs">
+    <p><strong>Osservazione originale:</strong> testo Wi‑Fi assente da proporre e da approvare.</p>
+    <p><strong>Risposta:</strong> proposta non approvata.</p>
+  </div>
+</div>
+
+<h2>W4-E2 — nessun dispositivo (testo proposto, da approvare)</h2>
+<div class="pair">
+  <div class="left">
+    <div class="phone">
+      <div class="blk"><span class="num">1</span> L'intera guida può essere stampata qui [stampa]</div>
+      <div class="blk"><span class="num">2</span> Setup Catalogo personale</div>
+      <div class="blk"><span class="num">3</span> Scegli il disco di rete / NAS</div>
+      <div class="blk"><span class="num">4</span> Non è stato trovato nessun disco di rete / NAS. Controlla che sia acceso e sulla stessa rete Wi‑Fi. Puoi anche inserire a mano l’indirizzo IP o il nome.</div>
+      <div class="blk"><span class="num">5</span> Riprova · Indietro</div>
+    </div>
+  </div>
+  <div class="right obs">
+    <p><strong>Osservazione originale:</strong> testo nessun dispositivo da proporre e da approvare.</p>
+    <p><strong>Risposta:</strong> proposta non approvata.</p>
+  </div>
+</div>
+
+<h2>W4-E4 — nessuna cartella sul NAS (testo proposto, da approvare)</h2>
+<div class="pair">
+  <div class="left">
+    <div class="phone">
+      <div class="blk"><span class="num">1</span> L'intera guida può essere stampata qui [stampa]</div>
+      <div class="blk"><span class="num">2</span> Setup Catalogo personale</div>
+      <div class="blk"><span class="num">3</span> Crea una cartella condivisa sul NAS</div>
+      <div class="blk"><span class="num">4</span> Dispositivo: NAS-CASA</div>
+      <div class="blk"><span class="num">5</span> 1. Apri l’app o il pannello del NAS.<br/>2. Crea la cartella e rendila visibile in rete.<br/>3. Torna su questo telefono e tocca Ho creato la cartella.</div>
+      <div class="blk"><span class="num">6</span> Ho creato la cartella · Indietro</div>
+    </div>
+  </div>
+  <div class="right obs">
+    <p><strong>Osservazione originale:</strong> se manca la cartella, invitare a crearla con istruzioni.</p>
+    <p><strong>Risposta:</strong> bozza analoga a MSG-NAS-C2-01, senza app CIFS. Da approvare in prova sul telefono.</p>
+  </div>
+</div>
+
+<h2>W4-E3 — password errata (testo proposto, da approvare)</h2>
+<div class="pair">
+  <div class="left">
+    <div class="phone">
+      <div class="blk"><span class="num">1</span> L'intera guida può essere stampata qui [stampa]</div>
+      <div class="blk"><span class="num">2</span> Setup Catalogo personale</div>
+      <div class="blk"><span class="num">3</span> Accesso al NAS</div>
+      <div class="blk"><span class="num">4</span> Utente o password non corretti. Controlla i dati di accesso al NAS e riprova.</div>
+      <div class="blk"><span class="num">5</span> Riprova · Indietro</div>
+    </div>
+  </div>
+  <div class="right obs">
+    <p><strong>Osservazione originale:</strong> testo password errata da proporre e da approvare.</p>
+    <p><strong>Risposta:</strong> proposta non approvata. Password assente dal messaggio.</p>
+  </div>
+</div>
+
+<h2>Pagine originali lasciate aperte</h2>
+<div class="pair">
+  <div class="left">
+    <p>Nella copia PPTX restano con il testo originale:</p>
+    <ul>
+      <li>slide 4 — Fonti</li>
+      <li>slide 10–11 — F1 e PC già censito</li>
+      <li>slide 15 — F5, testo originale lasciato; punto aperto</li>
+      <li>slide 18 — registrazione Fonti</li>
+    </ul>
+    <p>W1 / Locale e W3 / Cloud sulla slide 17 restano descritti come nel percorso attuale.</p>
+  </div>
+  <div class="right obs">
+    <p><strong>Osservazione originale di Renato:</strong> «Sui punti ancora aperti non fermarti in attesa di una risposta definitiva e non chiuderli da solo.»</p>
+    <p><strong>Risposta:</strong> restano aperti i punti 1, 2, 3, 5, 6 e 7. Il punto 4 ha ora una bozza di testo, da approvare in prova telefono.</p>
+    <p><strong>Osservazione originale:</strong> «I sei originali vanno preservati, non sostituiti.»</p>
+    <p><strong>Risposta:</strong> l’originale PPTX non è stato modificato. La proposta è un file nuovo.</p>
+    <p><strong>Osservazione originale:</strong> procedere sull’adattamento dei documenti, senza codice.</p>
+    <p><strong>Risposta:</strong> dopo questo file 1 seguono le copie dei file 2–6. Gli originali restano invariati.</p>
+  </div>
+</div>
+</body>
+</html>

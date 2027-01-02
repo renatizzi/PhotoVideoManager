@@ -45,6 +45,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -100,6 +101,7 @@ fun AcquisisciStaticScreen(
     onRenameDevice: (String) -> Unit = {},
     onRemoveSource: (String) -> Unit = {},
     onOpenCatalogSeatWizard: () -> Unit = {},
+    onAnnullaToRiepilogo: () -> Unit = {},
     onOpenCatalogUpdate: () -> Unit = {},
     onPcAsk: (com.renatizzi.photovideomanager.domain.device.PcAskChoice, String?) -> Unit = { _, _ -> },
     seatConfigured: Boolean = true,
@@ -170,117 +172,40 @@ fun AcquisisciStaticScreen(
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        Text(
-            text = stringResource(R.string.feature_acquisisci),
-            style = MaterialTheme.typography.headlineSmall,
-            fontWeight = FontWeight.SemiBold,
-        )
-        Text(
-            text = stringResource(R.string.acquisisci_static_subtitle),
-            style = MaterialTheme.typography.titleMedium,
-            fontStyle = androidx.compose.ui.text.font.FontStyle.Italic,
-            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.85f),
-        )
-
         val hasCatalog = state.catalogSeatConfigured || seatConfigured
         if (!hasCatalog) {
-            Text(
-                text = stringResource(R.string.acquisisci_needs_catalog_body),
-                style = MaterialTheme.typography.bodyMedium,
-                fontStyle = androidx.compose.ui.text.font.FontStyle.Italic,
-                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.85f),
-            )
-            Spacer(modifier = Modifier.weight(1f))
-            Button(
-                onClick = onOpenCatalogSeatWizard,
-                modifier = Modifier.fillMaxWidth(),
-            ) {
-                Text(stringResource(R.string.acquisisci_needs_catalog_crea))
+            LaunchedEffect(Unit) {
+                onOpenCatalogSeatWizard()
             }
             return@Column
         }
 
+        com.renatizzi.photovideomanager.ui.common.SetupGuidePrintRow()
         Text(
-            text = stringResource(R.string.acquisisci_static_intro),
+            text = com.renatizzi.photovideomanager.domain.setup.SetupCasoACopy.E_TITLE,
+            style = MaterialTheme.typography.headlineSmall,
+            fontWeight = FontWeight.SemiBold,
+        )
+        val catalogName = state.catalogSeatStatus?.catalogName.orEmpty()
+            .ifBlank { "MyMedia" }
+        val deviceName = state.catalogSeatStatus?.deviceModel.orEmpty()
+        Text(
+            text = com.renatizzi.photovideomanager.domain.setup.SetupCasoACopy
+                .catalogRowWithDevice(catalogName, deviceName),
             style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.75f),
         )
-
-        com.renatizzi.photovideomanager.ui.common.CatalogSeatStatusRow(
-            status = state.catalogSeatStatus,
-            onOpenSeat = onOpenCatalogSeatWizard,
-            showWhenMissing = false,
-        )
-
-        if (state.linkedFolderCount > 0) {
-            Text(
-                text = stringResource(R.string.acquisisci_n_cartelle, state.linkedFolderCount),
-                style = MaterialTheme.typography.bodyMedium,
-            )
-        }
-        if (state.catalogPhotoCount > 0L) {
-            Text(
-                text = stringResource(R.string.acquisisci_n_foto, state.catalogPhotoCount),
-                style = MaterialTheme.typography.bodyMedium,
-            )
-        }
-        if (state.catalogVideoCount > 0L) {
-            Text(
-                text = stringResource(R.string.acquisisci_n_video, state.catalogVideoCount),
-                style = MaterialTheme.typography.bodyMedium,
-            )
-        }
-
         Text(
-            text = stringResource(R.string.acquisisci_hint_plus_confirm),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.75f),
+            text = com.renatizzi.photovideomanager.domain.setup.SetupCasoACopy.E_SOURCES,
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.Medium,
         )
 
-        // Azioni: refresh, [+] Aggiungi (scelta tipo), CONFERMA — LOCK interscambio Wi‑Fi semplice.
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            IconButton(onClick = onRefresh, enabled = !busy) {
-                Icon(Icons.Outlined.Refresh, contentDescription = stringResource(R.string.refresh_sources))
-            }
-            IconButton(
-                onClick = { addDeviceOpen = true },
-                enabled = !busy,
-                modifier = Modifier
-                    .clip(CircleShape)
-                    .background(MaterialTheme.colorScheme.primary),
-            ) {
-                Icon(
-                    Icons.Outlined.Add,
-                    contentDescription = stringResource(R.string.acquisisci_add_device_title),
-                    tint = MaterialTheme.colorScheme.onPrimary,
-                )
-            }
-            Button(
-                onClick = onConferma,
-                enabled = !busy && selectedCount > 0,
-                modifier = Modifier.weight(1f),
-            ) {
-                if (busy) {
-                    CircularProgressIndicator(
-                        modifier = Modifier.size(18.dp),
-                        strokeWidth = 2.dp,
-                        color = MaterialTheme.colorScheme.onPrimary,
-                    )
-                } else {
-                    Text(stringResource(R.string.acquisisci_conferma))
-                }
-            }
-        }
-
-        if (sources.isNotEmpty()) {
+        val usable = sources.filter { it.availability == Availability.AVAILABLE }
+        if (!state.loading && usable.isEmpty()) {
             Text(
-                text = stringResource(R.string.acquisisci_elenco_collegate),
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Medium,
+                text = com.renatizzi.photovideomanager.domain.setup.SetupCasoACopy.E_NO_SOURCES,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.error,
             )
         }
 
@@ -289,50 +214,48 @@ fun AcquisisciStaticScreen(
                 .weight(1f)
                 .verticalScroll(rememberScrollState()),
         ) {
-            if (state.loading) {
+            sources.forEach { source ->
+                val online = source.availability == Availability.AVAILABLE
+                val path = com.renatizzi.photovideomanager.domain.hub.CatalogSeatRowFormatter
+                    .displayPath(source.pathLabel.ifBlank { source.displayName })
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(vertical = 12.dp),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        .padding(vertical = 6.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    CircularProgressIndicator(modifier = Modifier.size(22.dp), strokeWidth = 2.dp)
-                    Text(
-                        text = state.message?.takeIf { it.isNotBlank() }
-                            ?: stringResource(R.string.acquisisci_add_source_wait),
-                        style = MaterialTheme.typography.bodyMedium,
-                    )
-                }
-            }
-            if (!state.loading && sources.isEmpty()) {
-                Text(
-                    text = stringResource(R.string.acquisisci_empty_sources),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.65f),
-                    modifier = Modifier.padding(vertical = 12.dp),
-                )
-            } else {
-                // Nota bis: riga = dispositivo (titolo) + SD?/path - stato; niente header gruppo né alias.
-                sources.forEach { source ->
-                    HorizontalDivider()
-                    SourceRow(
-                        source = source,
+                    com.renatizzi.photovideomanager.ui.census.SourceSelectionBox(
                         selection = state.selectionOf(source.locationId),
-                        busy = source.locationId in state.censusBusyLocationIds,
                         enabled = !busy && removeTarget == null,
-                        showDeviceLabel = true,
-                        onToggle = { cycleSourceSelection(source) },
-                        onBrowse = { onBrowse(source.locationId) },
-                        onLongPress = {
-                            renameTarget = source
-                            renameText = source.displayName
-                        },
+                        onClick = { cycleSourceSelection(source) },
+                    )
+                    Text(
+                        text = com.renatizzi.photovideomanager.domain.setup.SetupCasoACopy
+                            .sourceAcquireRow(
+                                source.deviceLabel.ifBlank { deviceName },
+                                path,
+                                online,
+                            ),
+                        style = MaterialTheme.typography.bodyMedium,
+                        modifier = Modifier.padding(start = 8.dp),
                     )
                 }
-                HorizontalDivider()
             }
-            Spacer(modifier = Modifier.height(16.dp))
+        }
+
+        Button(
+            onClick = onConferma,
+            enabled = !busy && selectedCount > 0,
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            Text(com.renatizzi.photovideomanager.domain.setup.SetupCasoACopy.E_CONFIRM)
+        }
+        OutlinedButton(
+            onClick = onAnnullaToRiepilogo,
+            enabled = !busy,
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            Text(com.renatizzi.photovideomanager.domain.setup.SetupCasoACopy.E_CANCEL)
         }
     }
 

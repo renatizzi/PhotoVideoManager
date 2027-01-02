@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8"/>
+<title>Punto della situazione — Setup Wi‑Fi</title>
+<style>
+  @page { size: A4; margin: 14mm; }
+  body { font-family: "DejaVu Sans", "Liberation Sans", sans-serif; color: #1a1a1a; font-size: 13pt; line-height: 1.35; }
+  h1 { font-size: 18pt; margin: 0 0 8px; }
+  h2 { font-size: 15pt; margin: 16px 0 8px; }
+  p, li { margin: 6px 0; }
+  .muted { color: #444; font-size: 11pt; }
+  ol, ul { padding-left: 22px; }
+</style>
+</head>
+<body>
+<h1>Punto della situazione — Setup del Catalogo</h1>
+<p class="muted">PDF (lettura tablet): docs/PUNTO_SITUAZIONE_SETUP_V6.pdf · /opt/cursor/artifacts/PUNTO_SITUAZIONE_SETUP_V6.pdf</p>
+<p>1 gennaio 2027. Nessun codice nuovo in questo documento. Inventario non OK.<br/>
+Aggiornamento 2 gennaio 2027: docs/STATO_02_01_2027.md. La prova Trova il PC ha trovato il PC sulla rete di casa. MediaManager non cerca ancora i dispositivi. I fac-simile v6.0 restano proposte non approvate.</p>
+
+<h2>1. Perché siamo qui</h2>
+<p>Hai cambiato approccio perché il Setup precedente era troppo farraginoso: cavo USB, script sul PC, file da copiare, e un’app esterna CIFS.</p>
+<p>Hai chiesto di rivedere la documentazione ufficiale sul Setup. L’idea è usare la rete Wi‑Fi di casa per configurare PC, NAS e Catalogo.</p>
+<p>La Nota Integrata v6.0, approvata da te il 1° gennaio 2027, è il testo ufficiale vigente. Il vecchio testo v5.6 resta solo come storia.</p>
+
+<h2>2. Cosa stavo facendo, e perché era difficile da seguire</h2>
+<p>Prima di toccare l’app, le regole chiedono di aggiornare i documenti di schermata, uno per uno, e di farteli approvare.</p>
+<p>Ho iniziato dal primo file: il PowerPoint del Setup. Ho lasciato l’originale e ho preparato una copia con le nuove pagine PC e NAS.</p>
+<p>Quel passaggio era corretto sul metodo, ma troppo tecnico per chi legge dal telefono. Dovevo prima spiegarti, in parole semplici, dove siamo e dove vogliamo andare. Questo foglio serve a quello.</p>
+
+<h2>3. Cosa fa oggi l’app (situazione attuale)</h2>
+<p>Versione in sviluppo: 0.16.120-preview. Aspetto e struttura restano quelli già definiti: Home, barre, Acquisisci.</p>
+<p><strong>Questo dispositivo (caso A).</strong> Funziona senza USB e senza CIFS. Scegli una cartella sul telefono o tablet. Questo percorso resta com’è.</p>
+<p><strong>Google Drive / Cloud.</strong> Resta il percorso attuale: account Google e scelta cartella. Non è il problema USB/CIFS.</p>
+<p><strong>PC.</strong> Oggi il Setup chiede il cavo USB, crea file sul telefono, li fa copiare sul PC, fa partire uno script, riporta indietro un file di dati, poi apre l’app esterna CIFS e infine fa scegliere la cartella.</p>
+<p><strong>NAS / disco di rete.</strong> Oggi chiede di installare e configurare CIFS Documents Provider, poi di tornare in MediaManager a scegliere la cartella.</p>
+<p><strong>Acquisisci da PC o rete.</strong> Anche lì compaiono ancora i comandi «Apri CIFS».</p>
+<p>L’app, oggi, non cerca da sola PC e NAS sulla Wi‑Fi e non apre le cartelle di rete da sola. Il collegamento SMB interno non è ancora realizzato.</p>
+
+<h2>4. Soluzione che propongo</h2>
+<p>Sostituire solo il Setup di PC e NAS. Non rifare Home, layout, caso A e Cloud.</p>
+<p>La soluzione è quella già scritta nella Nota v6.0. Non ne invento un’altra.</p>
+<ol>
+  <li>Telefono e PC o NAS sulla stessa Wi‑Fi di casa.</li>
+  <li>L’app cerca i dispositivi in rete e mostra un elenco. Se uno non compare, puoi scrivere a mano indirizzo IP o nome.</li>
+  <li>Scegli il dispositivo. Inserisci utente e password dentro MediaManager. La password resta protetta sul telefono, non in chiaro.</li>
+  <li>L’app mostra le cartelle condivise. Ne scegli una.</li>
+  <li>Confermi. Fine Setup.</li>
+</ol>
+<p>Niente cavo USB. Niente script sul PC. Niente file DATI_CIFS. Niente app CIFS esterna.</p>
+<p>Le foto e i video restano sul PC o sul NAS. L’app li legge dalla rete.</p>
+<p>Dopo il primo accesso riuscito, l’app può ricordare la password. Nelle impostazioni della fonte ci sarà un pulsante chiaro per dimenticare le credenziali o disconnettersi.</p>
+<p>Per chi programma, i pezzi tecnici già decisi sono: ricerca in rete Wi‑Fi, controllo della porta di condivisione, collegamento SMB dentro l’app, password custodita solo sul dispositivo. A te non serve usarli in chat.</p>
+
+<h2>5. Cosa non cambia</h2>
+<ul>
+  <li>Aspetto e struttura già definiti.</li>
+  <li>Setup su questo dispositivo.</li>
+  <li>Setup Google Drive / Cloud.</li>
+  <li>Catalogo personale, Acquisisci, Importa, nel funzionamento già congelato. Cambia solo il modo di raggiungere le cartelle di PC e NAS.</li>
+</ul>
+
+<h2>6. Come intendo procedere, prima del codice</h2>
+<p>Il piano aggiornato al 2 gennaio 2027 è in docs/PIANO_OPERATIVO_SETUP_V6_02_01_2027.md.</p>
+<ol>
+  <li>Tu leggi il verbale di oggi e il piano, e mi dici se il quadro è chiaro.</li>
+  <li>Poi, un file alla volta, ti mostro le nuove pagine di Setup PC e NAS, in PDF, con i testi. I messaggi di errore (Wi‑Fi assente, nessun dispositivo, password errata) te li propongo; non sono già approvati.</li>
+  <li>Solo dopo la tua approvazione delle pagine si scrive il codice.</li>
+  <li>Dopo il codice: controlli interni, poi inventario riga per riga. Nessuna prova sul telefono finché quei controlli non sono a posto.</li>
+</ol>
+<p>I sei documenti originali restano conservati. Non li sostituisco.</p>
+<p>La PR #71 resta aperta e non va unita.</p>
+
+<h2>7. Cosa ti chiedo ora</h2>
+<p>Leggi il verbale docs/STATO_02_01_2027.md e il piano docs/PIANO_OPERATIVO_SETUP_V6_02_01_2027.md.</p>
+<p>Dimmi se il quadro è chiaro, oppure quale punto non torna.</p>
+<p>Non serve che tu scelga i dettagli tecnici. Quelli restano a me, dentro quanto già approvato nella Nota v6.0.</p>
+</body>
+</html>

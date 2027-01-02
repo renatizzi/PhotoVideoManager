@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8"/>
+<title>Guida prova — Trova il PC</title>
+<style>
+  @page { size: A4; margin: 12mm; }
+  body { font-family: "DejaVu Sans", "Liberation Sans", sans-serif; color: #1a1a1a; font-size: 11.5pt; line-height: 1.28; }
+  h1 { font-size: 18pt; margin: 0 0 8px; }
+  h2 { font-size: 14pt; margin: 14px 0 6px; }
+  p, li { margin: 4px 0; }
+  .muted { color: #444; font-size: 11pt; }
+  ol, ul { padding-left: 22px; }
+</style>
+</head>
+<body>
+<h1>Guida prova — Trova il PC</h1>
+<p class="muted">PDF (lettura tablet): docs/GUIDA_TEST_TROVA_PC.pdf · /opt/cursor/artifacts/GUIDA_TEST_TROVA_PC.pdf</p>
+<p>APK: /opt/cursor/artifacts/TrovaPC-0.1.0-prova-vc1-debug.apk<br/>
+Versione 0.1.0-prova, codice 1. Si installa accanto a MediaManager. Non la sostituisce.</p>
+<p>Una sola sessione. Telefono e PC sulla stessa Wi‑Fi di casa.</p>
+<h2>Obiettivo</h2>
+<p>Vedere se il telefono trova il PC. Se non lo trova, usare le istruzioni per scrivere nome o indirizzo.</p>
+<h2>Preparazione</h2>
+<ol>
+  <li>Accendi il PC e lascialo sulla Wi‑Fi di casa.</li>
+  <li>Collega il telefono alla stessa Wi‑Fi. Non usare i dati mobili.</li>
+  <li>Installa l’APK della prova.</li>
+  <li>Se il telefono chiede il permesso di trovare i dispositivi vicini, consenti.</li>
+</ol>
+<h2>Procedura</h2>
+<ol>
+  <li>Apri l’app <strong>Trova il PC</strong>.</li>
+  <li>Tocca <strong>Cerca il PC</strong>.</li>
+  <li>Attendi la fine di <strong>Ricerca in corso</strong>.</li>
+  <li>Se compare il tuo PC, toccalo.</li>
+  <li>Se non compare, leggi <strong>Se il PC non compare</strong>, scrivi il nome oppure l’indirizzo, poi tocca <strong>Usa questo nome o indirizzo</strong>.</li>
+  <li>Controlla l’esito: <strong>PC scelto, con il nome o l’indirizzo usato.</strong></li>
+</ol>
+<h2>Risultato atteso</h2>
+<ul>
+  <li>Il PC compare nell’elenco, con il suo nome o il suo indirizzo.</li>
+  <li>Oppure, se non compare, le istruzioni permettono di scrivere nome o indirizzo e arrivare all’esito.</li>
+</ul>
+<h2>Segnali di errore</h2>
+<ul>
+  <li>Il telefono dice che non è collegato alla rete Wi‑Fi.</li>
+  <li>La ricerca finisce e il PC non compare, e le istruzioni non bastano a trovare nome o indirizzo.</li>
+  <li>L’esito non compare dopo aver scelto il PC o dopo l’inserimento a mano.</li>
+</ul>
+<h2>Riscontro</h2>
+<p>Invia: PC trovato sì/no; nome o indirizzo comparso, oppure quello scritto a mano; una foto della schermata finale.</p>
+<h2>Esito della prova di Renato — 2 gennaio 2027</h2>
+<ol>
+  <li>Dopo <strong>Cerca il PC</strong> il telefono ha mostrato <strong>192.168.68.59</strong>.</li>
+  <li>Sul PC, IPv4 era <strong>192.168.68.59</strong>. Rete Wi‑Fi: WINDTRE-FE1BEB.</li>
+  <li>Dopo il tocco è comparso: <strong>PC scelto, con il nome o l’indirizzo usato.</strong> e sotto <strong>192.168.68.59</strong>.</li>
+  <li>L’inserimento a mano non è servito.</li>
+  <li>Il PC è comparso con l’indirizzo, senza il nome del dispositivo.</li>
+</ol>
+<p>Esito: positivo per trovare il PC sulla rete di casa. La ricerca non è ancora dentro MediaManager.</p>
+</body>
+</html>

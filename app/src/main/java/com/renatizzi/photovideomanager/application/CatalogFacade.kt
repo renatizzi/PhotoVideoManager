@@ -70,6 +70,10 @@ class CatalogFacade(
             }
         }
 
+    fun clearCatalogSeat() {
+        catalogHubService.clearSeat()
+    }
+
     suspend fun catalogSeatReachable(): Boolean = catalogHubService.seatReachable()
 
     /**

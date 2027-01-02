@@ -1,7 +1,9 @@
 # Fase 2 — Registro messaggi + LOCK Setup V1.5b
 
-**Stato:** consegna documentale **DA APPROVARE** · codice **non** autorizzato  
-**Data:** 15 dicembre 2026 (Europe/Rome)
+**Stato all’apertura (15/12/2026):** consegna documentale **DA APPROVARE** · codice **non** autorizzato  
+**Stato successivo documentato:** Registro e LOCK **approvati** il 15/12/2026; Blocco 1 T1–T6 autorizzato (`00_APPROVAZIONE_F2_R_L.md`). Poi casi A/B, cancello inventario, caso A (24–30/12).  
+**Allineamento indice:** 01/01/2027 — Nota Integrata v5.6. I file di questa cartella restano i verbali delle rispettive date.  
+**Data apertura:** 15 dicembre 2026 (Europe/Rome)
 
 | File | Contenuto |
 |------|-----------|
@@ -14,6 +16,6 @@
 PDF in cartella e in `/opt/cursor/artifacts/`.
 
 **Prerequisito chiuso:** T0/P0 G1.  
-**Prossimo gate:** approvazione esplicita Renato (F2-R + F2-L) → poi solo T1+.
+**Gate 15/12 (storico):** approvazione esplicita Renato (F2-R + F2-L) → poi solo T1+. Quel gate risulta superato da `00_APPROVAZIONE_F2_R_L.md`.
 
 Riferimento operativo roadmap: `docs/assessment-fase0-setup/ROADMAP_GENERALE_PROPOSTA.md` (R2). Nota §7 non sostituita.

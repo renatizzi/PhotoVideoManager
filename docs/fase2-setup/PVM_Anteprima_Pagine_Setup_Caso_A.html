@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8"/>
+<title>MediaManager — Anteprima pagine Setup caso A</title>
+<style>
+  @page { size: A4; margin: 12mm; }
+  body { font-family: "DejaVu Sans", sans-serif; color: #1a1a1a; font-size: 11pt; }
+  h1 { font-size: 16pt; margin: 0 0 6px; }
+  h2 { font-size: 13pt; margin: 16px 0 8px; page-break-before: always; }
+  h2.first { page-break-before: auto; }
+  p { margin: 4px 0; }
+  .muted { color: #444; font-size: 10pt; }
+  .phone { width: 280px; border: 1px solid #bbb; border-radius: 16px; overflow: hidden; background: #fff; margin: 8px 0 10px; }
+  .bar { background: #0d47a1; color: #fff; padding: 8px 10px; font-weight: 700; font-size: 10pt; }
+  .body { padding: 10px; }
+  .title { font-weight: 700; margin: 6px 0 2px; }
+  .sub { color: #555; font-size: 9.5pt; }
+  .hint { background: #e3f2fd; border: 1px solid #90caf9; padding: 5px 7px; font-size: 9pt; margin: 6px 0; }
+  .block { border: 1px solid #ccc; border-radius: 8px; padding: 7px; margin: 6px 0; }
+  .lab { font-size: 9pt; font-weight: 700; }
+  .btn { display: block; text-align: center; background: #1565c0; color: #fff; padding: 8px; border-radius: 6px; margin: 6px 0; font-weight: 700; }
+  .btn.sec { background: #fff; color: #222; border: 1px solid #bbb; }
+  .row2 { display: flex; gap: 8px; }
+  .row2 .btn { flex: 1; }
+  ul { margin: 4px 0 8px 18px; padding: 0; }
+  li { font-size: 10pt; }
+</style>
+</head>
+<body>
+<h1>Anteprima pagine — Setup caso A</h1>
+<p class="muted">30/12/2026 · testi dal PDF di revisione approvato · dialogo Annulla approvato · sviluppo caso A autorizzato</p>
+<p>Ciclo: primo Acquisisci senza Catalogo → Setup prima acquisizione → Sede → Aggiungi Fonti di acquisizione → Riepilogo → Acquisisci → Home.</p>
+<p>Primo Acquisisci senza Catalogo: dopo il tocco si apre Setup prima acquisizione. Nessun messaggio intermedio.</p>
+<p>PDF tablet: <code>/opt/cursor/artifacts/PVM_Anteprima_Pagine_Setup_Caso_A.pdf</code></p>
+
+<h2 class="first">A — Setup prima acquisizione</h2>
+<div class="phone">
+  <div class="bar">MediaManager</div>
+  <div class="body">
+    <div class="title">Setup prima acquisizione</div>
+    <div class="sub">Censimento dei dispositivi e setup del Catalogo personale</div>
+    <div class="hint">L'intera guida può essere stampata qui<br/>[stampa]</div>
+    <p>Questa procedura ti consente di censire i dispositivi dove hai le tue foto / video e di configurare il Catalogo personale dove raccoglierle.</p>
+    <div class="block">
+      <div class="lab">Seleziona i dispositivi</div>
+      <div>Dove hai le tue foto e i video?</div>
+      <div>Questo dispositivo</div>
+      <div>• Questo dispositivo<br/>• PC Windows<br/>• Disco di rete / NAS<br/>• Cloud</div>
+    </div>
+    <div class="block">
+      <div class="lab">Seleziona il dispositivo</div>
+      <div>Dove vuoi tenere il Catalogo Personale?</div>
+      <div>Questo dispositivo</div>
+    </div>
+    <div class="block">
+      <div>Come vuoi chiamare il Catalogo?</div>
+      <div>MyMedia</div>
+    </div>
+    <div class="block">
+      <div>Come vuoi chiamare Questo dispositivo?</div>
+      <div>S25 Ultra di RENATO</div>
+    </div>
+    <div class="row2"><div class="btn sec">Annulla</div><div class="btn">Conferma</div></div>
+  </div>
+</div>
+<p>Errori, quando si verificano:</p>
+<ul>
+  <li>Seleziona almeno un dispositivo.</li>
+  <li>Scegli su quale dispositivo tenere il Catalogo.</li>
+  <li>Nome Catalogo non valido: 3–20 caratteri alfanumerici, inizia con una lettera, (no caratteri speciali o spazi).</li>
+  <li>Assegna un nome al dispositivo dove hai installato l'app.</li>
+</ul>
+
+<h2>B — Sede</h2>
+<div class="phone">
+  <div class="bar">MediaManager</div>
+  <div class="body">
+    <div class="hint">L'intera guida può essere stampata qui<br/>[stampa]</div>
+    <div class="title">Sede: Questo dispositivo</div>
+    <div class="btn">Attiva Catalogo</div>
+    <div class="btn sec">Indietro</div>
+  </div>
+</div>
+<p>Attiva Catalogo apre il selettore cartelle Android. Indietro torna a Setup prima acquisizione con i dati già inseriti.</p>
+<p>Errori, quando si verificano:</p>
+<ul>
+  <li>Per accedere alla cartella devi concedere la relativa autorizzazione</li>
+  <li>La cartella selezionata non consente di salvare il Catalogo: scegline un'altra</li>
+  <li>Al momento non è possibile verificare l’accesso. Riprova più tardi</li>
+</ul>
+
+<h2>C — Aggiungi Fonti di acquisizione</h2>
+<div class="phone">
+  <div class="bar">MediaManager</div>
+  <div class="body">
+    <div class="hint">L'intera guida può essere stampata qui<br/>[stampa]</div>
+    <div class="title">Aggiungi Fonti di acquisizione</div>
+    <div>Questo dispositivo · S25 Ultra di RENATO</div>
+    <div class="btn sec">Scegli cartella</div>
+    <div class="btn">Salva Fonte</div>
+  </div>
+</div>
+<p>Testi, quando si verificano:</p>
+<ul>
+  <li>Fonte di acquisizione aggiunta.</li>
+  <li>Questa cartella è già presente tra le Fonti di acquisizione.</li>
+  <li>Non è stato possibile aggiungere la Fonte di acquisizione. Riprova.</li>
+  <li>Usa una cartella per il Catalogo diversa da quella della Fonte di acquisizione.</li>
+  <li>Seleziona un'altra cartella</li>
+  <li>Catalogo attivo. Ora puoi iniziare l'acquisizione di foto e video. Vai su Acquisisci per aggiungere la prima fonte.</li>
+</ul>
+<p>Non consentire l'uso della stessa cartella.</p>
+
+<h2>D — Riepilogo</h2>
+<div class="phone">
+  <div class="bar">MediaManager</div>
+  <div class="body">
+    <div class="hint">L'intera guida può essere stampata qui<br/>[stampa]</div>
+    <div class="title">Riepilogo</div>
+    <p>Il Catalogo è stato creato. In Acquisisci compaiono solo le Fonti di acquisizione già configurate.</p>
+    <div>Catalogo: MyMedia</div>
+    <div>Sede: Questo dispositivo · S25 Ultra di RENATO — Online</div>
+    <div>Dispositivi: Questo dispositivo · S25 Ultra di RENATO — Online</div>
+    <div>Fonti di acquisizione: cartella · S25 Ultra di RENATO — Online</div>
+    <p>Configurazione ultimata. Per acquisire foto e video clicca su Continua.</p>
+    <div class="btn">Continua</div>
+    <div class="btn sec">Modifica</div>
+    <div class="btn sec">Annulla</div>
+  </div>
+</div>
+<p>Continua apre Acquisisci. Modifica torna a Setup prima acquisizione con i dati già inseriti. Annulla apre il dialogo di conferma.</p>
+<p>Titolo: Conferma annullamento?</p>
+<p>Testo: Se confermi, la configurazione sarà annullata e ripartirai dal primo Acquisisci.</p>
+<p>Bottoni: SÌ · NO</p>
+<p>SÌ annulla la configurazione e riparte dal primo Acquisisci. NO chiude il dialogo e resta sul Riepilogo.</p>
+
+<h2>E — Acquisisci</h2>
+<div class="phone">
+  <div class="bar">MediaManager</div>
+  <div class="body">
+    <div class="hint">L'intera guida può essere stampata qui<br/>[stampa]</div>
+    <div class="title">Acquisisci</div>
+    <div>Catalogo: MyMedia · S25 Ultra di RENATO</div>
+    <div>Fonti di acquisizione</div>
+    <div>S25 Ultra di RENATO · percorso completo · Online/Offline</div>
+    <div>Selezione della cartella</div>
+    <div class="btn">CONFERMA</div>
+    <div class="btn sec">Annulla</div>
+  </div>
+</div>
+<p>CONFERMA avvia il censimento e l’ingresso nel Catalogo. Annulla torna al Riepilogo, senza acquisire.</p>
+<p>Se non ci sono Fonti usabili: Fonti di acquisizione non fruibili. Aggiungine un’altra o completa la configurazione.</p>
+
+<h2>F — Home</h2>
+<div class="phone">
+  <div class="bar">MediaManager</div>
+  <div class="body">
+    <div class="hint">L'intera guida può essere stampata qui<br/>[stampa]</div>
+    <div class="title">Catalogo personale</div>
+    <div>MyMedia</div>
+    <div>Questo dispositivo · S25 Ultra di RENATO · percorso completo</div>
+    <div>Online</div>
+  </div>
+</div>
+<p>Stato: Online oppure Offline.</p>
+</body>
+</html>

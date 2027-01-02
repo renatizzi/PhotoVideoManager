@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Trova il PC</string>
+    <string name="titolo">Trova il PC</string>
+    <string name="guida">L\'intera guida può essere stampata qui [stampa]</string>
+    <string name="guida_aperta">Guida</string>
+    <string name="chiudi_guida">Chiudi guida</string>
+    <string name="intro">Telefono e PC devono essere sulla stessa rete Wi‑Fi di casa. Il PC resta acceso.</string>
+    <string name="cerca">Cerca il PC</string>
+    <string name="ricerca">Ricerca in corso</string>
+    <string name="wifi_off">Questo dispositivo non è collegato alla rete Wi‑Fi. Collegalo alla stessa rete del PC, poi riprova.</string>
+    <string name="nessun_pc">Non è stato trovato nessun PC. Controlla che sia acceso e sulla stessa rete Wi‑Fi. Puoi anche inserire a mano l’indirizzo IP o il nome.</string>
+    <string name="istruzioni_titolo">Se il PC non compare</string>
+    <string name="istruzioni">1. Sul PC apri Impostazioni.\n2. Per il nome: Sistema → Informazioni. Leggi il nome del dispositivo.\n3. Per l’indirizzo: Rete → Wi‑Fi → proprietà. Leggi IPv4. Esempio: 192.168.1.20.\n4. Sul telefono scrivi uno solo dei due: il nome oppure l’indirizzo.\n5. Non scrivere qui utente e password.</string>
+    <string name="campo">Se il PC non compare: indirizzo IP o nome</string>
+    <string name="usa_manuale">Usa questo nome o indirizzo</string>
+    <string name="riprova">Riprova</string>
+    <string name="indietro">Indietro</string>
+    <string name="esito">PC scelto, con il nome o l’indirizzo usato.</string>
+    <string name="manuale_vuoto">Scrivi il nome oppure l’indirizzo del PC.</string>
+</resources>

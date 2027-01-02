@@ -38,10 +38,10 @@ object WizardStepChrome {
             WizardStep.F4_COMMON -> Subtitle("F4 — Dati comuni")
             WizardStep.F5_DETAILS -> Subtitle("F5 — Dettagli sede")
             WizardStep.F6_CK2 -> Subtitle("Salvataggio dati sede")
-            WizardStep.F7_SOURCES -> Subtitle("F7 — Fonti")
-            WizardStep.P_SUM -> Subtitle("Riepilogo Setup")
+            WizardStep.F7_SOURCES -> Subtitle("Aggiungi Fonti di acquisizione")
+            WizardStep.P_SUM -> Subtitle("Riepilogo")
             WizardStep.INTRO -> Subtitle(pc[0])
-            WizardStep.W1_CONFIRM -> Subtitle("Attivazione Catalogo su questo dispositivo")
+            WizardStep.W1_CONFIRM -> Subtitle("Sede: Questo dispositivo")
             WizardStep.PC_SHARE_READY -> Subtitle(
                 when (kind) {
                     CatalogSeatKind.NETWORK_NAS ->

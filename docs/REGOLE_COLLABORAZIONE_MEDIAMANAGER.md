@@ -1,7 +1,7 @@
 # Regole vincolanti di collaborazione e sviluppo — MediaManager
 
 **Stato:** vincolanti e permanenti  
-**Data adozione:** 23/10/2026 (aggiornamento §11 Protocollo LOCK: 3/11/2026; §4bis anteprima PDF pagine: 16/12/2026; §12 cancello inventario pagina: 23/12/2026)  
+**Data adozione:** 23/10/2026 (aggiornamento §11 Protocollo LOCK: 3/11/2026; §4bis anteprima PDF pagine: 16/12/2026; §12 cancello inventario pagina: 23/12/2026; §13 lettura completa della documentazione di riferimento: 02/01/2027)  
 **Applicazione:** tutte le sessioni presenti e future (Cursor Cloud / Composer / agenti).  
 **Riferimento di avvio sessione:** anche `AGENTS.md` (radice del repository).  
 **PDF (lettura tablet):** `docs/REGOLE_COLLABORAZIONE_MEDIAMANAGER.pdf` · `/opt/cursor/artifacts/REGOLE_COLLABORAZIONE_MEDIAMANAGER.pdf`
@@ -97,6 +97,7 @@ Non modificare funzioni o interfacce estranee alla richiesta.
 - Verificare stato reale e decisioni già prese.
 - Riprendere dal punto raggiunto, senza riaprire analisi concluse.
 - Applicare gli stessi criteri di comunicazione, verifica e test.
+- Prima di qualsiasi analisi, consiglio o prosecuzione vale anche il **§13**: lettura completa della documentazione di riferimento vigente.
 
 ## 9. Gate di consegna — niente prove telefono a vuoto (anti-spreco crediti)
 
@@ -120,12 +121,16 @@ Dopo un KO telefono sullo **stesso** difetto: non rilasciare un’altra build «
 | `AGENTS.md` | Ingresso obbligatorio per agenti Cursor |
 | `docs/PROMPT_CONTINUITA_AGENTE.md` | Handoff / piano; punta a queste regole |
 | `docs/PROMPT_CONTINUITA_CANCELLO_INVENTARIO.md` | Primo messaggio della sessione nuova dopo il 23/12/2026 |
+| `docs/PROMPT_CONTINUITA_TROVA_PC_V6.md` | Primo messaggio della sessione nuova dopo la prova Trova il PC |
+| `docs/STATO_02_01_2027.md` | Verbale dei fatti del 02/01/2027 |
+| `docs/PIANO_OPERATIVO_SETUP_V6_02_01_2027.md` | Piano operativo proposto dopo le prove del 02/01/2027 |
 | `docs/PVM_Nota_Integrata.md` | Requisiti e decisioni di prodotto |
 | `docs/BACKLOG_WIZARD_UX.md` | Backlog Setup Catalogo / Acquisisci |
 | `docs/TERMINOLOGIA_UI.md` | Terminologia UI |
 | `docs/LOCK_TEMPLATE.md` | Modello obbligatorio protocollo LOCK (§11) |
 | `docs/INVENTARIO_PAGINA_TEMPLATE.md` | Modello obbligatorio inventario pagina (§12) |
 | `docs/fase2-setup/ESAME_CAUSE_DISALLINEAMENTO_SISTEMATICO.md` | Causa confermata 23/12/2026: sintesi al posto della specifica; chiusura su build verde |
+| §13 di questo documento | Lettura completa della documentazione di riferimento prima di analisi, consiglio o prosecuzione (02/01/2027) |
 | `consegna-telefono.bat` | Unico percorso PC → APK di prova |
 
 ## 10bis. PDF per lettura su tablet (permanente)
@@ -250,3 +255,47 @@ Una valutazione di conformità senza inventario riga per riga è **non valida**.
 - §4bis resta: PDF pagine prima del codice UI.
 - §11 resta: LOCK su elenco di bug; fuori tabella = blocco.
 - §12 si aggiunge: anche con PDF approvato e LOCK chiuso sulla carta, la consegna UI richiede inventario tutto OK.
+- §13 resta: nessuna analisi, consiglio o prosecuzione senza lettura completa della documentazione di riferimento vigente.
+
+## 13. Lettura completa della documentazione di riferimento — 02/01/2027
+
+**Causa confermata da Renato il 02/01/2027:** l’agente ha consigliato un percorso senza aver letto compiutamente la documentazione di riferimento. Renato è reduce da uno stallo di oltre due mesi per la stessa causa. Dichiarare di aver letto, dopo una lettura parziale, non basta.
+
+Vale per ogni sessione, all’avvio e prima di ogni analisi, consiglio, proposta di percorso, domanda a Renato, modifica di documentazione o codice.
+
+### 13.1 Cosa leggere per intero
+
+Prima di rispondere sul merito, l’agente legge **per intero** i documenti vigenti della tranche, non solo titoli, indici, prompt di continuità o sintesi precedenti.
+
+Minimo obbligatorio, sempre:
+
+1. `AGENTS.md`
+2. questo documento, compreso questo §13
+3. `docs/PVM_Nota_Integrata.md` — testo vigente, oggi v6.0; il testo storico in coda non sostituisce la parte vigente
+4. handoff corrente indicato in `AGENTS.md`
+5. i documenti di riferimento confermati da Renato e ancora vigenti per la tranche
+6. i fac-simile, inventari, LOCK, guide e prove già aperti, se la richiesta tocca Setup, pagine, test o stato raggiunto
+
+Se la richiesta riguarda una decisione di prodotto (cambio di percorso, Setup, identificazione dei dispositivi, USB, Wi‑Fi, CIFS, SMB), leggere anche i paragrafi della Nota che registrano quella decisione e ciò che è stato revocato.
+
+### 13.2 Vietato procedere a lettura incompleta
+
+Finché il §13.1 non è compiuto:
+
+- vietato consigliare un percorso;
+- vietato chiedere a Renato di scegliere tra documenti, se la Nota vigente ha già deciso;
+- vietato trattare una simulazione, una prova o un prompt di continuità come specifica di prodotto;
+- vietato sostituire Nota, fac-simile o inventario con una sintesi dell’agente;
+- vietato dichiarare di aver letto la documentazione.
+
+Se manca un file citato, dirlo. Se due documenti vigenti contrastano e la scelta cambia il risultato, fermarsi e chiedere, dopo la lettura.
+
+### 13.3 Cosa scrivere a Renato
+
+Quando Renato chiede conferma di lettura, o quando si riprende dopo un cambio di piano:
+
+- elencare i documenti letti per intero;
+- citare la decisione vigente con il file di origine;
+- distinguere testo vigente, fac-simile non approvati, prove e verbali storici.
+
+Una risposta che ignora la decisione vigente, o che riapre come scelta aperta un punto già deciso in Nota, è **non valida**. Si rilegge e si corregge prima di continuare.

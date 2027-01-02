@@ -51,6 +51,10 @@ class CatalogHubService(
         toSave
     }
 
+    fun clearSeat() {
+        seatStore.clearSeat()
+    }
+
     suspend fun seatReachable(): Boolean {
         val seat = seatStore.seat()
         if (!seat.isConfigured) return false
