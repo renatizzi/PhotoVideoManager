@@ -1,6 +1,6 @@
 # LOCK — simulazione Setup PC
 
-**Stato:** approvato  
+**Stato:** approvato, punto 1 aperto  
 **Data:** 2027-01-02  
 **Richiesta / test di riferimento:** prova tablet e telefono del 02/01/2027 sulla simulazione pubblicata  
 **Approvazione Renato:** 02/01/2027, «Ok»
@@ -22,6 +22,6 @@
 
 | # | OK / KO | Nota breve di Renato |
 |---|---------|----------------------|
-| 1 | | |
-| 2 | | |
-| 3 | | |
+| 1 | KO | 02/01/2027: resta aperto. Il PC trovato sulla rete non compare. |
+| 2 | OK | 02/01/2027: Ok sui tre punti letti dalle foto. |
+| 3 | OK | 02/01/2027: Ok sui tre punti letti dalle foto. |
