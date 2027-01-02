@@ -10,27 +10,28 @@ Verificare se sul telefono è sostenibile la routine PC proposta:
 
 1. Telefono e PC sulla stessa Wi‑Fi.
 2. L’app trova il PC.
-3. Sul telefono compare un indirizzo breve.
-4. Sul PC si apre il collegamento, si scarica un solo file, si conferma Windows.
-5. Sul PC compaiono utente e password dedicati.
-6. Sul telefono si scrivono quei due dati, si sceglie la cartella, si conferma.
+3. Sul telefono compare un indirizzo da aprire sul PC.
+4. Sul PC si apre il collegamento, si scarica un file, si leggono utente e password.
+5. Sul telefono si scrivono quei due dati, si sceglie la cartella, si conferma.
 
 ## Come provarla
 
-Apri la simulazione sul telefono e segui i passi fino alla fine.
+Apri la simulazione sul telefono.
 
-Nella prova, il PC vero non serve. Quando la pagina dice di preparare il PC, tocca **Apri la vista del PC, per questa prova**. Lì vedi utente e password di esempio:
+Dopo **Il PC è acceso**, questa pagina non può cercare i PC della rete di casa. Il punto 1 della tabella resta aperto.
+
+Sulla pagina **Prepara il PC** compare un indirizzo. Aprilo in Chrome sul PC. Sul PC deve entrare lo stesso accesso Grok Build usato per aprire la simulazione. Poi scarica **PreparaPC** e leggi utente e password:
 
 - Utente: `MediaManager`
 - Password: `Casa-4821`
 
-Poi tocca **Ho visto i dati, torno al telefono** e scrivi quei due valori. Se sbagli, la password si svuota e puoi riscriverla. Puoi anche spuntare **Mostra password**.
+Torna al telefono, tocca **Ho aperto la pagina sul PC** e scrivi quei due valori.
 
 ## Cosa guardare
 
-- L’indirizzo da scrivere sul PC è chiaro?
-- Il passaggio telefono → PC → telefono è sostenibile?
+- L’indirizzo da aprire sul PC è chiaro?
+- La pagina sul PC si apre?
 - Scrivere utente e password letti dal PC è semplice?
 - C’è un punto in cui non sai cosa fare?
 
-Questa simulazione non approva ancora la modifica della Nota v6.0. Serve solo a capire se la routine regge sul telefono.
+Questa simulazione non approva ancora la modifica della Nota v6.0.

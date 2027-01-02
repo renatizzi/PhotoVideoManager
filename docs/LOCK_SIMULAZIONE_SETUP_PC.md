@@ -1,9 +1,9 @@
 # LOCK — simulazione Setup PC
 
-**Stato:** in attesa OK Renato  
+**Stato:** approvato  
 **Data:** 2027-01-02  
 **Richiesta / test di riferimento:** prova tablet e telefono del 02/01/2027 sulla simulazione pubblicata  
-**Approvazione Renato:** in attesa
+**Approvazione Renato:** 02/01/2027, «Ok»
 
 | # | Osservazione (Renato) | Risultato atteso (misurabile) | Fuori scope |
 |---|----------------------|-------------------------------|-------------|
