@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8"/>
+<title>Prompt di continuità — dopo la prova Trova il PC</title>
+<style>
+  @page { size: A4; margin: 12mm; }
+  body { font-family: "DejaVu Sans", "Liberation Sans", sans-serif; color: #1a1a1a; font-size: 11.5pt; line-height: 1.28; }
+  h1 { font-size: 17pt; margin: 0 0 8px; }
+  h2 { font-size: 13.5pt; margin: 12px 0 6px; }
+  p, li { margin: 3px 0; }
+  .muted { color: #444; font-size: 11pt; }
+  ol, ul { padding-left: 22px; }
+  code { font-size: 10.5pt; }
+</style>
+</head>
+<body>
+<h1>Prompt di continuità — dopo la prova Trova il PC</h1>
+<p class="muted">2 gennaio 2027. Primo messaggio di una nuova sessione, un solo agente.<br/>
+PDF (lettura tablet): docs/PROMPT_CONTINUITA_TROVA_PC_V6.pdf · /opt/cursor/artifacts/PROMPT_CONTINUITA_TROVA_PC_V6.pdf</p>
+<p>Incolla questo intero documento come primo messaggio. Non spezzare in più agenti.</p>
+
+<h2>Dove aprire la nuova chat</h2>
+<p>La nuova chat va aperta sul progetto <strong>PhotoVideoManager</strong> (app: MediaManager).</p>
+<ul>
+  <li>Repository: <code>renatizzi/PhotoVideoManager</code></li>
+  <li>Branch di lavoro: <code>cursor/inventario-setup-caso-a-b89a</code></li>
+  <li>Ultimo commit di questa sessione: <code>eff398a</code> — prova Android Trova il PC sulla rete di casa</li>
+</ul>
+<p>Non aprire la nuova chat su <code>main</code>: su <code>main</code> il progetto non c’è.<br/>
+Non continuare nella chat della simulazione web: quella chat non è il progetto PhotoVideoManager.</p>
+
+<h2>Perché si apre una sessione nuova</h2>
+<p>La sessione precedente è lunga e già riassunta. La prova sul telefono, per trovare il PC, è conclusa con esito positivo.</p>
+
+<h2>Regole da leggere per prime</h2>
+<ol>
+  <li><code>AGENTS.md</code></li>
+  <li><code>docs/REGOLE_COLLABORAZIONE_MEDIAMANAGER.md</code> — in particolare §4bis, §9, §11, §12</li>
+  <li><code>docs/PVM_Nota_Integrata.md</code> — Nota Integrata v6.0, ufficiale e vigente dal 01/01/2027</li>
+  <li><code>docs/HANDOFF_V6_RESET.md</code></li>
+  <li><code>docs/INVENTARIO_PAGINA_TEMPLATE.md</code></li>
+</ol>
+
+<h2>Stato raggiunto (2 gennaio 2027)</h2>
+<h2>Prodotto</h2>
+<ul>
+  <li>Nota vigente: v6.0. USB Only, <code>DATI_CIFS.json</code>, app CIFS esterna, divieto di client SMB nativo e divieto di scansione Wi‑Fi sono revocati.</li>
+  <li>W1 (Questo dispositivo / Caso A) e W3 (Google Drive / Cloud) restano sul percorso attuale.</li>
+  <li>W2 e W4, ordine già deciso: (1) scansione Wi‑Fi / scelta dispositivo, (2) utente e password, (3) elenco e scelta della cartella condivisa, (4) conferma e fine Setup.</li>
+  <li>I fac-simile restano da adattare uno per uno, prima del codice di prodotto, per approvazione di Renato.</li>
+  <li>L’app MediaManager, oggi, non cerca ancora da sola il PC sulla Wi‑Fi.</li>
+</ul>
+
+<h2>Prova web</h2>
+<ul>
+  <li>Simulazione pubblicata: punti 2 e 3 OK.</li>
+  <li>Punto 1 della simulazione web resta aperto in <code>docs/LOCK_SIMULAZIONE_SETUP_PC.md</code>: una pagina sul cloud non può scandire la rete di casa.</li>
+  <li>Quella strada web non risolve la ricerca del PC.</li>
+</ul>
+
+<h2>Prova Android Trova il PC</h2>
+<p>App di sola prova, separata da MediaManager. Non sostituisce MediaManager.</p>
+<ul>
+  <li>APK: <code>TrovaPC-0.1.0-prova-vc1-debug.apk</code>, versione <code>0.1.0-prova</code>, codice <code>1</code></li>
+  <li>Modulo: <code>:trovapc</code></li>
+  <li>Specifica: <code>docs/ANTEPRIMA_PROVA_TROVA_PC.md</code></li>
+  <li>Inventario: <code>docs/INVENTARIO_PROVA_TROVA_PC.md</code></li>
+  <li>Guida: <code>docs/GUIDA_TEST_TROVA_PC.md</code></li>
+</ul>
+<p>Esito della prova di Renato, 2 gennaio 2027:</p>
+<ol>
+  <li>Dopo <strong>Cerca il PC</strong> il telefono ha mostrato <strong>192.168.68.59</strong>.</li>
+  <li>Sul PC, in Impostazioni → Rete → Wi‑Fi → proprietà, IPv4 era <strong>192.168.68.59</strong>. Rete Wi‑Fi: WINDTRE-FE1BEB.</li>
+  <li>Dopo il tocco su <strong>192.168.68.59</strong> è comparso: <strong>PC scelto, con il nome o l’indirizzo usato.</strong> e sotto <strong>192.168.68.59</strong>.</li>
+  <li>L’inserimento a mano non è servito.</li>
+  <li>In questa prova il PC è comparso con l’indirizzo, senza il nome del dispositivo.</li>
+</ol>
+<p>Conclusione di questa prova: sulla rete di casa il telefono ha trovato il PC. La ricerca Android è utilizzabile come base per il passo successivo. Non è ancora dentro MediaManager.</p>
+
+<h2>Annotazione ancora da approfondire</h2>
+<p><code>docs/ANNOTAZIONE_CONDIVISIONE_INTERO_PC_V6.md</code>: condividere l’intero PC, per usare dischi interni ed esterni. Solo annotata. Non analizzata e non decisa.</p>
+
+<h2>Primo compito della nuova sessione</h2>
+<p>Nessun codice. Nessuna APK. Nessuna nuova prova sul telefono.</p>
+<ol>
+  <li>Confermare di aver letto le regole e questo stato.</li>
+  <li>Attendere che Renato dica il passo successivo.</li>
+  <li>Non integrare la ricerca in MediaManager, non adattare i fac-simile e non aprire la condivisione dell’intero PC, finché Renato non lo chiede.</li>
+</ol>
+
+<h2>Non fare</h2>
+<ul>
+  <li>Non ripartire da <code>main</code>.</li>
+  <li>Non riaprire USB, script, <code>DATI_CIFS.json</code> o CIFS esterno.</li>
+  <li>Non dichiarare MediaManager pronta per il Setup PC v6.0.</li>
+  <li>Non sostituire la Nota, i fac-simile o l’inventario con una sintesi propria.</li>
+</ul>
+</body>
+</html>
