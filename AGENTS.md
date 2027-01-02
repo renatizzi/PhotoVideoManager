@@ -4,12 +4,15 @@ All’avvio di ogni sessione, **leggere e applicare** le regole vincolanti:
 
 **→ [`docs/REGOLE_COLLABORAZIONE_MEDIAMANAGER.md`](docs/REGOLE_COLLABORAZIONE_MEDIAMANAGER.md)**
 
-Adottate il 23/10/2026. Aggiornate il 23/12/2026 con il **§12 cancello inventario pagina**. Valgono per tutte le sessioni. Non basta dichiararle comprese: vanno applicate.
+Adottate il 23/10/2026. Aggiornate il 23/12/2026 con il **§12 cancello inventario pagina**. Aggiornate il 02/01/2027 con il **§13 lettura completa della documentazione di riferimento**. Valgono per tutte le sessioni. Non basta dichiararle comprese: vanno applicate.
 
 **Causa confermata il 23/12/2026:** l’agente sostituisce la specifica vincolante con una propria sintesi e dichiara fatto senza inventario pagina per pagina. Vietato ripetere questo metodo.
 
+**Causa confermata il 02/01/2027:** l’agente consiglia un percorso senza aver letto compiutamente la documentazione di riferimento. Renato è reduce da uno stallo di oltre due mesi per questa causa. Vietato ripetere questo metodo. Dettaglio: REGOLE **§13**.
+
 ## Sintesi operativa (non sostituisce il documento completo)
 
+0. **Lettura completa (02/01/2027, REGOLE §13):** prima di qualsiasi analisi, consiglio, proposta di percorso o domanda a Renato, leggere **per intero** la documentazione di riferimento vigente della tranche. Vietato procedere dopo una lettura parziale, un prompt di continuità o una sintesi precedente. Una simulazione o una prova non sostituisce la Nota.
 1. **Comunicazione:** italiano semplice verso Renato; niente gergo inutile; istruzioni con cosa / dove / risultato.
 2. **Prima del codice:** coerenza con requisiti e piano; in caso di dubbio che cambia il risultato → chiarire; niente ricicli di analisi, niente scope creep. **Ogni implementazione:** analisi di conformità ai requisiti/vincoli forniti.
 3. **Anteprima PDF pagine (16/12/2026, REGOLE §4bis):** prima di codice UI/flusso, PDF verosimile delle schermate (ingresso → esito); niente codice finché Renato non conferma le pagine. Scope solo casi autorizzati nella tranche.
